@@ -40,7 +40,7 @@ def test_prometheus_semantic_coverage_accepts_document() -> None:
     ("ebus_passive_tap_connected == 0", "ebus_passive_tap_connected == 1"),
     ("on(job, instance, slot)", "on(job, instance)"),
     ('field="thermal.status.fault"', 'field="thermal.status.operation"'),
-    ('domain="infrastructure",field=', 'domain="thermal",field='),
+    ('domain="thermal",field=', 'domain="infrastructure",field='),
     ("helianthus_semantic_field_available == 0", "helianthus_semantic_field_available == 0 or vector(0)"),
     ("for: 10m", "for: 0m"),
     ("severity: info", "severity: critical"),
@@ -238,8 +238,8 @@ def native_rows():
 def test_native_families_are_members_of_the_emitted_table():
     assert len(native_rows()) == 15
     emitted = CHECKER.rows("\n".join("| " + line for line in CHECKER.RENDERER_ROWS.strip().splitlines()))
-    assert len(emitted) == 124
-    assert "all 124 custom families" in document()
+    assert len(emitted) == 123
+    assert "all 123 custom families" in document()
     by_name = {row[0]: row for row in emitted}
     for name, kind, _quantity, unit, labels, status in native_rows():
         assert status == "emitted"

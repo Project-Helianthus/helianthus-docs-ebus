@@ -72,11 +72,11 @@ domain heading in the semantic tables; it does not form a cross product.
   `thermal`, `infrastructure` and `field` from exactly the corresponding
   field column below. Only configured tuples exist. The configured-slot example
   in this section is the legacy selection, whose slot validation accepts 0
-  through 15 per domain. For exactly that legacy selection, each of the 34
+  through 15 per domain. For exactly that legacy selection, each of the 33
   fields has at most 16 value and 16 availability series: an upper estimate of
-  1,088 semantic series per scrape target for the exporter label set, without a
+  1,056 semantic series per scrape target for the exporter label set, without a
   domain/field cross product. The legacy deployment example is
-  `T × 1,088`, where `T` counts distinct retained target-label combinations,
+  `T × 1,056`, where `T` counts distinct retained target-label combinations,
   including `job`, `instance` and any other relabeled target labels. Multiple
   collectors and changes to those combinations multiply that example; capacity
   acceptance must bound `T` over the retention period. The composed scrape takes
@@ -189,7 +189,7 @@ free-form labels. All rows use the gauge lifecycle and `slot` bound above.
 The controller's system outdoor and system flow observations map to
 `thermal.measurement.outdoor_air_temperature` and
 `thermal.measurement.system_flow_temperature` in SemReg. The frozen renderer
-has no series for those two elements. This 34-field roster does not relabel
+has no series for those two elements. This 33-field roster does not relabel
 them as zone air or heat-generator flow to claim Prometheus output.
 
 Enum numbers encode exactly the pack symbols with the corresponding field
@@ -222,7 +222,6 @@ Other pack fields have definitions, not native mapping evidence here.
 | `infrastructure.status.breaker` | `helianthus_infrastructure_breaker_open` | boolean: closed=0, open=1 |
 | `infrastructure.status.connection` | `helianthus_infrastructure_connection_connected` | boolean: disconnected=0, connected=1 |
 | `infrastructure.status.fault` | `helianthus_infrastructure_fault_present` | boolean: clear=0, present=1 |
-| `infrastructure.status.interlock` | `helianthus_infrastructure_interlock_active` | boolean: clear=0, active=1 |
 | `infrastructure.status.readiness` | `helianthus_infrastructure_ready` | boolean: not_ready=0, ready=1 |
 
 Phase, meter and grid-connection dimensions remain distinct source keys;
@@ -291,16 +290,6 @@ groups:
           severity: warning
         annotations:
           summary: Admitted fresh thermal fault is present
-      - alert: HelianthusInfrastructureInterlockObserved
-        expr: |
-          (helianthus_infrastructure_interlock_active == 1)
-          and on(job, instance, slot)
-          (helianthus_semantic_field_available{domain="infrastructure",field="infrastructure.status.interlock"} == 1)
-        for: 2m
-        labels:
-          severity: warning
-        annotations:
-          summary: Admitted fresh infrastructure interlock is active
 ```
 
 Collector absence requires a separately configured expected-target inventory
@@ -327,7 +316,7 @@ evidence are separate acceptance work. Existing
 ## Emitted metric names
 
 Proven means renderer support, independently of qualification. This table covers
-all 124 custom families; enablement and omission conditions still apply. Expvar-only
+all 123 custom families; enablement and omission conditions still apply. Expvar-only
 values are outside Prometheus exposition. No library-emitted exception is established
 for these custom families. Constant-unit series are the rows whose Constant unit
 cell is not `none`. Numeric scales, signs and conversions remain unchanged,
@@ -416,7 +405,6 @@ last-known-good state remain required.
 | `helianthus_infrastructure_fault_present` | `gauge` | `slot` | `none` |
 | `helianthus_infrastructure_import_active_power_watts` | `gauge` | `slot` | `none` |
 | `helianthus_infrastructure_import_reactive_power_vars` | `gauge` | `slot` | `none` |
-| `helianthus_infrastructure_interlock_active` | `gauge` | `slot` | `none` |
 | `helianthus_infrastructure_ready` | `gauge` | `slot` | `none` |
 | `helianthus_native_temperature` | `gauge` | `protocol, device, index, point, unit, driver_instance` | `kelvin` |
 | `helianthus_native_temperature_difference` | `gauge` | `protocol, device, index, point, unit, driver_instance` | `kelvin` |
@@ -492,7 +480,7 @@ constraints. Other unchanged names retain their recorded meaning.
 - `helianthus_thermal_power_watts`: provisional; unit-label adoption is unresolved.
 
 The frozen comparison records 107 emitted families against 109 existing supported
-families. Those two operands stay outside the live inventory of 124. The frozen
+families. Those two operands stay outside the live inventory of 123. The frozen
 public table recorded `helianthus_thermal_dhw_setpoint_celsius` with labels
 `slot` and constant unit `none`, and `helianthus_thermal_water_temperature_celsius`
 with labels `slot` and constant unit `none`. Those two names are not members of
