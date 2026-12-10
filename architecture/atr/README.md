@@ -12,7 +12,7 @@ The documents in this directory canonicalize the address-table decisions from
 AD01 through AD15 without duplicating the existing NM or eBUS standards docs.
 NM discovery semantics remain in [`../nm-discovery.md`](../nm-discovery.md) and
 [`../nm-model.md`](../nm-model.md). Protocol address facts remain in
-[`../ebus_standard/12-source-address-table.md`](../ebus_standard/12-source-address-table.md).
+[`../ebus-standard/12-address-table.md`](../ebus-standard/12-address-table.md).
 
 ## Documents
 

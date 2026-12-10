@@ -185,6 +185,12 @@
       "basis": "defines the candidate wire boundary first. **Hypothesis:** count and sequence"
     },
     {
+      "path": "architecture/ak08-b512-feedback-fallback-api.md",
+      "previous_path": "architecture/ak08_b512_feedback_fallback_api.md",
+      "status": "candidate",
+      "basis": "**Hypothesis:** Its twelve field/direction combinations describe B512 OP01 only."
+    },
+    {
       "path": "architecture/ak10-b512-heatpump-io-api.md",
       "previous_path": "architecture/ak10_b512_heatpump_io_api.md",
       "status": "candidate",
@@ -635,6 +641,12 @@
       "basis": "This architecture contract defines a pure software representation for candidate"
     },
     {
+      "path": "architecture/ao16-b512-feedback-views.md",
+      "previous_path": "architecture/ao16_b512_feedback_views.md",
+      "status": "unknown",
+      "basis": "No page-level status statement in the opening section."
+    },
+    {
       "path": "architecture/aq02-b504-candidate-fields.md",
       "previous_path": "architecture/aq02_b504_candidate_fields.md",
       "status": "candidate",
@@ -737,14 +749,14 @@
       "basis": "This is a bounded candidate oracle for local software behavior, supplied by"
     },
     {
-      "path": "architecture/ebus_standard/ai02-03-counter-bodies.md",
-      "previous_path": "architecture/ebus_standard/ai02_03_counter_bodies.md",
+      "path": "architecture/ebus-standard/ai02-03-counter-bodies.md",
+      "previous_path": "architecture/ebus-standard/ai02_03_counter_bodies.md",
       "status": "candidate",
       "basis": "first. Its generic standard response tables and candidate alternatives remain"
     },
     {
-      "path": "architecture/ebus_standard/ai04-05-burner-bodies.md",
-      "previous_path": "architecture/ebus_standard/ai04_05_burner_bodies.md",
+      "path": "architecture/ebus-standard/ai04-05-burner-bodies.md",
+      "previous_path": "architecture/ebus-standard/ai04_05_burner_bodies.md",
       "status": "candidate",
       "basis": "prior state with an invalid candidate. No new endpoint or envelope is defined."
     },
@@ -1008,20 +1020,8 @@
       "target": "../../helianthus-execution-plans/startup-admission-discovery-w17-26.locked/13-configuration-and-acceptance.md"
     },
     {
-      "source": "architecture/atr/01-address-table-model.md",
-      "target": "../ebus_standard/12-source-address-table.md"
-    },
-    {
-      "source": "architecture/atr/02-companion-derivation.md",
-      "target": "../ebus_standard/12-source-address-table.md"
-    },
-    {
       "source": "architecture/atr/README.md",
       "target": "../../../helianthus-execution-plans/address-table-registry-w19-26.locked/00-canonical.md"
-    },
-    {
-      "source": "architecture/atr/README.md",
-      "target": "../ebus_standard/12-source-address-table.md"
     }
   ],
   "reference_link_texts": [

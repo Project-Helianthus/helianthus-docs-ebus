@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / 'protocols/vaillant/ebus-b512-feedback-fallback.md'
 DATA = ROOT / 'protocols/vaillant/fixtures/ak08_b512_feedback_fallback.json'
-API = ROOT / 'architecture/ak08_b512_feedback_fallback_api.md'
+API = ROOT / 'architecture/ak08-b512-feedback-fallback-api.md'
 FIELDS = ('secondary-heating-pump', 'circulation-pump', 'solar-pump',
           'error-relay', 'loading-pump', 'fume-flap')
 BASES = {'request': ['21', '22', '23', '24', '25', '26'],

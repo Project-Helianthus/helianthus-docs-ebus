@@ -18,7 +18,7 @@ does not change `qualified_use_permitted`.
 ## Identification
 
 The descriptor is the eBUS Identification service `0x07` `0x04`, ten bytes, as
-[the identification layout](ebus_standard/03-identification.md) records it.
+[the identification layout](ebus-standard/03-identification.md) records it.
 Byte 0 is the manufacturer. Bytes 1–5 are the device ID. Bytes 6–7 are the
 software version. Bytes 8–9 are the product number, BCD, least-significant byte
 first, as [the regulator page](../protocols/vaillant/ebus-vaillant-regulators.md)

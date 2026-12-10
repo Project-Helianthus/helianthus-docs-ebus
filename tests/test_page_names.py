@@ -126,7 +126,7 @@ def test_repository_passes() -> None:
 def test_repository_table_is_the_bounded_rename() -> None:
     value = json.loads((ROOT / checker.TABLE).read_text(encoding="utf-8"))
     rows = value["pages"]
-    assert len(rows) == 154
+    assert len(rows) == 156
     assert value["statuses"] == list(checker.STATUSES)
     assert value["control_files"] == list(checker.CONTROL_FILES)
     for row in rows:
@@ -149,6 +149,22 @@ def test_repository_table_is_the_bounded_rename() -> None:
 def test_synthetic_repository_passes(repo: Path) -> None:
     assert errors(repo) == []
     assert checker.main(["--root", str(repo)]) == 0
+
+
+@pytest.mark.parametrize("name", ["Mixed-Case", "under_score", "double--hyphen"])
+@pytest.mark.parametrize("parent", ["guide", "guide/nested", "docs", "firmware", "types"])
+def test_published_directory_must_be_lowercase_kebab_case(
+    repo: Path, parent: str, name: str
+) -> None:
+    directory = f"{parent}/{name}"
+    write(repo, f"{directory}/nested-2/fixture_data.json", "{}\n")
+    assert errors(repo) == [f"{directory}: directory name is not lowercase kebab-case"]
+
+
+def test_directory_rules_preserve_fixture_names(repo: Path) -> None:
+    write(repo, "guide/nested-2/fixture_data.json", "{}\n")
+    write(repo, "tests/non_published/fixture_data.json", "{}\n")
+    assert errors(repo) == []
 
 
 def test_main_fails_closed(repo: Path) -> None:

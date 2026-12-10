@@ -628,7 +628,7 @@ Phase C M-C0):
 # `## Hash Contract (taxonomy + frame-type contract)` (exclusive),
 # matching the prose algorithm above.
 set -euo pipefail
-file="${1:-architecture/ebus_standard/12-address-table.md}"
+file="${1:-architecture/ebus-standard/12-address-table.md}"
 awk '
   /^## Hash Contract \(taxonomy \+ frame-type contract\)[[:space:]]*$/ {
     inblock = 0

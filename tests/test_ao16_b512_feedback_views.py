@@ -12,7 +12,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-AB15AO15_PAGE = ROOT / 'architecture/ao16_b512_feedback_views.md'
+AB15AO15_PAGE = ROOT / 'architecture/ao16-b512-feedback-views.md'
 AB15AO15_FIXTURE = ROOT / 'architecture/fixtures/ao16_b512_feedback_views.json'
 
 AB15AO15_SIGNATURE = ('func Ab15Ao15Interpret(ab15ao15Input json.RawMessage) '
