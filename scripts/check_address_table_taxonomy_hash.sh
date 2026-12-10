@@ -2,7 +2,7 @@
 # check_address_table_taxonomy_hash.sh — Phase C M-C0 hash gate.
 #
 # Recomputes the SHA-256 over the 256-byte taxonomy + frame-type contract
-# + validator contract blocks of architecture/ebus_standard/12-address-table.md
+# + validator contract blocks of architecture/ebus-standard/12-address-table.md
 # and compares it to the pinned canonical value.
 #
 # Hard-fails (exit 1) on mismatch — any edit to those blocks requires
@@ -14,7 +14,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DOC_PATH="${REPO_ROOT}/architecture/ebus_standard/12-address-table.md"
+DOC_PATH="${REPO_ROOT}/architecture/ebus-standard/12-address-table.md"
 EXPECTED_HASH="c19124aca8b42c1dcae659c37e7b21b20a4538dc7bc2bd785b5643b3f70503cc"
 
 if [[ ! -f "${DOC_PATH}" ]]; then

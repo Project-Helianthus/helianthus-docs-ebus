@@ -126,7 +126,7 @@
     "reason": "Preserved non-API identifier or documentary correspondence; no emitted member substitution authorized."
   },
   {
-    "file": "architecture/ebus_standard/12-address-table.md",
+    "file": "architecture/ebus-standard/12-address-table.md",
     "token": "frameType",
     "context": "frameType",
     "count": 2,

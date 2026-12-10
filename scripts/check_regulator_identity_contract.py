@@ -42,7 +42,7 @@ CONSUMER_WITNESS_INSTANCE = {
     "address": {
         "representation": "0xNN_uppercase_hexadecimal_byte",
         "domain": ["AddressClassMaster", "AddressClassSlave"],
-        "canonical_source": "architecture/ebus_standard/12-address-table.md#ebus-256-byte-address-taxonomy-v1",
+        "canonical_source": "architecture/ebus-standard/12-address-table.md#ebus-256-byte-address-taxonomy-v1",
     }
 }
 CONSUMER_WITNESS_REQUIRED_FIELDS = [

@@ -11,7 +11,7 @@ Decision references: AD01, AD02, AD11
 > vocabulary require them.
 
 This document defines the registry-side address-table representation. It MUST
-be read alongside [`../ebus_standard/12-source-address-table.md`](../ebus_standard/12-source-address-table.md),
+be read alongside [`../ebus-standard/12-address-table.md`](../ebus-standard/12-address-table.md),
 which remains the protocol source of truth for address facts and companion
 rows. It does not replace [`../nm-discovery.md`](../nm-discovery.md) or
 [`../nm-model.md`](../nm-model.md); it defines the storage model those

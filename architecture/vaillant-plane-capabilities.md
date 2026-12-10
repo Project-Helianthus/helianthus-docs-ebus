@@ -8,7 +8,7 @@ records their application architecture boundary; it does not add a transmit
 route or describe a newly repaired runtime. No pre-1.0 stability promise follows.
 
 Native protocol facts come first from the public
-[standard service references](./ebus_standard/01-services-catalog.md#scope)
+[standard service references](./ebus-standard/01-services-catalog.md#scope)
 and [B516 energy contract](../protocols/vaillant/ebus-vaillant-b516-energy.md).
 Implementation behavior can corroborate a wire interpretation but cannot
 establish it. **Proven**, **Hypothesis** and **Unknown** describe evidence for
@@ -36,7 +36,7 @@ or a target projection of the
 catalog-wide body-schema coverage. Preserve that implementation; neither the
 57-identity count nor gaps elsewhere retract its capability. Conversely,
 scanner implementation does not make all catalog entries callable. The public
-[Identification contract](./ebus_standard/03-identification.md) describes the
+[Identification contract](./ebus-standard/03-identification.md) describes the
 standard method and its raw fields; it is not evidence of broad physical support.
 
 ## Synthetic metadata boundary

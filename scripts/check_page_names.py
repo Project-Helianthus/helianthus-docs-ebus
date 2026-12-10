@@ -25,7 +25,9 @@ name was normalized to lowercase kebab-case. For each row the checker requires:
   list of anchors that already failed before the rename must match exactly;
 - the tree indexes: each is linked from README.md and links every publishable
   page of its tree except the identified pages kept out of navigation; a listed
-  page outside every indexed tree is linked from README.md.
+  page outside every indexed tree is linked from README.md;
+- lowercase kebab-case directory segments in the indexed trees and in the
+  other published trees (`docs`, `firmware` and `types`).
 
 The earlier names are documentary only. Nothing reads them as a fallback.
 """
@@ -63,6 +65,7 @@ TOP_KEYS = {
 ROW_KEYS = {"path", "previous_path", "status", "basis"}
 ANCHOR_KEYS = {"source", "target", "anchor"}
 KEBAB = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\.md")
+KEBAB_DIRECTORY = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 BRANCH_URL = "https://github.com/Project-Helianthus/helianthus-docs-ebus/blob/main/"
 SKIP_DIRS = {"__pycache__", "node_modules"}
 INLINE_LINK = re.compile(r"\]\(\s*<?([^\s)>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
@@ -128,7 +131,7 @@ def entry_names(directory: Path) -> list[str]:
         return []
 
 
-def repository_files(root: Path):
+def repository_directories(root: Path):
     for current, dirs, files in os.walk(root):
         rel_dir = os.path.relpath(current, root)
         dirs[:] = sorted(
@@ -136,11 +139,16 @@ def repository_files(root: Path):
             for d in dirs
             if d not in SKIP_DIRS and (not d.startswith(".") or d == ".github")
         )
+        yield Path(current), rel_dir, files
+
+
+def repository_files(root: Path):
+    for current, rel_dir, files in repository_directories(root):
         for name in sorted(files):
             if rel_dir == "." and name.startswith("."):
                 continue  # local handoff files and tool state at the root
             rel = name if rel_dir == "." else posixpath.join(*Path(rel_dir).parts, name)
-            yield rel, Path(current) / name
+            yield rel, current / name
 
 
 def read_text(path: Path) -> str | None:
@@ -666,6 +674,16 @@ def check_indexes(
     return errors
 
 
+def check_directory_names(root: Path, indexes: list[str]) -> list[str]:
+    trees = {posixpath.dirname(index) for index in indexes} | {"docs", "firmware", "types"}
+    return [
+        f"{directory.relative_to(root)}: directory name is not lowercase kebab-case"
+        for tree in sorted(trees)
+        for directory, _, _ in repository_directories(root / tree)
+        if not KEBAB_DIRECTORY.fullmatch(directory.name)
+    ]
+
+
 def check(root: Path) -> list[str]:
     table, errors = load_table(root)
     if table is None:
@@ -678,6 +696,7 @@ def check(root: Path) -> list[str]:
     errors += check_missing_links(root, table["known_unresolved_links"])
     errors += check_links(root, rows, table["inherited_unresolved_anchors"])
     errors += check_indexes(root, rows, table["tree_indexes"], table["unlinked_pages"])
+    errors += check_directory_names(root, table["tree_indexes"])
     return errors
 
 
@@ -690,7 +709,7 @@ def main(argv: list[str] | None = None) -> int:
         print(error, file=sys.stderr)
     if errors:
         return 1
-    print("Page names, inbound links, anchors, tree indexes and the status table passed.")
+    print("Page and directory names, inbound links, anchors, tree indexes and the status table passed.")
     return 0
 
 

@@ -12,7 +12,7 @@ Decision references: AD03, AD04
 
 This document freezes the companion-address derivation algorithm. Protocol
 address rows remain defined by
-[`../ebus_standard/12-source-address-table.md`](../ebus_standard/12-source-address-table.md).
+[`../ebus-standard/12-address-table.md`](../ebus-standard/12-address-table.md).
 
 ## Initiator-Capable Bit-Pattern Rule
 
