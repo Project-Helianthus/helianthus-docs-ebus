@@ -3,10 +3,10 @@
 Status: Normative for the SAS M4 cleanup cycle.
 
 This page records the public naming cleanup from startup-admission terminology
-to source-selection terminology. The behavioral authority is unchanged:
-normal Helianthus-owned paths use only the active-probe-passed source selected
-by the gateway. Transport-specific diagnostics may use a caller supplied source
-only for one explicit request and must not mutate gateway source authority.
+to source-selection terminology. Normal Helianthus-owned paths use only the
+active-probe-passed source admitted by the bus owner. Transport-specific
+diagnostics may use a caller-supplied source only for one explicit request and
+must not mutate active source authority.
 
 ## Historical Artifact And MCP JSON Correspondence
 
@@ -42,17 +42,54 @@ defined in [`graphql.md`](https://github.com/Project-Helianthus/helianthus-docs/
 ## Consumer Rules
 
 - MCP, GraphQL, Portal, semantic pollers, schedulers, and gateway-owned NM
-  runtime must use the admitted active source selected by the gateway.
+  runtime must use the active source from the current admission. The gateway
+  selects and admits that source on gateway-owned bus paths.
 - GraphQL uses snake_case, including
   `bus_summary.status.bus_admission.source_selection`.
-- Portal explorer is a gateway-owned path and must not provide its own source
-  address.
+- The embedded Portal Explorer uses the bus owner's admitted source. The
+  standalone VRC Explorer is a separate application with its own transport
+  session.
 - Transport-specific MCP diagnostics may accept an explicit source address for
   that request only. They must label the request as a diagnostic override and
   must not change the gateway's active source.
 - External proxy clients are separate transport sessions. They may choose their
   own source address according to their own protocol handling and adapter-mux
   lease.
+
+## Embedded Portal Explorer
+
+### Current gateway-owned path
+
+The gateway hosts the Explorer UI and API and supplies the bus and a live
+source provider. In the existing `source` field, an omitted or zero value uses
+the currently admitted source. An explicit nonzero source must match that
+admission. Without a current admission, or when the requested source differs,
+the read is unavailable. See the [Portal Explorer implementation](https://github.com/Project-Helianthus/helianthus-gateway/blob/main/portal/explorer.go).
+
+The same check applies to B509 and B524 register reads, B524 group and instance
+discovery, and identification reads. The Explorer rechecks the resolved source
+before each bus send, including retries. If admission is withdrawn, or the
+resolved address no longer matches, the next attempt reports source
+unavailability and sends nothing. Group discovery, instance discovery, and
+register scans stop on that error.
+
+### 0.7 driver-owned contract
+
+When the [gateway transport handoff](https://github.com/Project-Helianthus/helianthus-gateway/issues/1888)
+and [driver read path](https://github.com/Project-Helianthus/helianthus-ebusreg/issues/750)
+are in place, the gateway still hosts the Portal API and the Portal owns the
+Explorer interaction. The active eBUS driver instance owns source selection,
+admission, and transport, and performs the read. The Portal uses that
+instance's current admitted source through the existing API, without an
+independent source or a separate bus connection.
+
+Feature configuration controls whether the Explorer is enabled. Read readiness
+requires a running instance with a current admission. An explicit source must
+match that admission. The bus owner binds each read to the current admission
+and revalidates it before retrying. When the admission is withdrawn or replaced,
+the affected read becomes unavailable, even if a replacement admission uses
+the same address. See the
+[driver admission lifetime](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/owner/acquisition_admission.go).
 
 ## Removed Compatibility Surface
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [Portal Explorer source selection](api/source-selection-migration.md) documents
+  the current gateway path and the 0.7 driver-owned contract for admitted sources,
+  read availability, and retries.
+
 - helianthus-docs-ebus keeps the eBUS documentation and the runnable Modbus Trusted Revision closure. Protocol-neutral pages now live in helianthus-docs, Modbus and SunSpec pages in helianthus-docs-modbus, and eeBUS pages in helianthus-docs-eebus. Kept pages link those homes. The Modbus Trusted Revision check stays here.
 
 - `https://github.com/Project-Helianthus/helianthus-docs/blob/main/api/semantic-operation-route.md` names the runtime intent owner. Only that
