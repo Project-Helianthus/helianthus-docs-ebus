@@ -92,16 +92,16 @@ the claim. If sanitization removes required proof, leave the row unresolved.
 
 ## Conflicts and carry-forward
 
-The architecture's AD01/AD04 retain INFO across in-band RESETTED, while
-[the native INFO interleaving contract](../protocols/enh.md#info-frame-length-and-interleaving)
-and `XR_INFO_RESETTED_CachePolicy_Explicit` require invalidation on every
-RESETTED. The catalog's adaptermux alias is not evidence resolving that
-conflict. The architecture's AD12 text now states the wire-symbol contract:
+Every adapter `RESETTED` clears the stored adapter information (INFO), and it is
+read from the adapter again without a new `INIT`.
+[The native INFO interleaving contract](../protocols/enh.md#info-frame-length-and-interleaving)
+requires the invalidation; [architecture AD04](../architecture/adapter-direct-multiplexer.md#ad04-info-cache)
+and [`XR_INFO_RESETTED_CachePolicy_Explicit`](../architecture/enh-ens-conformance-tests.md#xr_info_resetted_cachepolicy_explicit)
+add the re-read without `INIT`. The architecture's AD12 text now states the wire-symbol contract:
 raw symbols at the multiplexer boundary, host-side escaping on both paths, and
 a logical view with escape provenance for mux-internal tracking and passive consumers. That resolves the
 former conflict with the native ENH physical-wire receive contract; logical
-bytes remain a host projection. Keep the INFO conflict visible during review,
-especially on reset rows; this index changes no implementation.
+bytes remain a host projection. This index changes no implementation.
 
 No last-known-good artifact is erased by a missing or failing newer run: keep
 its original identity, scope and result separately, without splicing sessions

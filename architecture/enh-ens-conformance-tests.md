@@ -103,9 +103,9 @@ An unreserved nibble is still an explicit protocol error.
 
 ### XR_INFO_RESETTED_CachePolicy_Explicit
 
-**Invariant:** Cached INFO data is invalidated on every RESETTED event. INFO responses received before RESETTED are not used after RESETTED. This invariant applies only to implementations that cache INFO responses across requests (ebusgo, adaptermux). Stateless implementations that issue single-request INFO without caching (e.g., VRC Explorer) are exempt.
+**Invariant:** Every adapter `RESETTED` clears the stored adapter information (INFO), and it is read from the adapter again without a new `INIT`. INFO responses received before RESETTED are not used after RESETTED. This invariant applies only to implementations that cache INFO responses across requests (ebusgo, adaptermux). Stateless implementations that issue single-request INFO without caching (e.g., VRC Explorer) are exempt.
 
-**Falsifiable:** Query INFO ID 0x00, receive response, then receive RESETTED. Query INFO ID 0x00 again. Host must re-query the adapter, not return stale cached data.
+**Falsifiable:** Query INFO ID 0x00, receive response, then receive RESETTED. Query INFO ID 0x00 again. Host must re-query the adapter, not return stale cached data, and must not send a new `INIT` to do so.
 
 ### XR_INFO_FrameLength_AndSerialAccess
 
@@ -174,7 +174,7 @@ a lower-address client bypassing an older higher-address contender.
 | XR_START_ReconnectWait_BoundedDeadline | [enh.md §START](../protocols/enh.md#start--started--failed) | ✅ | ⚠️ alias (no same-name test) | — | ✅ |
 | XR_ENH_UnknownCommand_ExplicitError_AdapterToHost | [enh.md §Unknown Command](../protocols/enh.md#unknown-command-contract) | ⚠️ partial (`transport_recovery` subcase expects silent discard) | ⚠️ alias (no same-name test) | — | — |
 | XR_ENH_UnknownCommand_ExplicitError_HostToAdapter | [enh.md §Unknown Command](../protocols/enh.md#unknown-command-contract) | — | — | — | ✅ |
-| XR_INFO_RESETTED_CachePolicy_Explicit | [enh-info-reference.md](../protocols/enh-info-reference.md) | ✅ | N/A (no INFO cache) | ⚠️ alias (`XR_INFO_CACHE_SNAPSHOT`) | — |
+| XR_INFO_RESETTED_CachePolicy_Explicit | [enh-info-reference.md](../protocols/enh-info-reference.md) | ✅ | N/A (no INFO cache) | ✅ [`TestXR_INFO_RESETTED_CachePolicy_Explicit`](https://github.com/Project-Helianthus/helianthus-ebusgo/blob/main/adaptermux/info_cache_test.go) | — |
 | XR_INFO_FrameLength_AndSerialAccess | [enh.md §INFO](../protocols/enh.md#info-frame-length-and-interleaving) | ✅ (serialize) | — | ⚠️ alias (serialize) | ❌ deviation (evict-old policy — non-conformant) |
 | XR_ENH_ParserReset_AfterReadTimeout | [enh.md §Parser](../protocols/enh.md#parser-reset-after-read-timeout) | ✅ | ✅ | — | ✅ |
 | XR_ENH_0xAA_DataNotSYN | [ebus-overview.md §SYN](../protocols/ebus-services/ebus-overview.md#acknack-symbols) | ✅ | ✅ | — | ✅ |

@@ -54,8 +54,11 @@ are updated.
 
 INFO cache population uses a separate transport lifecycle: 2-second deadline
 for INIT + INFO retrieval, then the transport is reconfigured with a 50ms
-readLoop deadline for normal bus operation. All 8 INFO IDs are cached at
-startup and preserved across in-band RESETTED events.
+readLoop deadline for normal bus operation. At startup the mux reads the INFO
+version and then the fields that version advertises, except WiFi RSSI (`0x07`).
+Every adapter `RESETTED` clears the stored adapter information (INFO), and it is
+read from the adapter again without a new `INIT` (see
+[AD04](#ad04-info-cache)).
 
 ### AD02: Wire Phase Tracking During Gateway Ownership
 
@@ -74,16 +77,46 @@ from the passive stream.
 
 ### AD04: INFO Cache
 
-All 8 adapter INFO IDs are cached after INIT. The cache is served to the active
-path and external sessions without hitting the upstream transport's readMu. The
-cache is preserved across in-band RESETTED events (the adapter retains identity
-across resets).
+The adapter INFO fields read at startup (see
+[AD01](#ad01-dual-transport-pattern)) are cached after INIT. The cache is served
+to the active path and external sessions without hitting the upstream
+transport's readMu.
+
+Every adapter `RESETTED` clears the stored adapter information (INFO), and it is
+read from the adapter again without a new `INIT`. This also applies when the
+connection stays open. The read is on demand:
+
+- A cleared field is read from the adapter on the next request for it, from an
+  external session or through the active transport. Nothing is requested while
+  nobody asks, and the read loop keeps running during the read.
+- Until then `Mux.CachedInfo`, which never reads from the adapter, returns an
+  error for that field.
+- A request that a reset overtakes ends at the `RESETTED` boundary. The active
+  transport returns an error wrapping `ErrAdapterReset`; a session receives the
+  `RESETTED` and no additional error frame. The mux waits at most 500 ms for the
+  overtaken reply, and discards it, before it sends the next INFO request.
+- A caller waits at most 2 s for a field. An unanswered request keeps the
+  adapter's single INFO exchange for 4 s, unless a reset shortens that, so that a
+  late reply is not taken for another field.
+- A `RESETTED` during the startup read drops what was read before it, and those
+  fields are read on request in the same way.
+
+A reconnect is a different boundary: the mux drops the whole cache, and the new
+connection repeats INIT and the startup read.
+
+Evidence status: **Proven** as the implementation contract of the
+`helianthus-ebusgo` multiplexer, covered by synthetic offline tests in
+[`info_cache_test.go`](https://github.com/Project-Helianthus/helianthus-ebusgo/blob/main/adaptermux/info_cache_test.go).
+It builds on the native invalidation rule in
+[ENH](../protocols/enh.md#info-frame-length-and-interleaving). Live-equipment
+behaviour is **Unknown** here.
 
 ### AD05: Re-INIT Suppression on In-Band RESETTED
 
-In-band RESETTED events do not trigger a full re-INIT. The adapter's identity
-and INFO are stable across resets. Re-INIT would cause a reset loop on adapters
-that RESETTED as part of their normal startup sequence.
+In-band RESETTED events do not trigger a full re-INIT. Every adapter `RESETTED`
+clears the stored adapter information (INFO), and it is read from the adapter
+again without a new `INIT` (see [AD04](#ad04-info-cache)). Re-INIT would cause a
+reset loop on adapters that RESETTED as part of their normal startup sequence.
 
 ### AD06: Owner Arbitration Model
 
