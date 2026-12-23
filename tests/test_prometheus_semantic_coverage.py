@@ -30,7 +30,7 @@ def test_prometheus_semantic_coverage_accepts_document() -> None:
     ("`thermal, infrastructure`", "`thermal, infrastructure, can`"),
     ("`domain_field_table`", "`arbitrary_fields`"),
     ("`semantic_values` | `slot`", "`semantic_values` | `asset`"),
-    ("helianthus_thermal_power_watts", "helianthus_thermal_power_kilowatts"),
+    ("`helianthus_thermal_power`", "`helianthus_thermal_power_kilowatts`"),
     ("thermal.measurement.thermal_power", "thermal.measurement.unreviewed"),
     ("litre/minute / 60,000", "litre/minute / 60"),
     ("idle=0, heating=1", "idle=1, heating=0"),
@@ -66,9 +66,9 @@ def test_prometheus_semantic_coverage_rejects_table_drift(operation: str) -> Non
     elif operation == "add":
         text = text.replace(row, row + row.replace("power", "unreviewed"))
     elif operation == "swap":
-        text = text.replace("helianthus_thermal_power_watts", "temporary_metric")
-        text = text.replace("helianthus_thermal_demand_ratio", "helianthus_thermal_power_watts")
-        text = text.replace("temporary_metric", "helianthus_thermal_demand_ratio")
+        text = text.replace("`helianthus_thermal_power`", "`temporary_metric`")
+        text = text.replace("`helianthus_thermal_demand_ratio`", "`helianthus_thermal_power`")
+        text = text.replace("`temporary_metric`", "`helianthus_thermal_demand_ratio`")
     else:
         text = text.replace(row, "").replace("### Infrastructure\n", "### Infrastructure\n" + row)
     with pytest.raises(CHECKER.CheckError):
@@ -78,7 +78,8 @@ def test_prometheus_semantic_coverage_rejects_table_drift(operation: str) -> Non
 def test_prometheus_semantic_coverage_accepts_formatting_and_row_order() -> None:
     text = document()
     lines = [line for line in text.splitlines(keepends=True)
-             if line.startswith('| `thermal.') and len(CHECKER.rows(line)[0]) == 3]
+             if line.startswith('| `thermal.') and len(CHECKER.rows(line)[0]) == 5]
+    assert len(lines) == 15
     text = text.replace("".join(lines), "".join(reversed(lines)))
     text = text.replace('| `thermal.', '|  `thermal.')
     text = text.replace("and on(job, instance, slot)\n", "and   on(job, instance, slot)\n")
@@ -223,7 +224,7 @@ def test_emitted_metric_rejects_removed_spelling(canonical, removed):
     text = document()
     row = next(line for line in text.splitlines()
                if line.startswith("| `" + canonical + "` | `gauge`"))
-    with pytest.raises(CHECKER.CheckError, match="emitted metric"):
+    with pytest.raises(CHECKER.CheckError, match="unit in the name"):
         CHECKER.validate(text.replace(row, row + "\n" + row.replace(canonical, removed)))
 
 
@@ -402,3 +403,117 @@ def test_native_section_accepts_row_order_and_spacing():
     assert len(lines) == 15
     text = text.replace("".join(lines), "".join(reversed(lines)).replace("| `helianthus_native_", "|  `helianthus_native_"))
     CHECKER.validate(text)
+
+
+def semantic_rows():
+    return CHECKER.rows("\n".join("| " + line for line in CHECKER.SEMANTIC_ROWS.strip().splitlines()))
+
+
+def renamed_rows():
+    return [row for row in semantic_rows() if row[4] != "none"]
+
+
+def semantic_line(row):
+    field, name, unit, conversion, former = row
+    return f"| `{field}` | `{name}` | `{unit}` | {conversion} | `{former}` |"
+
+
+def test_every_renamed_family_states_its_unit_as_a_label():
+    rows = renamed_rows()
+    assert len(rows) == 19
+    text = document()
+    for row in rows:
+        _field, name, unit, _conversion, former = row
+        assert former == f"{name}_{unit}"
+        assert text.count(semantic_line(row)) == 1
+        assert f"| `{name}` | `gauge` | `slot, unit` | `{unit}` |" in text
+
+
+@pytest.mark.parametrize("row", renamed_rows(), ids=lambda row: row[1])
+@pytest.mark.parametrize("place", ["emitted_table", "semantic_table", "page_and_reviewed_rows"])
+def test_shared_value_name_rejects_its_unit_suffix(row, place, monkeypatch):
+    # The last case also changes the validator's own rows, so the closed name
+    # lists accept the old spelling; the rule against a unit still refuses it.
+    name, former = row[1], row[4]
+    text = document()
+    emitted = f"| `{name}` | `gauge` |"
+    target = f"| `{row[0]}` | `{name}` |"
+    assert text.count(emitted) == 1
+    assert text.count(target) == 1
+    if place != "semantic_table":
+        text = text.replace(emitted, f"| `{former}` | `gauge` |")
+    if place != "emitted_table":
+        text = text.replace(target, f"| `{row[0]}` | `{former}` |")
+    if place == "page_and_reviewed_rows":
+        for attribute, old, new in (
+            ("RENDERER_ROWS", f"\n{name} | ", f"\n{former} | "),
+            ("SEMANTIC_ROWS", f" | {name} | ", f" | {former} | "),
+        ):
+            reviewed = getattr(CHECKER, attribute)
+            assert reviewed.count(old) == 1
+            monkeypatch.setattr(CHECKER, attribute, reviewed.replace(old, new))
+    with pytest.raises(CHECKER.CheckError, match=f"unit in the name of a shared value: {former}$"):
+        CHECKER.validate(text)
+
+
+@pytest.mark.parametrize("row", renamed_rows(), ids=lambda row: row[1])
+@pytest.mark.parametrize("field", range(5),
+                         ids=["pack_field", "name", "label_unit", "conversion", "formerly"])
+def test_renamed_semantic_row_rejects_each_changed_field(row, field):
+    # pack_field catches a remapped element; name a renamed series; label_unit
+    # a changed label value; conversion a changed scale; formerly a lost or
+    # invented correspondence.
+    text = document()
+    original = semantic_line(row)
+    changed = list(row)
+    changed[field] = {0: "thermal.unreviewed", 1: "helianthus_unreviewed", 2: "none",
+                      3: "unreviewed conversion", 4: "none"}[field]
+    assert text.count(original) == 1
+    with pytest.raises(CHECKER.CheckError, match="semantic field/name/unit"):
+        CHECKER.validate(text.replace(original, semantic_line(changed)))
+
+
+@pytest.mark.parametrize("row", renamed_rows(), ids=lambda row: row[1])
+def test_semantic_label_unit_must_equal_the_emitted_table(row, monkeypatch):
+    changed = list(row)
+    changed[2] = "none"
+    reviewed = " | ".join(row)
+    assert CHECKER.SEMANTIC_ROWS.count(reviewed) == 1
+    monkeypatch.setattr(CHECKER, "SEMANTIC_ROWS",
+                        CHECKER.SEMANTIC_ROWS.replace(reviewed, " | ".join(changed)))
+    text = document().replace(semantic_line(row), semantic_line(changed))
+    with pytest.raises(CHECKER.CheckError, match="differs from the emitted table"):
+        CHECKER.validate(text)
+
+
+@pytest.mark.parametrize("row", renamed_rows(), ids=lambda row: row[1])
+def test_former_name_stands_only_in_the_formerly_column(row):
+    text = document().replace("## Transport coverage\n",
+                              f"## Transport coverage\n\nAlso served as `{row[4]}`.\n")
+    with pytest.raises(CHECKER.CheckError, match="outside the column Formerly"):
+        CHECKER.validate(text)
+
+
+ENGINE_EXCEPTION = "- `active_read_saved_seconds`: provisional;"
+
+
+@pytest.mark.parametrize(("old", "new"), [
+    (ENGINE_EXCEPTION, "- `ebus_bus_busy_seconds_total`: provisional.\n" + ENGINE_EXCEPTION),
+    (ENGINE_EXCEPTION,
+     "- `helianthus_thermal_power_watts`: provisional.\n" + ENGINE_EXCEPTION),
+    (ENGINE_EXCEPTION, "* one more name\n" + ENGINE_EXCEPTION),
+    (ENGINE_EXCEPTION, "- `active_read_saved_seconds`: again.\n" + ENGINE_EXCEPTION),
+    (ENGINE_EXCEPTION, "- `active_reads_avoided_total`: provisional;"),
+    (ENGINE_EXCEPTION, "`active_read_saved_seconds` is provisional;"),
+    ("- `ebus_passive_warmup_elapsed_seconds`: provisional;",
+     "`ebus_passive_warmup_elapsed_seconds` is provisional;"),
+], ids=["third_engine_name", "former_name", "unnamed_bullet", "duplicate", "replaced",
+        "first_dropped", "second_dropped"])
+def test_provisional_exceptions_are_only_the_two_engine_names(old, new):
+    text = document()
+    assert text.count(old) == 1
+    changed = text.replace(old, new)
+    # A former name is refused by its own rule before the list is read.
+    message = "outside the column Formerly" if "power_watts" in new else "provisional metric exceptions"
+    with pytest.raises(CHECKER.CheckError, match=message):
+        CHECKER.validate(changed)

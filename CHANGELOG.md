@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The [Prometheus coverage page](deployment/prometheus-semantic-coverage.md)
+  lists the 19 shared power, voltage, energy, flow and temperature series under
+  names without a unit. Each has the constant label `unit`, and the former names
+  stand only in a `Formerly` column; the gateway serves no alias. The provisional
+  exceptions are the two names that the eBUS engine writes with a unit, and the
+  page check refuses a unit in a name of the shared values. The page also states
+  which values identify a slot series and how the gateway sets up its metric
+  store.
+
 - The [`ebus_standard` pages](architecture/ebus-standard/README.md) state their
   rules as their own text, and these pages and the startup, adapter-direct,
   proxy, local-target, address-table and B503 routing pages no longer link to
