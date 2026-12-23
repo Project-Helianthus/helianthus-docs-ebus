@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The [adapter multiplexer page](architecture/adapter-direct-multiplexer.md#ad04-info-cache),
+  the [conformance catalog](architecture/enh-ens-conformance-tests.md#xr_info_resetted_cachepolicy_explicit)
+  and the [AD01–AD12 evidence index](development/ad01-ad12-evidence-index.md)
+  state one rule for the adapter information after a reset: every `RESETTED`
+  clears it, and it is read again without a new `INIT`. The multiplexer page no
+  longer says that it survives a reset, and the conformance table names the
+  multiplexer test that proves the case.
+
 - The [Prometheus coverage page](deployment/prometheus-semantic-coverage.md)
   lists the 19 shared power, voltage, energy, flow and temperature series under
   names without a unit. Each has the constant label `unit`, and the former names
