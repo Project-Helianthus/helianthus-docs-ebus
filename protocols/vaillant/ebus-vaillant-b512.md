@@ -38,7 +38,23 @@ The following B512 shapes are observed on heat pump installations only and are a
 | `0f 00 01` | `StatusHydraulics` | VWZ/VWZIO (`0x76`) | 7 bytes raw (undecoded) | 4 independent forks — MEDIUM-HIGH confidence | 10-second poll from the controller at `0x15` to VWZ; hydraulic status. HP-system-specific. |
 | `13 00` | `StatusHydraulics` (HMU variant) | HMU (`0x08`) | system pressure (UCH/10, bar) + flow (UIN, l/h) — field byte offsets TBD | Hypothesis; native field layout remains Unknown | Wire field offsets and types require correlated native observations. |
 
+HMU does not answer `13 00` (see [Observed exchanges](#observed-exchanges)).
+
 **Device scope:** These shapes gate on heat pump device type. ID `0f0001` requires a controller at `0x15` + VWZ/VWZIO at `0x76`. ID `1300` requires HMU at `0x08`.
+
+## Observed exchanges
+
+Both exchanges go to the interface unit VWZIO at `0x76`.
+
+| Source | Request payload | Reply bytes | Note |
+|---|---|---|---|
+| `0x10` | `0F 02 01` | `FA 02 00 3A 02 0F FF` | sent every 10 s; seven reply bytes |
+| `0x03` | `13 00 0F 5A 03 00`; the fourth byte ranges up to `5D` | `02 FF` | -- |
+
+HMU does not answer `13 00`. The request bytes `02 01` of the `0F` exchange fit
+the outputs byte and the UV1 byte of candidate `OP=0F`, and the reply length
+equals the sum of its candidate reply fields; the field values are not
+confirmed.
 
 ## Candidate sub-commands (`OP`)
 
@@ -157,9 +173,12 @@ profile availability of the header-only entry (B512 `14`) is not established.
 
 ## Open questions
 
-- No B512 exchange of the candidate `OP` services has been captured; the
-  physical acknowledgement, complete reply lengths and the targets that implement
-  each `OP` remain Unknown; the scoped table declares candidate extents only.
+- Apart from the [observed exchanges](#observed-exchanges), no B512 exchange of
+  the candidate `OP` services has been captured; the physical acknowledgement,
+  complete reply lengths and the targets that implement each `OP` remain
+  Unknown; the scoped table declares candidate extents only.
+- The meaning of the fields of the observed `0F` reply, and of the bytes of the
+  `13 00` request and of its reply `02 FF`.
 - Which targets, if any, answer the `OP` services, and whether a Vaillant
   requester sends any of them; no sender or responder implementation is
   known either way.

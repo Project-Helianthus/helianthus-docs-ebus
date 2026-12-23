@@ -253,6 +253,11 @@ Queries 2 and 3 show `PERIOD_IDX`/`ENERGY_IDX` (reply bytes 1-2) taking both
 `0x00` and `0xFF` across replies from the same regulator, which is why §3
 and §6 describe their semantics as pending rather than settled.
 
+### 6.2 Update of the counters (observed)
+
+On a heat pump installation the daily and total counters did not change within
+3 hours while about 2 kWh were used.
+
 ## 7. Example Payloads
 
 | Scenario | Hex payload |
@@ -289,9 +294,9 @@ This is a distinct access path from the VRC720 8-byte selector. The `18` sub-ID 
 
 ## 9. Sub-ID `0x14` - current electrical power (candidate)
 
-> **Hypothesis**, unconfirmed on the wire; the unit is a candidate. The
-> layout is a request a Vaillant energy-manager requester sends and the reply
-> it accepts.
+> **Hypothesis**: the layout is a request a Vaillant energy-manager requester
+> sends and the reply it accepts. Replies were observed; see
+> [Observed reply](#observed-reply).
 
 Request: one payload byte, `0x14` (`NN=0x01`):
 
@@ -311,8 +316,15 @@ The requester rejects a reply whose length is 7 or less:
 | Byte(s) | Candidate meaning | Handling by the requester |
 |---:|---|---|
 | 0 | status byte, meaning unknown | not interpreted |
-| 1..4 | word0: IEEE 754 binary32, little-endian; candidate quantity "current electrical power"; sign and unit unknown | the only value read; whether the device reports watts is not established |
+| 1..4 | word0: IEEE 754 binary32, little-endian; current electrical power in watts (observed); sign unknown | the only value read |
 | 5..8 | word1: four further bytes, type, scale and sign unknown | not interpreted; present only when the reply length is 9 or more (a length of 8 supplies bytes 0..7 only) |
+
+### Observed reply
+
+On a heat-pump installation of the HMU family the reply has `NN=9`: the byte
+`01` and two float32 little-endian values. The first value is the current
+electrical power in watts; readings were 511.87 W and 518.88 W. The second
+value was 0.0.
 
 This form does not use the period/source/usage encoding of section 3.
 Candidate sub-IDs are shown in the table below (within `00`..`1A`, without
@@ -323,7 +335,8 @@ Candidate sub-IDs are shown in the table below (within `00`..`1A`, without
 > **Hypothesis**, unconfirmed on the wire. Besides `0x10` (sections 3 to 7),
 > `0x14` (section 9) and the access path of section 8, candidate layouts exist
 > for the B516 sub-IDs below. No exchange of these sub-IDs is confirmed on the
-> wire, and no sender or responder implementation of them is known either way.
+> wire apart from the [observed broadcasts](#observed-broadcasts) of `00` and
+> `01`, and no sender or responder implementation of them is known either way.
 
 | Sub-ID | Candidate name | Content (candidate) |
 |---:|---|---|
@@ -394,23 +407,34 @@ table above) is available under both the eBUS and the PeBUS profiles; none is
 known to be available only on PeBUS. The profile availability of B516 sub-ID
 `0x14` is not established.
 
+### Observed broadcasts
+
+Two broadcasts confirm the candidates for sub-IDs `00` and `01`:
+
+| Payload | Decoded |
+|---|---|
+| `01 B5 03` | corrected outdoor temperature `0x03B5` = 949, 949/256 = 3.71 °C |
+| `01 DB 03` | corrected outdoor temperature `0x03DB` = 987, 987/256 = 3.86 °C |
+
+The outdoor air was 4.0 to 4.2 °C. The system time broadcast (sub-ID `00`) has
+the layout of the table above: seconds, minutes, hours, day, month, weekday,
+year.
+
 ## 11. Open questions
 
-- No frame of B5 16 14 has been captured. The framing, the reply length a
-  heat pump produces, the acknowledgement and the set of devices that answer
-  are unconfirmed on the wire.
-- The unit and meaning of word0, the meaning of the status byte, and the type,
-  scale and sign of word1 of sub-ID `0x14` are not established; a reply of
-  nine or more bytes is needed to see word1.
-- Whether a device reports watts in word0; "watts" is the unit the requester
-  assumes, not a unit of the exchange.
+- The acknowledgement of B5 16 14, the set of devices that answer it and the
+  address that gave the observed replies are not established.
+- The sign of word0, the meaning of the status byte `01`, and the meaning, unit
+  and scale of word1 (read as 0.0) of sub-ID `0x14`.
+- How often the daily and total counters of sub-ID `0x10` are updated.
 - The semantics of `PERIOD_IDX` and `ENERGY_IDX` (section 3 and section 6.1),
   month-level reads (section 4.5), and the years a regulator answers for
   (section 4.3) remain open as stated there.
 - Whether a target accepts the candidate energy-type bit forms in addition to
   the low-nibble forms of section 5.
-- The sub-IDs of section 10 have candidate layouts only; no sender or
-  responder implementation is known either way.
+- The sub-IDs of section 10 have candidate layouts only, apart from the
+  observed broadcasts of `00` and `01`; their senders, and responder
+  implementations of the other sub-IDs, are not known.
 - The profile availability (eBUS or PeBUS) of sub-ID `0x14`.
 - The worked evidence of section 6.1 comes from one installation of the
   VRC720 family; other installations of the family were not observed.

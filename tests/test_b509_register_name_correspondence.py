@@ -12,6 +12,7 @@ read-only poll page of the architecture tree consistent with the map.
 
 import csv
 import re
+import struct
 from decimal import Decimal
 from pathlib import Path
 
@@ -389,8 +390,7 @@ def test_poll_rows_match_the_fixture() -> None:
 def test_poll_covers_the_final_numeric_refrigerant_and_compressor_rows() -> None:
     # A row qualifies when it belongs to a heat pump class, its subject is the
     # refrigerant or the compressor, it is not a configuration value, it has a
-    # unit and no open question. The one exception is the compressor speed,
-    # whose only open item is the unit the poll section asks for.
+    # unit and no open question.
     expected = set()
     for row in _rows(CORRESPONDENCE):
         if row["device_class"] not in HEAT_PUMP_CLASSES:
@@ -402,21 +402,61 @@ def test_poll_covers_the_final_numeric_refrigerant_and_compressor_rows() -> None
         key = (row["device_class"], row["operation"], row["selector"])
         if row["unit"] and not row["open_question"]:
             expected.add(key)
-        elif row["name"] == "compressor_speed" and "unit is unresolved" in row["open_question"]:
-            expected.add(key)
     listed = {(poll["Class"], poll["Operation"], poll["Selector"]) for poll in _poll_rows()}
     assert listed == expected
 
 
-def test_poll_withholds_pressures_and_compressor_speed_until_their_evidence() -> None:
+def test_poll_withholds_pressures_without_a_reference() -> None:
     for poll in _poll_rows():
         evidence = poll["Unresolved evidence"]
-        if poll["Unit"] == "bar":
+        if poll["Selector"] in ("0x1400", "0x1500"):
             assert "pressure reference" in evidence and "absolute or gauge" in evidence, poll
-        elif poll["Name"] == "compressor_speed":
-            assert "unit" in evidence, poll
         else:
             assert evidence == "--", poll
+
+
+def test_observed_selectors_agree_on_unit_and_value_format() -> None:
+    # Five selectors, each with its own unit; the map tables, the fixture and
+    # the type byte table all read their four value bytes as float32.
+    expected = {
+        "54 02 00 0D 0A": "rev/s",
+        "54 02 00 C5 09": "%",
+        "54 02 00 5B 0D": "W",
+        "54 02 00 6A 09": "bar",
+        "54 02 00 A7 0E": "°C",
+    }
+    rows = {row["selector"]: row for row in _rows(CORRESPONDENCE)}
+    cells = _table_cells(HEAT_PUMP_MAP)
+    encodings = {row[0].strip("`"): row for row in cells if row[0].startswith("`0x0")}
+    for selector, unit in expected.items():
+        assert (rows[selector]["codec"], rows[selector]["unit"]) == ("EXP", unit), selector
+        mapped = [row for row in cells if row[0] == f"`{selector}`" and len(row) == 7]
+        assert [row[4] for row in mapped] == ["EXP"], selector
+        type_row = encodings[f"0x{selector[-2:]}"]
+        assert "float32 little endian" in " ".join(type_row[1:]), selector
+    for poll in _poll_rows():
+        if poll["Selector"] in expected:
+            assert poll["Unit"] == expected[poll["Selector"]], poll
+
+
+def test_observed_reply_bytes_decode_to_the_stated_values() -> None:
+    stated = {}
+    for row in _table_cells(HEAT_PUMP_MAP):
+        if len(row) == 4 and row[1].startswith("`02 01 "):
+            selector = row[0].strip("`")
+            reply = bytes.fromhex(row[1].strip("`"))
+            assert reply[:4] == bytes.fromhex("02 01 " + selector[-5:]), selector
+            assert len(reply) == 8, selector
+            number, unit = row[2].split(" ", 1)
+            digits = len(number.partition(".")[2])
+            assert f"{struct.unpack('<f', reply[4:])[0]:.{digits}f}" == number, selector
+            stated[selector] = unit
+    assert stated == {
+        "54 02 00 DE 08": "°C",
+        "54 02 00 0D 0A": "rev/s",
+        "54 02 00 C5 09": "%",
+        "54 02 00 5B 0D": "W",
+    }
 
 
 def test_protocol_page_carries_no_poll_behaviour() -> None:

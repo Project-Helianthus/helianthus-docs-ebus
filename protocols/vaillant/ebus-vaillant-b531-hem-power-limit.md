@@ -203,11 +203,12 @@ frame:
 
 ## Open questions
 
-- No frame of any B5 31 request, of the ten-argument B5 10 00 query, of the
-  B5 16 14 power read, of the B5 11 01 failure-mode read or of the B5 09 29 and
-  B5 09 54 compressor-power reads has been captured. The `QQ`/`ZZ`/`NN` framing,
-  the reply length a heat pump actually produces and the acknowledgement are
-  all unconfirmed on the wire.
+- No frame of any B5 31 request, of the ten-argument B5 10 00 query or of the
+  B5 09 29 and B5 09 54 compressor-power reads has been captured. The
+  `QQ`/`ZZ`/`NN` framing, the reply length a heat pump actually produces and
+  the acknowledgement are all unconfirmed on the wire. Heat pump replies of the
+  B5 16 14 power read and of B5 11 01 are stated on the
+  [B516](ebus-vaillant-b516-energy.md) and [B511](ebus-vaillant-b511.md) pages.
 - The request and reply layout of sub-command `00` is not known, and no
   further layout, unit or profile of B531 is known.
 - The feedback enumerations of sub-commands `01` and `03`, whether `FFFF` is a

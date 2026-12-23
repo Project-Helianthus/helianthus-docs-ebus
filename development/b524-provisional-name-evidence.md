@@ -16,8 +16,8 @@ maker-derived terms while their open points await evidence. Canonical names and
 
 The inclusion rule is every nonempty `open_question` in the
 [canonical OP02 CSV](../protocols/vaillant/fixtures/b524-op02-register-names.csv).
-It currently selects **140 of 368 rows**, each listed exactly once below:
-134 retain documented terms and 6 use pre-existing `unknown` placeholders.
+It currently selects **139 of 368 rows**, each listed exactly once below:
+133 retain documented terms and 6 use pre-existing `unknown` placeholders.
 Both subsets have explicit open questions; neither is silently excluded.
 A row whose only open point is wire confirmation of an observed Vaillant
 definition is final under the
@@ -26,7 +26,7 @@ definition is final under the
 and `RR=0x001E` of GG=0x02 (`circuit_state`).
 The supplied parent snapshot has a historical title count of 96, a body count
 of 99 and a truncated table. Relative to those counts the current inventory is
-44 and 41 rows larger respectively; these are count differences, not verified
+43 and 40 rows larger respectively; these are count differences, not verified
 selector additions. Of the five complete selectors visible in the supplied
 excerpt, any that is one of the two final rows above leaves this index and the
 others remain present; its sixth selector line is truncated. A complete parent-list
@@ -37,7 +37,7 @@ not claim to reconcile the unseen parent rows.
 | --- | --- | ---: |
 | 0x02 | 0x00 | 107 |
 | 0x02 | 0x01 | 5 |
-| 0x02 | 0x02 | 10 |
+| 0x02 | 0x02 | 9 |
 | 0x02 | 0x03 | 10 |
 | 0x02 | 0x04 | 2 |
 | 0x02 | 0x08 | 1 |
@@ -232,7 +232,6 @@ II context stays separate rather than merging instances or inventing them.
 | --- | --- | --- | --- | --- |
 | 0x0001 | `hydraulic_circuit_type` | VRC700 family: dynamic; VRC720 family: dynamic | M, V | Candidate interpretation, unconfirmed on the wire: an enumeration of the circuit kind (1 direct heating circuit, 2 external mixer circuit); the purpose is unverified. |
 | 0x000A | `circuit_unknown_7` | VRC700 family: dynamic; VRC720 family: dynamic | M | A kelvin value, present with cooling; the meaning is not established. |
-| 0x000E | `circuit_frost_protection_mode` | VRC700 family: dynamic; VRC720 family: dynamic | M, V | Two readings, unresolved (candidate interpretations, unconfirmed on the wire): a frost protection mode, or a setback behaviour matching the value table (eco, night). |
 | 0x0013 | `dhw_circuit_operating_mode` | Unknown | M, V | Candidate interpretation, unconfirmed on the wire: an enumeration of the DHW circuit operation; the value table is not established. |
 | 0x0016 | `circuit_screed_drying_time` | Unknown | M | Two readings, unresolved (candidate interpretations, unconfirmed on the wire): the elapsed duration of the screed drying in days, or the index of the current day in the screed drying programme. |
 | 0x0018 | `dhw_circuit_circulation_pump_active` | Unknown | M | Two readings, unresolved (candidate interpretations, unconfirmed on the wire): the state of a DHW circulation pump, or that external DHW is active. |

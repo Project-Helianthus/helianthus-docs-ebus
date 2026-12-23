@@ -1298,10 +1298,16 @@ Sources: Live scan observation (2026-03-08, on RR=0x001B), myPyllant `enums.py` 
 
 Used by: GG=0x02 RR=0x000E
 
-| Value | ebusd | Common name |
-|-------|-------|-------------|
-| 0 | eco | eco |
-| 1 | night | night |
+| Value | Vaillant value name | ebusd |
+|-------|---------------------|-------|
+| 0 | Eco | eco |
+| 1 | SetBack | night |
+
+The register is the Vaillant "Frost protection mode" in the VRC700 and VRC720
+families; the community names with "setback" or "night" are annotations. Both
+families use the values 0 = Eco and 1 = SetBack. The sensoCOMFORT installation
+manual 0020334315_06, page 8, describes the two behaviours outside the time
+windows. A value of 1 has been observed.
 
 Note: Controls operation during lowering time. No influence if room temp modulation set to thermostat.
 

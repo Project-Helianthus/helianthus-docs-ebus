@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The B509, B510, B511, B512, B513, B514, B516, B51A and service `07` pages
+  state the units, value formats and reply forms that observed HMU readings
+  show, and keep open what they do not settle. The
+  [HMU contributed readings](development/ebus-vaillant-hmu-contributed-readings.md)
+  list the reading behind each statement. B524
+  `circuit_frost_protection_mode` has its value table and no open question; the
+  open names index lists 139 rows. Readings contributed by burmistrzak (#982)
+  and MarcelT87 (#1252, #573).
+
 - [Portal Explorer source selection](api/source-selection-migration.md) documents
   the current gateway path and the 0.7 driver-owned contract for admitted sources,
   read availability, and retries.

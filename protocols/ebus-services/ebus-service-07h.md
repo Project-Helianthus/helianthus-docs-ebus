@@ -178,6 +178,9 @@ Payload (`NN=0x0A`): Same fields as the response above, carried in the initiator
 
 > **Vaillant variant:** no Vaillant broadcast form of `0x07 0x04` is known.
 
+**Observed polling of unused addresses:** a Vaillant controller asks unused
+addresses with `07 04` every 15 minutes, three requests each, without a reply.
+
 ---
 
 ### Service 0x07 0x05 — Query Supported Commands (Extended)

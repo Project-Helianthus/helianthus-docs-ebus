@@ -44,7 +44,8 @@ request context and target profile.
 > **Hypothesis**, unconfirmed on the wire: the table lists the B510
 > sub-commands (the first payload byte, `OP`) with a candidate layout.
 > Quoted names are Vaillant names, kept as correspondence names only. No
-> exchange of these sub-commands is confirmed on the wire.
+> exchange of these sub-commands is confirmed on the wire, apart from the
+> [observed `OP=00` requests](#observed-op00-requests).
 
 | `OP` | Candidate name | Request arguments (candidate) | Reply (candidate) |
 |---:|---|---|---|
@@ -68,7 +69,7 @@ available only on PeBUS.
 
 | Argument | Meaning (candidate) | Encoding |
 |---:|---|---|
-| 0 | operating mode | automatic, forced-heating, forced-DHW and forced-off are named candidates; numeric mode codes Unknown |
+| 0 | operating mode | automatic, forced-heating, forced-DHW and forced-off are named candidates; `00` = automatic and `03` = forced DHW are observed, the other numeric mode codes are Unknown |
 | 1 | actual CH setpoint | u8, raw/2 °C; `FF` selects internal control by the appliance |
 | 2 | actual DHW setpoint | u8, raw/2 °C; valid for every mode except forced DHW; `FF` = internal |
 | 3 | DHW flow setpoint | u8, raw/2 °C; valid only in forced DHW; `FF` = internal |
@@ -129,6 +130,25 @@ The finite companion is [AE13 catalog entries](https://github.com/Project-Helian
 Its twelve declarations corroborate this bounded candidate scope, not a broader
 completed catalog or proof of a native wire contract. No native observation
 is supplied here; all candidate claims retain their grades.
+
+## Observed OP=00 requests
+
+Observed from a controller to an HMU heat pump. The payload starts with the
+sub-command byte `00`, followed by the eight arguments numbered from 0 as
+above. The heat pump answers with the one byte `01`.
+
+| Request payload | Arguments read |
+|---|---|
+| `00 00 45 FF FF FF 06 00 00` | argument 0 = `00`, automatic; argument 1 = `45`, heating setpoint 34.5 °C; argument 5 = `06`, disable bits |
+| `00 03 FF FF 90 FF 07 00 01` | argument 0 = `03`, forced hot water; argument 3 = `90`, flow setpoint for hot water 72.0 °C; argument 5 = `07`, disable bits; argument 7 = `01`, bit 0 set |
+
+The bounded declarations above list no numeric mode codes; the two codes come
+from these requests.
+
+Requests to the interface unit VWZIO have the form
+`00 00 00 FF FF FF 05 00 00` or `00 00 00 FF FF FF 01 00 00`: argument 5 is
+`05` or `01`. A hot water load that was started on the unit did not change this
+form. No reply bytes of the interface unit are stated here.
 
 ## B5 10 00 query with ten argument bytes (candidate)
 
@@ -191,14 +211,16 @@ The public references below provide corroborating capture examples; they do not 
   disable bits 3/4 timer assignments and bit 5 meaning remain Unknown.
 - Whether the broadcast `B510 06 00` form is part of the same `SetMode` family
   or a separate broadcast selector.
-- Whether non-BAI targets reuse the same payload layout.
+- Whether non-BAI targets other than the observed HMU reuse the same payload
+  layout.
+- The numeric codes of forced heating and forced off, and the meaning of the
+  observed disable bits.
 
 ## Open questions
 
-- No frame of the ten-argument B5 10 00 query, of the B5 31 requests, of the
-  B5 16 14 power read or of the B5 11 01 failure-mode read has been captured.
-  The `QQ`/`ZZ`/`NN` framing shown above, the reply length a heat pump
-  produces and the acknowledgement are all unconfirmed on the wire.
+- No frame of the ten-argument B5 10 00 query or of the B5 31 requests has been
+  captured. The `QQ`/`ZZ`/`NN` framing shown above, the reply length a heat
+  pump produces and the acknowledgement are all unconfirmed on the wire.
 - The meaning of operating-mode byte `0x17` and of the two extra argument
   bytes of the ten-argument query (the eight-argument candidate layout ends at
   option bits).

@@ -174,6 +174,14 @@ Candidate, unconfirmed on the wire: every sub-command of this family is
 available under both the eBUS and the PeBUS profiles; none is known to be
 available only on PeBUS.
 
+## Observed exchange
+
+A heat-pump installation showed the payload `05 28` with the reply `01`. This
+is candidate `OP=05` with the argument byte `28`: bit 3, which is the candidate
+default, and bit 5. The reply `01` is the candidate value for "accepted". The
+two endpoints of the exchange are not stated here, and the effect of the
+request is not established.
+
 ## Unknowns
 
 - Which device classes implement `B513`.
@@ -183,9 +191,12 @@ available only on PeBUS.
 
 ## Open questions
 
-- No B513 exchange has been captured: the request encoding of `04`, the
-  position of the value relative to the address, the acknowledgement and the
-  targets that implement each `OP` are unconfirmed on the wire.
+- Apart from the [observed `05` exchange](#observed-exchange), no B513 exchange
+  has been captured: the request encoding of `04`, the position of the value
+  relative to the address, the acknowledgement and the targets that implement
+  each `OP` are unconfirmed on the wire.
+- Which unit sends `05 28`, which unit answers it, and what the two set bits do
+  on it.
 - Which symbolic-address name set applies to which target, and the device
   class to which the candidate name set of the fixture applies.
 - Whether `FFFF` returns anything useful given that no multi-response

@@ -25,6 +25,7 @@ page. Other pages keep the status statements in their own text.
 - [ebus-vaillant-b524-explorer-discovery.md](ebus-vaillant-b524-explorer-discovery.md)
 - [ebus-vaillant-b524-operation-reads.md](ebus-vaillant-b524-operation-reads.md)
 - [ebus-vaillant-b524-survey-contributions.md](ebus-vaillant-b524-survey-contributions.md)
+- [ebus-vaillant-hmu-contributed-readings.md](ebus-vaillant-hmu-contributed-readings.md)
 - [ebus-vaillant-regulator-identification.md](ebus-vaillant-regulator-identification.md)
 - [end-to-end-smoke.md](end-to-end-smoke.md)
 - [esera-passive-evidence-package.md](esera-passive-evidence-package.md)

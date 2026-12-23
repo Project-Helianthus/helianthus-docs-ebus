@@ -260,7 +260,7 @@ opcode,group,register,name,previous_name,open_question
 0x02,0x02,0x000B,heating_circuit_flow_temperature_offset,circuit_flow_temperature_setpoint_correction_heating,
 0x02,0x02,0x000C,circuit_flow_high_temperature_setpoint,circuit_flow_temperature_setpoint_high,
 0x02,0x02,0x000D,circuit_flow_low_temperature_setpoint,circuit_flow_temperature_setpoint_low,
-0x02,0x02,0x000E,circuit_frost_protection_mode,circuit_frost_protection_mode,"Two readings, unresolved (candidate interpretations, unconfirmed on the wire): a frost protection mode, or a setback behaviour matching the value table (eco, night)."
+0x02,0x02,0x000E,circuit_frost_protection_mode,circuit_frost_protection_mode,
 0x02,0x02,0x000F,circuit_heating_curve_factor,circuit_heating_curve,
 0x02,0x02,0x0010,heating_circuit_flow_temperature_setpoint_maximum,circuit_heating_flow_temperature_max_setpoint,
 0x02,0x02,0x0011,cooling_circuit_flow_temperature_setpoint_minimum,circuit_cooling_flow_temperature_min_setpoint,

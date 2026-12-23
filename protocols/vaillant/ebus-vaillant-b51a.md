@@ -66,6 +66,59 @@ Known configured `@base(MF, 0x1a, ...)` forms include:
 | `04 05` | -- | compressor modulation live monitor | P1 | Query HMU and show `04 05` does not return compressor modulation data. |
 | `05` | -- | installer statistics with selector-defined subgroups | | Query installer-level stats on isolated hardware and show selector identity is not prefix-tuple dependent. |
 
+## Observed replies
+
+Observed on HMU.
+
+### Value replies and class bytes
+
+A register read `05 [IDX] [SUBGROUP] [REG]` is answered with
+`[IDX] 08 [class] [value]`. A value that is not available is answered with
+`[IDX] 01` (`NN=2`).
+
+| Class byte | Kind of value |
+|---|---|
+| `27` | hours |
+| `28` | counts |
+| `19` | COP |
+| `26` | kWh |
+| `35` | kW |
+| `3E` | temperature |
+| `2C` | pressure |
+| `38` | utilization |
+| `0E` | flow |
+
+The divisors 64 for pressure, 10 for COP and 16 for utilization are confirmed.
+Both IDX sets of the [page `34` counters](#sub-group-05xx34--lifecycle-counters)
+are answered.
+
+### Operation `04`: available registers
+
+The request is `04 [sequence] [page]`. The reply has `NN=14`: the sequence byte
+and 13 bytes. This is the candidate
+[diagnostic-level configuration query](#candidate-mirror-and-diagnosis-layouts).
+Bit n, counted from the lowest bit of the first byte, says whether register n
+of that page is available. These bytes are a table of available registers, not
+commissioned parameters.
+
+| Page | 13 reply bytes after the sequence byte |
+|---|---|
+| `32` | `07 C0 CF C0 7B 3C 00 B0 1B 20 00 00 00` |
+| `33` | `00 00 C0 8B 02 00 00 00 00 00 00 00 00` |
+| `34` | `CF 20 00 C0 02 21 01 00 18 00 06 18 00` |
+| `35` | `00 00 00 00 00 01 00 90 01 00 00 10 00` |
+| `36` and all other pages | all `00` |
+
+Check against the register tables: page `32` has 31 bits set, and 30 of them
+are registers documented on this page; the other is `3F`. `27` and `3E` are not
+set and were answered "not available". `22` is documented and not set; no reply
+to it is stated here. Page `34` does not set `5E` and `5F`, which were also
+answered "not available".
+
+The community spellings `04` and `04 05` name this operation; in `04 05` the
+byte `05` is in the sequence position and a page byte follows. The table does
+not depend on the operating state, which explains a constant reply.
+
 ## IDX Byte Pattern (CRITICAL for Implementation)
 
 The IDX byte is the second byte in the B51A request frame (`05 [IDX] [SUBGROUP] [REG]`).
@@ -189,9 +242,9 @@ Request payload (4 bytes): `05 [IDX] 32 [REG]`
 
 Request payload (4 bytes): `05 [IDX] 34 [REG]`
 
-> **WARNING: IDX bytes are contested between D3/P5 and fork sources. Both IDX sets
-> are listed below. Live verification required before implementation. See Open
-> Questions section.**
+> **IDX bytes differ between the D3/P5 and fork sources.** Both sets are listed
+> below, and both are answered on HMU (see [Observed replies](#observed-replies));
+> "IDX CONTESTED" in the table marks that the sources differ.
 
 | REG | `snake_case` name | ebusd `camelCase` | Type | Unit | D3/P5 IDX | Fork IDX | Fork sources | Confidence | Falsifiable claim |
 |-----|-------------------|-------------------|------|------|-----------|----------|--------------|------------|-------------------|
@@ -234,16 +287,21 @@ the backup heater power ceiling. No write format decoding available.
 
 Frame format: `B51A 04 05 [??]`
 
+This form is [operation `04`](#operation-04-available-registers): its reply
+lists available registers and does not carry compressor modulation data as the
+configuration label suggests.
+
 **Device scope:** HMU (0x08) only. P1 source.
 
 **Context:** Distinct from `B51A 04` single-byte selector. The `04 05` sub-command
 suggests a two-byte selector for compressor modulation data.
 
 **D11 addition:** `B51A 04 *r` (single-byte selector 0x04, no sub-group byte) is
-independently confirmed by jonesPD and xerion3800 on HMU. Content unknown (`:IGN:*`
-in forks). MEDIUM confidence (two independent forks; no data).
+independently confirmed by jonesPD and xerion3800 on HMU. The forks leave the
+content undecoded (`:IGN:*`).
 
-**Confidence:** LOW-MEDIUM. No content decoding available.
+**Content:** the available-register table of
+[operation `04`](#operation-04-available-registers).
 
 ## Candidate mirror and diagnosis layouts
 
@@ -283,15 +341,10 @@ Whether the backup-heater write and the candidate op `06` are the same layout or
 competing meanings is unresolved; the backup-heater form is kept as documented
 above.
 
-The single-byte `B51A 04` request of the sub-group section above carries no
-byte after the op, whereas the candidate layout gives op `04` (diagnostic-level
-configuration query) a sequence byte at offset 3. The one-byte form is kept as
-documented; whether the two are the same request is unresolved. The
-`B51A 04 05 [??]` form of sub-group `0405` above carries `05` at offset 3, where
-the candidate layout puts the sequence byte; whether that `05` is a sub-group
-byte or the candidate sequence byte, and whether the `04 05` form and the
-candidate op `04` are the same request, is unresolved. The `04 05` form is also
-kept as documented.
+The `B51A 04` and `B51A 04 05 [??]` spellings of the sub-group section above
+name op `04` (diagnostic-level configuration query), whose request carries a
+sequence byte and a page byte; see
+[Operation `04`](#operation-04-available-registers).
 
 No op on this page is documented as safe to send; a state-changing op needs a separately established safety procedure and target qualification, and an ACK does not show the resulting device state.
 
@@ -305,27 +358,23 @@ whether the service is available under the PeBUS profile is not established (see
 
 - **Q1.** Whether the `hours` register (`0x40`) is an alias of `compressor_hours`
   is unresolved.
-- **Q2.** The IDX bytes of the `05xx34` lifecycle counters have two conflicting
-  sets of values (see the sub-group table); unresolved.
+- **Q2.** Both IDX sets of the `05xx34` lifecycle counters are answered. What the
+  IDX byte selects, and whether other values are answered too, is not
+  established.
 - **Q3.** The IDX of `current_yield_power` and `current_consumed_power` is both
   `0x00` and `0xFF` in different candidate readings; whether both work or one is
   wrong is unresolved.
 - **Q4.** The candidate mirror and diagnosis ops (`00`..`08`) are known only as
-  candidate layouts; no exchange of them was observed beyond the configured
-  selectors on this page, whether any device implements them is not
-  established, and the mirror CRC algorithm and coverage are not established.
+  candidate layouts, apart from op `04` and the configured selectors on this
+  page; whether any device implements the others is not established, and the
+  mirror CRC algorithm and coverage are not established.
 - **Q5.** The relation between the candidate sequence byte and the observed IDX
   byte is unresolved.
 - **Q6.** The cooling COP registers (`0x2B`, `0x2D`) assume the same divisor of 10
   as the heating COP registers by analogy; this is not independently confirmed.
 - **Q7.** The semantics and unit of `total_energy_usage` (`0x4D`) are unresolved.
-- **Q8.** How the candidate response offsets map onto the data bytes of a bus
-  response is unconfirmed on the wire.
-- **Q9.** Whether the single-byte `B51A 04` request and the candidate op `04`
-  with a sequence byte are the same request is unresolved. For the
-  `B51A 04 05 [??]` form, whether its `05` at offset 3 is a sub-group byte or
-  the candidate sequence byte, and whether that form and the candidate op `04`
-  are the same request, is unresolved.
+- **Q8.** Apart from the op `04` reply, how the candidate response offsets map
+  onto the data bytes of a bus response is unconfirmed on the wire.
 - **Q10.** Whether the backup-heater write `B51A 06 FF 33` and the candidate op
   `06` (diagnostic value save request with a sequence byte) are the same layout
   or competing meanings is unresolved.
