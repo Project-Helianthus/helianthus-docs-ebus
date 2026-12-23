@@ -114,6 +114,7 @@ Other pages keep the status statements in their own text.
 - [vaillant/ebus-vaillant-b525.md](vaillant/ebus-vaillant-b525.md) (status: candidate)
 - [vaillant/ebus-vaillant-b531-hem-power-limit.md](vaillant/ebus-vaillant-b531-hem-power-limit.md) (status: candidate)
 - [vaillant/ebus-vaillant-b555-timer-protocol.md](vaillant/ebus-vaillant-b555-timer-protocol.md)
+- [vaillant/ebus-vaillant-gateway-endpoint.md](vaillant/ebus-vaillant-gateway-endpoint.md)
 - [vaillant/ebus-vaillant-regulators.md](vaillant/ebus-vaillant-regulators.md)
 - [vaillant/ebus-vaillant-vr90-emulation.md](vaillant/ebus-vaillant-vr90-emulation.md)
 - [vaillant/ebus-vaillant.md](vaillant/ebus-vaillant.md)
