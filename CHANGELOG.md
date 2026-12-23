@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The B509 boiler register map and the config-setter table give the ranges and
+  the factory setting of the heating flow-temperature limit (d.71) and the
+  hot-water charging limit (d.78), as printed in the named device manuals.
+
 - The B509, B510, B511, B512, B513, B514, B516, B51A and service `07` pages
   state the units, value formats and reply forms that observed HMU readings
   show, and keep open what they do not settle. The
