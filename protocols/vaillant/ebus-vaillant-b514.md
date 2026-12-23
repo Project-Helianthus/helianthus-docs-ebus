@@ -28,6 +28,9 @@ Evidence labels:
 - `CANDIDATE`: a layout that is not confirmed on the wire. Every
   `CANDIDATE` statement is **Hypothesis**, unconfirmed on the wire.
 
+A row may instead name the CSV table `08.hmu.csv` or the configuration
+`hmu08_config.json`; both forms mean the same sources as the source labels.
+
 ## Wire Shape
 
 > **CORRECTION C1 (2026-04-14):** The previous wire format described a 2-byte read
@@ -57,6 +60,30 @@ show the request payload is `05 <REG>` (2 bytes) rather than `05 [REG] 03 FF FF`
 The TypeSpec write templates (`05 03 FF FF <selector>` for VWZ/VWZIO, `00 00 00` for
 some HMU EEV tests) remain as documented. Treat write constants as target-specific
 until verified by capture.
+
+## Observed reply format
+
+Observed on HMU for the service-menu values. The reply is `[REG] 00 lo hi`, and
+the value is the signed 16 bit little endian number `lo hi` divided by 10.
+
+| REG | T.idx | Reply bytes | Decoded |
+|-----|-------|-------------|---------|
+| `0x3F` | T.0.63 | `3F 00 7A 00` | 12.2 bar (divided by 256: 0.48) |
+| `0x40` | T.0.64 | `40 00 25 00` | 3.7 bar (divided by 256: 0.14) |
+| `0x45` | -- | `45 00 22 FC` | -99.0: no value |
+| `0x46` | T.1.70 | `46 00 22 FC` | -99.0: no value |
+
+- `22 FC` is -99.0 and means that there is no value.
+- The pressures of `0x3F` and `0x40` fit the divisor 10. They do not fit a
+  division by 256, which is what the `D2B` reading does.
+- The registers answer without a service mode.
+- The interface unit VWZIO answers at bus address `0x76`.
+- `0x12` reads 0 on a unit with one fan.
+
+The service menu text calls T.0.63 `bar(abs)`; the pressure reference of the
+B514 value is not established here (see the
+[heat pump register map](ebus-vaillant-b509-heatpump-register-map.md#high-pressure-reference-54-02-00-6a-09)
+for the B509 selector of the high pressure).
 
 ## Register Map
 
@@ -93,8 +120,8 @@ until verified by capture.
 | 0x38 | 56 | T.0.56 | `compressor_in_temp` | `CompressorInTemp` | signed/10 | C | BOTH | P1: 08.hmu.csv T.0.56 (UIN/10); P5: hmu08_config.json reg 56 (number(2) x 0.1) | Read 0x38 in heating mode; -30..20C, lower than AirInTemp (0x30). |
 | 0x39 | 57 | T.0.57 | `eev_out_temp` | `EEVOutTemp` | signed/10 | C | BOTH | P1: 08.hmu.csv T.0.57 (UIN/10); P5: hmu08_config.json reg 57 (number(2) x 0.1) | Read 0x39; close to or below EvaporTemp (0x55), range -30..40C. |
 | 0x3B | 59 | T.0.59 | `condenser_out_temp` | `CondenserOutTemp` | signed/10 | C | BOTH | P1: 08.hmu.csv T.0.59 (UIN/10); P5: hmu08_config.json reg 59 (number(2) x 0.1) | Read 0x3B during heating; 30-90C tracking condenser outlet. **CORRECTION C4:** was `EnableTestEEVTemp` (TypeSpec). P1+P5 confirm live condenser outlet temperature. |
-| 0x3F | 63 | T.0.63 | `high_pressure` | `HighPressure` | **UNRESOLVED** (D2B vs word/10) | bar | BOTH (type conflict) | P1: 08.hmu.csv T.0.63 (D2B); P5: hmu08_config.json reg 63 (word x 0.1). Type discrepancy unresolved — see OQ-1. | Decode with both methods; correct decode gives 10-40 bar (R32/R290 high-side). |
-| 0x40 | 64 | T.0.64 | `low_pressure` | `LowPressure` | **UNRESOLVED** (D2B vs word/10) | bar | BOTH (type conflict) | P1: 08.hmu.csv T.0.64 (D2B); P5: hmu08_config.json reg 64 (word x 0.1). Type discrepancy unresolved — see OQ-1. | Decode with both methods; correct decode gives 2-8 bar (R32/R290 low-side). |
+| 0x3F | 63 | T.0.63 | `high_pressure` | `HighPressure` | signed/10 | bar | BOTH | CSV table `08.hmu.csv` T.0.63 (D2B); configuration `hmu08_config.json`, register 63 (word x 0.1). The observed reply fits the divisor 10. | Read 0x3F; `7A 00` is 12.2 bar. |
+| 0x40 | 64 | T.0.64 | `low_pressure` | `LowPressure` | signed/10 | bar | BOTH | CSV table `08.hmu.csv` T.0.64 (D2B); configuration `hmu08_config.json`, register 64 (word x 0.1). The observed reply fits the divisor 10. | Read 0x40; `25 00` is 3.7 bar. |
 | 0x43 | 67 | T.0.67 | `high_pressure_switch` | `HighPressureSwitch` | openclose | -- | P1-ONLY | P1: 08.hmu.csv T.0.67 (openclose); absent from P5 | Read 0x43; normal=0x01 (closed), tripped=0x00 (open). |
 | 0x55 | 85 | T.0.85 | `evapor_temp` | `EvaporTemp` | signed/10 | C | BOTH | P1: 08.hmu.csv T.0.85 (UIN/10); P5: hmu08_config.json reg 85 (number(2) x 0.1) | Read 0x55 in heating; -25..10C, at least 5C below outdoor ambient. |
 | 0x56 | 86 | T.0.86 | `condens_temp` | `CondensTemp` | signed/10 | C | BOTH | P1: 08.hmu.csv T.0.86 (UIN/10); P5: hmu08_config.json reg 86 (number(2) x 0.1) | Read 0x56 during heating; 30-90C tracking condensing temperature. |
@@ -105,7 +132,7 @@ until verified by capture.
 | 0x5D | 93 | T.0.93 | `compressor_speed` | `CompressorSpeed` | word/10 | rev/s | BOTH | P1: 08.hmu.csv T.0.93 (UIN/10); P5: hmu08_config.json reg 93 (word x 0.1) | Read 0x5D; active compressor: 20-120 rev/s. Compressor off: 0. |
 | 0x7B | 123 | T.0.123 | `comp_temp_switch` | `CompTempSwitch` | openclose | -- | P1-ONLY | P1: 08.hmu.csv T.0.123 (openclose); absent from P5 | Read 0x7B; normal(closed)=0x01, tripped(open)=0x00. |
 
-**Group T.0 total: 27 current register rows (18 BOTH, 7 single-source, 2 pressure type-UNRESOLVED). The additional legacy entry 0x45 is separate.**
+**Group T.0 total: 27 current register rows (20 BOTH, 7 single-source). The additional legacy entry 0x45 is separate.**
 
 ### Group T.1 — VWZIO Indoor Hydraulic Station (address 0x76)
 
@@ -116,7 +143,7 @@ All T.1 registers are P1-ONLY (P5 tested HMU00 only, does not cover VWZIO).
 | 0x02 | 2 | T.1.02 | `dhw_priority_valve` | `DHWPriorityValve` | vuv | -- | P1-ONLY (+ TYPESPEC) | P1: 08.hmu.csv VWZIO T.1.02 (vuv); TypeSpec 76.vwzio.tsp | Read 0x02 on VWZIO during active DHW priority; value must return valve-active state. **Note:** existing doc named this `TestThreeWayValve` (TypeSpec). P1 names it DHWPriorityValve — same register, different semantic. |
 | 0x2C | 44 | T.1.44 | `storage_temp` | `StorageTemp` | UIN | -- | P1-ONLY (+ TYPESPEC) | P1: 08.hmu.csv VWZIO T.1.44 (UIN); TypeSpec 76.vwzio.tsp (selector 0x2C) | Read 0x2C; value 30-80C matching DHW storage sensor. **Note:** existing doc named this `TestHwcTemp` (TypeSpec). P1 names it StorageTemp — same physical quantity. |
 | 0x2E | 46 | T.1.46 | `lock_contact_s20` | `LockContactS20` | openclose | -- | P1-ONLY | P1: 08.hmu.csv VWZIO T.1.46 (openclose) | Read 0x2E; S20 closed=0x01, open=0x00. |
-| 0x46 | 70 | T.1.70 | `system_temp` | `SystemTemp` | UIN | -- | P1-ONLY | P1: 08.hmu.csv VWZIO T.1.70 (UIN) | Read 0x46; value 0-80C matching system mixed temperature sensor. |
+| 0x46 | 70 | T.1.70 | `system_temp` | `SystemTemp` | signed/10 | -- | only in the CSV table | CSV table `08.hmu.csv` VWZIO T.1.70 (UIN) | Read 0x46; value 0-80C matching system mixed temperature sensor, or -99.0 for no value. |
 | 0x48 | 72 | T.1.72 | `lock_contact_s21` | `LockContactS21` | openclose | -- | P1-ONLY | P1: 08.hmu.csv VWZIO T.1.72 (openclose) | Read 0x48; S21 closed=0x01, open=0x00. |
 | 0x77 | 119 | T.1.119 | `ma1_output` | `MA1Output` | onoff | -- | P1-ONLY | P1: 08.hmu.csv VWZIO T.1.119 (onoff) | Read 0x77; energised=0x01, de-energised=0x00. |
 | 0x7D | 125 | T.1.125 | `ma_input` | `MAInput` | openclose | -- | P1-ONLY | P1: 08.hmu.csv VWZIO T.1.125 (openclose) | Read 0x7D; contact closed=0x01, open=0x00. |
@@ -138,7 +165,7 @@ both P1 and P5 live-install sources.
 | 0x15 | 21 | `EnableTestEEVPosition` | write | TYPESPEC | Same REG as T.0.21 `EEVPosition` — see Correction C5 |
 | 0x2C | 44 | `TestHwcTemp` | read/write | TYPESPEC | Overlap with T.1.44 `StorageTemp` |
 | 0x3B | 59 | `EnableTestEEVTemp` | read/write | TYPESPEC | Same REG as T.0.59 `CondenserOutTemp` — see Correction C4 |
-| 0x45 | 69 | `TestOutdoorTemp` | read | TYPESPEC | **ABSENT from P1 and P5 — UNRESOLVED (OQ-3)**. Possibly firmware-variant specific or alias for AirInTemp (0x30). |
+| 0x45 | 69 | `TestOutdoorTemp` | read | TYPESPEC | **ABSENT: in neither source — UNRESOLVED (OQ-3)**. Possibly firmware-variant specific or alias for AirInTemp (0x30). Observed to answer -99.0 (no value). |
 
 ## Candidate sub-commands
 
@@ -281,37 +308,38 @@ and OQ-2 for the service-gate caveat).
 
 ## Open Questions
 
-### OQ-1 — D2B vs word/10 for pressure registers (BLOCKING)
+### OQ-1 — Divisor of the rows typed `word` or `uchar`
 
-Registers 0x3F (HighPressure) and 0x40 (LowPressure) have conflicting type
-assignments: P1 uses D2B, P5 uses word/10. Resolution requires live pressure capture
-comparing both decodings against physical plausibility (high-side 10-35 bar, low-side
-2-8 bar).
+The [observed reply format](#observed-reply-format) is shown by the bytes of
+`0x3F`, `0x40`, `0x45` and `0x46`. No reply bytes are given here for the rows
+typed `word`, `uchar` or `UIN` (for example `0x01`, `0x2B` or `0x2C`), so
+whether they carry the divisor 10 or the factor of their row is not settled.
 
 ### OQ-2 — Whether `03 FF FF` requires prior service-mode activation
 
-P5 reads registers without documented enable sequences. Whether some firmware
-versions require a prior service-menu write to activate the B514 read window is
-unresolved. Resolution: poll a known register (e.g., 0x30 AirInTemp) on a fresh
-unit with no service-menu session open.
+The observed HMU registers answer without a service mode. Whether another
+firmware version requires a prior service-menu write to open the B514 read
+window is not established.
 
 ### OQ-3 — Register 0x45 (TestOutdoorTemp)
 
 REG 0x45 (decimal 69) appears in the TypeSpec as `TestOutdoorTemp` but is absent
 from both cited configurations. It is an additional legacy entry, separate
-from the 37 current register rows. **Unknown:** whether it is a firmware-variant
-artifact, an alias for AirInTemp (0x30), or a remapped register.
+from the 37 current register rows. It was observed to answer -99.0 (no value).
+**Unknown:** whether it is a firmware-variant artifact, an alias for AirInTemp
+(0x30), or a remapped register.
 
 ### OQ-4 — T.1 register addressing on VWZIO
 
-All T.1 registers are P1-only. Whether they require direct targeting of VWZIO at
-address 0x76 or can be addressed via HMU00 (0x08) with a group-select byte is
-unknown.
+VWZIO answers at address 0x76. Which of the T.1 rows it answers, and whether
+they can also be addressed via HMU00 (0x08) with a group-select byte, is not
+established.
 
 ### OQ-5 — PowerFan2 (0x12) on single-fan units
 
-P1 annotates 0x12 as "dual-fan VWLS only". Behavior on single-fan arotherm plus
-is unknown (NAK, zero, or stale value).
+The CSV table `08.hmu.csv` annotates 0x12 as "dual-fan VWLS only". One unit
+with one fan read 0. Whether other single-fan units do the same is not
+established.
 
 ### OQ-6 — Candidate sub-commands
 
@@ -341,11 +369,11 @@ codec qualification, or physical qualification.
 | Metric | Before | After |
 |--------|--------|-------|
 | Register rows | 5 (TypeSpec-only) | 37 current register rows + one additional legacy entry (0x45) |
-| Register rows by group | 0 | 27 T.0 + 10 T.1 = 37; includes 2 pressure type-unresolved rows |
+| Register rows by group | 0 | 27 T.0 + 10 T.1 = 37 |
 | Wire format | Partial (2-byte read assumed) | Corrected: `05 [REG] 03 FF FF` |
 | Group T.0 (HMU outdoor) | 2 (TypeSpec, misidentified) | 27 registers |
 | Group T.1 (VWZIO indoor) | 2 (TypeSpec, misidentified) | 10 registers |
-| Source coverage | TypeSpec-only (LOW) | Outdoor group: 18 rows in both sources, 7 in one source, 2 with conflicting pressure types; indoor group: 10 rows in one source |
+| Source coverage | TypeSpec-only (LOW) | Outdoor group: 18 rows in both sources, 7 in one source, 2 with conflicting pressure types in the sources (see the observed reply format); indoor group: 10 rows in one source |
 | Corrections | 0 | 5 (C1-C5) |
 | Open questions | 3 | 7 (OQ-1 through OQ-7) |
 

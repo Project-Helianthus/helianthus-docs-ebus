@@ -61,7 +61,9 @@ Questions item 5).
 ## Status
 
 All registers in this document are from public community configurations. They
-are candidates for interpretation and validation.
+are candidates for interpretation and validation. Section 2 also states reply
+forms and values that were observed for some selectors. These are observations
+on the wire of one or two HMU installations; they qualify no other device.
 
 Evidence labels:
 
@@ -164,7 +166,7 @@ established (candidate). The heat pump interface unit uses a **5-byte B509 selec
 [REG] [TYPE]`. This is an HP-specific extension of B509, not a separate
 protocol. The `54 02 00` prefix is the key. The fifth byte (TYPE) is **part of
 the register address** and encodes the expected data type. Sending the wrong
-type byte will read a different register or cause a protocol error.
+type byte will read a different register or return a reply without a value.
 
 Wire format: `B509 54 02 00 [REG] [TYPE]` sent to HMU at address `0x08`.
 
@@ -179,16 +181,34 @@ example `C5 09` and `C5 0B`). Each entry in the tables below carries its
 canonical `Name`; the operation byte of every entry is `54` and the
 correspondence fixture records the complete five-byte selector.
 
+### Reply forms
+
+Observed on HMU. `NN` counts the reply bytes that follow it.
+
+| Reply | Layout | NN |
+|-------|--------|----|
+| with a value | `02 01 REG TYPE` and 4 value bytes | 8 |
+| without a value | `02 08 REG TYPE` | 4 |
+
+`54 02 00 53 0D` answers with `NN=14`: `02 01 53 0D`, one state byte and nine
+bytes `FF`. In the candidate reply layout of the
+[data-point read](ebus-vaillant-b509.md#configuration-and-data-point-read-54),
+`02` is the echoed address byte and `01` and `08` are the feedback bits for
+success and for an invalid data-point address.
+
 ### Type byte encoding
 
 | Type byte | Encoding | Description |
 |-----------|----------|-------------|
-| `0x08` | tempv | Temperature (D2C/16 signed, C) |
-| `0x09` | EXP | Exponential (floating-point-like, various units) |
-| `0x0A` | EXP | RPM (exponential, rotational) |
-| `0x0B` | word (UIN) | Hours/counts (2-byte unsigned) |
-| `0x0D` | enum | Status/diagnostic code |
-| `0x0E` | tempv signed | Temperature (D2C, diagnostic variant, C) |
+| `0x08` | EXP (float32 little endian) | Temperature (C) |
+| `0x09` | EXP (float32 little endian) | Numeric value; the unit depends on the register |
+| `0x0A` | EXP (float32 little endian) | Numeric value; the unit depends on the register (rotational speeds, position) |
+| `0x0B` | word (UIN) | Hours/counts: a 2-byte unsigned word in the 4-byte value field |
+| `0x0D` | depends on the register | `53 0D`: one state byte; `5B 0D`: float32 little endian |
+| `0x0E` | EXP (float32 little endian) | Temperature, diagnostic variant (C) |
+
+The community configuration spells the temperature forms `tempv`, a form that
+extends `EXP`. The type byte alone does not fix the format of every register.
 
 ### Evidence
 
@@ -200,48 +220,97 @@ morphZ `08.hmu00.HW5103.csv`, jonesPD `08.hmu.csv`, xerion3800 `08.hmu.csv`.
 All registers are MEDIUM confidence (single primary TSP source with structural
 corroboration).
 
+### Observed readings
+
+Each value is the float32 little endian number of the four bytes after the reply
+head. The B514 values are the [service-menu values](ebus-vaillant-b514.md) of
+the same unit.
+
+| Selector | Reply bytes | Decoded | Comparison |
+|----------|-------------|---------|------------|
+| `54 02 00 DE 08` | `02 01 DE 08 76 23 80 40` | 4.004 °C | -- |
+| `54 02 00 0D 0A` | `02 01 0D 0A E1 FA 6A 42` | 58.745 rev/s | B514 `0x5D` shows 58.6 |
+| `54 02 00 C5 09` | `02 01 C5 09 30 96 9E 42` | 79.293 % | B514 `0x01` shows 79 % |
+| `54 02 00 5B 0D` | `02 01 5B 0D CB 6F FF 43` | 510.87 W | -- |
+
+Further observations:
+
+- `54 02 00 53 0D`: `02 01 53 0D 68 FF FF FF FF FF FF FF FF FF` is state 104
+  (`0x68`), normal heating. State 100 (`0x64`) is standby. The value is an
+  operating state and not a fault code.
+- `54 02 00 5B 09` returned the reply without a value, `02 08 5B 09`.
+- `54 02 00 C5 09` and `54 02 00 C5 0B` both answer; `C5 0B` held 1055 starts.
+- `54 02 00 D9 0B` and `54 02 00 DA 0B` answer 0 on a unit with one fan.
+- `54 02 00 0D 0A`: the service-menu value T.0.93 is in revolutions per second too, and
+  35,209 samples of another unit of the family have a maximum of 117.
+- `54 02 00 A7 0E`: 279 of 279 exported values of the evaporation temperature
+  encode again exactly as float32.
+- The two-byte reads `0D D0 00` and `0D CE 01` got no reply from HMU.
+
+### High pressure reference (`54 02 00 6A 09`)
+
+`54 02 00 6A 09` behaves as a gauge pressure. The reported value, read once as
+a gauge and once as an absolute pressure (gauge: absolute = reported +
+1.01325 bar), was compared with the R290 saturation temperature line against the
+temperature of `54 02 00 A6 0E`. Median absolute temperature errors:
+
+| Installation | State | Samples | As gauge | As absolute |
+|--------------|-------|---------|----------|-------------|
+| first | heating | 549 | 0.10 K | 3.28 K |
+| first | hot water | 68 | 0.12 K | 2.24 K |
+| first | other | 1334 | 0.22 K | 6.07 K |
+| second | running | 21 | 0.42 K | 2.90 K |
+
+With the compressor off, a value of 4.4 bar corresponds to a saturation
+temperature of 4.4 °C as a gauge pressure and -2.4 °C as an absolute pressure;
+the outdoor air was 4.0 to 4.2 °C.
+
+The service menu text calls its high pressure value T.0.63 `bar(abs)`, which
+differs from this reading of the selector. Absolute pressure in pascal =
+reported value in pascal (1 bar = 100 000 Pa) + 101 325 Pa.
+
 ### Operational sensors
 
 The earlier map names are kept for cross-reference only; the canonical name is the `Name` column.
 
 | Full selector (hex) | Name | REG | Earlier map name (community ebusd name) | Type | Unit | Notes |
 |---------------------|------|-----|-----------------------------------|------|------|-------|
-| `54 02 00 0D 0A` | `compressor_speed` | `0D` | `compressor_speed` (`CompressorSpeed`) | EXP | -- | Zero when compressor is stopped. The unit is unresolved: another community configuration gives rps; see Open questions |
+| `54 02 00 0D 0A` | `compressor_speed` | `0D` | `compressor_speed` (`CompressorSpeed`) | EXP | rev/s | Zero when compressor is stopped. Revolutions per second (observed) |
 | `54 02 00 28 0A` | `electronic_expansion_valve_absolute_position` | `28` | `eev_position_abs` (`EevPositionAbs`) | EXP | steps | Absolute EEV (electronic expansion valve) position |
 | `54 02 00 47 0A` | `fan_1_speed` | `47` | `fan1_speed` (`Fan1Speed`) | EXP | RPM | Fan 1 speed |
 | `54 02 00 49 0A` | `fan_2_speed` | `49` | `fan2_speed` (`Fan2Speed`) | EXP | RPM | Fan 2 speed; 0 if fan 2 absent on units with a single fan |
-| `54 02 00 5B 09` | `electrical_input_power` | `5B` | `electric_power_consumption` (`ElectricPowerConsumption`) | EXP | -- | Current electrical power; the unit is unresolved. Distinct from B51A `CurrentConsumedPower` (kW). Other community configurations give type byte `0D` for the same register; see Open questions |
+| `54 02 00 5B 0D` | `electrical_input_power` | `5B` | `electric_power_consumption` (`ElectricPowerConsumption`) | EXP | W | Electrical input power (observed). Distinct from B51A `CurrentConsumedPower` (kW). The community configuration spells this selector `54 02 00 5B 09`, which gave the reply without a value |
 | `54 02 00 BD 09` | `water_flow_rate` | `BD` | `diag_water_throughput` (`DiagWaterThroughput`) | EXP | l/h | Water flow rate; complements B512 StatusHydraulics flow |
-| `54 02 00 C5 09` | `building_pump_output_level` | `C5` | `building_pump_power` (`BuildingPumpPower`) | EXP | -- | Building pump output level. No B51A equivalent -- only source for this metric. The unit is unresolved (community configurations give W or %; see Open questions) |
+| `54 02 00 C5 09` | `building_pump_output_level` | `C5` | `building_pump_power` (`BuildingPumpPower`) | EXP | % | Building pump output level in percent (observed). No B51A equivalent -- only source for this metric |
 
 ### Status and diagnostics
 
 | Full selector (hex) | Name | REG | Earlier map name (community ebusd name) | Type | Unit | Notes |
 |---------------------|------|-----|-----------------------------------|------|------|-------|
-| `54 02 00 53 0D` | `operating_status_code` | `53` | `statuscode` (`Statuscode`) | enum | -- | Diagnostic status code; non-zero indicates active fault. Another community configuration enumerates operating states for this selector; see Open questions |
+| `54 02 00 53 0D` | `operating_status_code` | `53` | `statuscode` (`Statuscode`) | enum | -- | Operating state, not a fault code: 104 (`0x68`) in normal heating, 100 in standby (observed). Reply `NN=14`, the rest is `FF` |
 
 ### Pressures
 
 | Full selector (hex) | Name | REG | Earlier map name (community ebusd name) | Type | Unit | Notes |
 |---------------------|------|-----|-----------------------------------|------|------|-------|
-| `54 02 00 6A 09` | `refrigerant_high_pressure` | `6A` | `high_pressure` (`HighPressure`) | EXP | bar | High-side refrigerant pressure; may be higher precision than generic EHP `0x1400` |
+| `54 02 00 6A 09` | `refrigerant_high_pressure` | `6A` | `high_pressure` (`HighPressure`) | EXP | bar | High-side refrigerant pressure, gauge (observed, see above); may be higher precision than generic EHP `0x1400` |
 
 ### Temperatures
 
 | Full selector (hex) | Name | REG | Earlier map name (community ebusd name) | Type | Unit | Notes |
 |---------------------|------|-----|-----------------------------------|------|------|-------|
-| `54 02 00 98 08` | `compressor_inlet_temperature` | `98` | `compressor_inlet_temp` (`CompressorInletTemp`) | tempv | C | Compressor inlet refrigerant temperature (absolute); distinct from generic `0x8D00` Superheat (delta) |
-| `54 02 00 A2 08` | `compressor_outlet_temperature` | `A2` | `compressor_outlet_temp` (`CompressorOutletTemp`) | tempv | C | Compressor outlet refrigerant temperature |
-| `54 02 00 AC 08` | `electronic_expansion_valve_outlet_temperature` | `AC` | `eev_outlet_temp` (`EevOutletTemp`) | tempv | C | EEV outlet refrigerant temperature. Whether this sensor is the expansion valve outlet is unresolved; see Open questions |
-| `54 02 00 DE 08` | `air_inlet_temperature` | `DE` | `air_inlet_temp` (`AirInletTemp`) | tempv | C | Outdoor air temperature at heat pump inlet; important for COP estimation and defrost control |
+| `54 02 00 98 08` | `compressor_inlet_temperature` | `98` | `compressor_inlet_temp` (`CompressorInletTemp`) | EXP | C | Compressor inlet refrigerant temperature (absolute); distinct from generic `0x8D00` Superheat (delta) |
+| `54 02 00 A2 08` | `compressor_outlet_temperature` | `A2` | `compressor_outlet_temp` (`CompressorOutletTemp`) | EXP | C | Compressor outlet refrigerant temperature |
+| `54 02 00 AC 08` | `electronic_expansion_valve_outlet_temperature` | `AC` | `eev_outlet_temp` (`EevOutletTemp`) | EXP | C | EEV outlet refrigerant temperature. Whether this sensor is the expansion valve outlet is unresolved; see Open questions |
+| `54 02 00 DE 08` | `air_inlet_temperature` | `DE` | `air_inlet_temp` (`AirInletTemp`) | EXP | C | Outdoor air temperature at heat pump inlet; important for COP estimation and defrost control |
 
 ### Diagnostic temperatures
 
 | Full selector (hex) | Name | REG | Earlier map name (community ebusd name) | Type | Unit | Notes |
 |---------------------|------|-----|-----------------------------------|------|------|-------|
-| `54 02 00 A6 0E` | `refrigerant_condensation_temperature` | `A6` | `diag_flow_temp` (`DiagFlowTemp`) | tempv | C | Diagnostic flow temperature; may differ from B524 FlowTemp under fault conditions. Whether this is a refrigerant condensation temperature is unresolved; see Open questions |
-| `54 02 00 A7 0E` | `refrigerant_evaporation_temperature` | `A7` | `diag_evaporation_temp` (`DiagEvaporationTemp`) | tempv | C | Diagnostic evaporator temperature |
-| `54 02 00 A9 0E` | `refrigerant_superheat` | `A9` | `diag_overheating_actual_value` (`DiagOverheatingActualValue`) | tempv | K (delta) | Diagnostic overheating value; should correlate with generic EHP `0x8D00` Superheat. The name equals that of `0x8D00` but the entries stay separate |
+| `54 02 00 A6 0E` | `refrigerant_condensation_temperature` | `A6` | `diag_flow_temp` (`DiagFlowTemp`) | EXP | C | Diagnostic flow temperature; may differ from B524 FlowTemp under fault conditions. Whether this is a refrigerant condensation temperature is unresolved; see Open questions |
+| `54 02 00 A7 0E` | `refrigerant_evaporation_temperature` | `A7` | `diag_evaporation_temp` (`DiagEvaporationTemp`) | EXP | C | Diagnostic evaporator temperature |
+| `54 02 00 A9 0E` | `refrigerant_superheat` | `A9` | `diag_overheating_actual_value` (`DiagOverheatingActualValue`) | EXP | K (delta) | Diagnostic overheating value; should correlate with generic EHP `0x8D00` Superheat. The name equals that of `0x8D00` but the entries stay separate |
 
 ### Lifecycle counters
 
@@ -297,7 +366,7 @@ classes whose subject is the refrigerant or the compressor, whose canonical name
 is final and whose value class is numeric (a pressure, a temperature, a
 temperature difference, a speed, a duration or a count). A covered row is not a
 configuration value and has a unit and no open question in the correspondence
-fixture. The compressor speed is covered although its unit is unresolved.
+fixture.
 
 | Selector | Operation | Class | Name | Unit | Unresolved evidence |
 |----------|-----------|-------|------|------|---------------------|
@@ -307,8 +376,8 @@ fixture. The compressor speed is covered although its unit is unresolved.
 | `0x1500` | `0D` | `heat_pump` | `refrigerant_low_pressure` | bar | The pressure reference, absolute or gauge |
 | `0xA800` | `0D` | `heat_pump` | `compressor_dhw_start_count` | count | -- |
 | `0xB400` | `0D` | `heat_pump` | `compressor_high_pressure_cutout_count` | count | -- |
-| `54 02 00 0D 0A` | `54` | `heat_pump_interface_unit` | `compressor_speed` | unresolved | The unit, revolutions per minute or per second |
-| `54 02 00 6A 09` | `54` | `heat_pump_interface_unit` | `refrigerant_high_pressure` | bar | The pressure reference, absolute or gauge |
+| `54 02 00 0D 0A` | `54` | `heat_pump_interface_unit` | `compressor_speed` | rev/s | -- |
+| `54 02 00 6A 09` | `54` | `heat_pump_interface_unit` | `refrigerant_high_pressure` | bar | -- |
 | `54 02 00 98 08` | `54` | `heat_pump_interface_unit` | `compressor_inlet_temperature` | °C | -- |
 | `54 02 00 A2 08` | `54` | `heat_pump_interface_unit` | `compressor_outlet_temperature` | °C | -- |
 | `54 02 00 A7 0E` | `54` | `heat_pump_interface_unit` | `refrigerant_evaporation_temperature` | °C | -- |
@@ -334,24 +403,26 @@ identities starting `HMU`. Several ids of this map mean another quantity on a
 boiler at the same address: `0x1400` is a boiler operating time there. The
 rows below lack one stated fact, named in the table above:
 
-- `refrigerant_high_pressure` (`0x1400` and `54 02 00 6A 09`) and
-  `refrigerant_low_pressure` (`0x1500`): the pressure reference, absolute or
-  gauge, is not stated.
-- `compressor_speed` (`54 02 00 0D 0A`): the unit, revolutions per minute or
-  per second, is unresolved (Open Questions item 10).
+- `refrigerant_high_pressure` (`0x1400`) and `refrigerant_low_pressure`
+  (`0x1500`): the pressure reference, absolute or gauge, is not stated.
+
+The pressure of `54 02 00 6A 09` is a
+[gauge pressure as observed](#high-pressure-reference-54-02-00-6a-09).
 
 ---
 
 ## Open Questions
 
-1. **Heat pump interface unit TypeSpec single-fork risk:** The public evidence
-   for all 29 registers is a single community TypeSpec file (burmistrzak).
-   Priority for live validation: `CompressorSpeed` (`0D`), `Fan1Speed` (`47`),
-   `ElectricPowerConsumption` (`5B`), `AirInletTemp` (`DE`).
+1. **Heat pump interface unit TypeSpec single-fork risk:** The configuration
+   evidence for all 29 registers is a single community TypeSpec file. No
+   reading is stated above for the values of `28 0A`, `47 0A`, `49 0A`,
+   `98 08`, `A2 08`, `AC 08`, `A6 0E`, `A9 0E`, `B8 0B`, `B9 0B`, `BC 0B`,
+   `C2 0B`, `C3 0B`, `C4 0B`, `C8 0B`, `C9 0B`, `D7 0B` and `D8 0B`;
+   `Fan1Speed` (`47`) has priority for live validation.
 
-2. **C5 type byte disambiguation:** Does the HMU accept both `C5 09`
-   (BuildingPumpPower) and `C5 0B` (BuildingPumpStarts) in a single polling
-   session without confusion? Is there a defined ordering requirement?
+2. **C5 request order:** `C5 09` (BuildingPumpPower) and `C5 0B`
+   (BuildingPumpStarts) both answer. Whether there is a required ordering
+   between them is not established.
 
 3. **EHP `01`-suffix registers:** Page/bank vs instance selector semantics.
    Live scan comparing `XX00` vs `XX01` needed.
@@ -361,8 +432,9 @@ rows below lack one stated fact, named in the table above:
 
 5. **Two-byte ids on HMU-class units:** the section 1 ids are known only for
    the EHP00 identity (candidate). For the HMU product families the same
-   numbers carry other meanings or none (candidate). Whether an HMU-class unit
-   answers these ids is not established.
+   numbers carry other meanings or none (candidate). `0xD000` and `0xCE01` got
+   no reply from HMU; whether an HMU-class unit answers any other of these ids
+   is not established.
 
 6. **`0x2401`:** candidate: noise reduction factor for air-to-brine-water heat
    pumps (community configuration). Another candidate meaning, unconfirmed on
@@ -383,11 +455,9 @@ rows below lack one stated fact, named in the table above:
 9. **`0x3F00`:** candidate interpretation, unconfirmed on the wire: an inrush
    current limiter output. Whether it is a bypass output is unresolved.
 
-10. **HMU unit and type-byte conflicts:** `54 02 00 0D 0A` is given in rps by
-    another community configuration and the map lists RPM; the unit is unresolved. `54 02 00 C5 09` is given in
-    W by some community configurations and in % by others; the unit is
-    unresolved. `54 02 00 5B 09`: other community configurations give type byte
-    `0D` for the same register; which type byte is correct is unresolved.
+10. **HMU water flow:** `54 02 00 BD 09` shows 1693 to 1695 l/h while B514
+    `0x2B` shows 859 to 863, a ratio of 1.962 to 1.971. The reason for the
+    difference is unresolved.
 
 11. **HMU naming conflicts:** the map's table text calls
     `54 02 00 A6 0E` a diagnostic flow temperature; another candidate meaning,
@@ -396,14 +466,19 @@ rows below lack one stated fact, named in the table above:
     unresolved. Whether `54 02 00 AC 08` is the expansion valve outlet sensor is
     unresolved; another candidate meaning, unconfirmed on the wire, is an
     environment-circuit heat-exchanger inlet temperature. Whether
-    `54 02 00 A9 0E` equals `0x8D00` is unresolved.
-    `54 02 00 53 0D` is described here as a fault code while another community
-    configuration enumerates operating states for it. A community comment
+    `54 02 00 A9 0E` equals `0x8D00` is unresolved. A community comment
     questions the scale of `54 02 00 28 0A`.
 
-12. **HMU selector shape:** the equivalence of `54 02 00 REG TYPE` with the
+12. **HMU selector shape:** the observed [reply forms](#reply-forms) fit the
     `54` data-point read (PeBUS address byte `02`, configuration byte `00`,
-    address `REG` `TYPE`) is unconfirmed on the wire.
+    address `REG` `TYPE`). That the configuration byte `00` selects a read
+    remains a **Hypothesis**, and the meaning of feedback values other than
+    `01` and `08` on these units is not established.
+
+13. **Pressure reference:** the reference of `0x1400` and `0x1500` is open. The
+    service menu text calls T.0.63 `bar(abs)` while `54 02 00 6A 09` behaves as
+    a gauge pressure; whether the service menu converts the value is not
+    verified, and no comparison with a reference gauge is available.
 
 ## Appendix: Semantic FSMs (Heat Pump)
 

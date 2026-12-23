@@ -41,6 +41,10 @@ Selector `0x07` returns a 6-field response payload when targeting HMU at address
 | `0x11` | `cooling` | `cooling` | Active cooling cycle (reversible HP only) |
 | `0x81` | `heating_water` | `heatingWater` | DHW (domestic hot water) heating cycle |
 
+On one observed HMU, byte 0 of the selector `0x07` reply follows the compressor
+output, which contradicts this table for that byte (see
+[Observed replies](#observed-replies)).
+
 **Transitions:** ready -> heating (heating demand), ready -> heating_water (DHW demand), ready -> cooling (cooling demand, reversible HP). All active states -> ready (setpoint reached). Any state -> error (fault condition). error -> ready (fault cleared). These transitions mirror the `heat_pump_status` FSM (B509 `0xD000`) via a different protocol path.
 
 **Related registers:** B509 `0xD000` HeatPumpStatus (parallel representation), B524 GG=0x00 RR=0x0048 `energy_manager_state`.
@@ -150,8 +154,9 @@ Profile availability and installed support of the bounded declarations are
 ## B5 11 01 failure-mode read (candidate)
 
 > **Hypothesis**, unconfirmed on the wire. The request is the one sent by a
-> Vaillant requester that polls heat-pump targets; no frame of it with a
-> heat pump is confirmed on the wire.
+> Vaillant requester that polls heat-pump targets. A heat pump reply to the
+> payload `01` is shown under [Observed replies](#observed-replies); the
+> requester's use of it is not confirmed.
 
 ```text
 QQ ZZ B5 11 01 01
@@ -179,6 +184,28 @@ first byte after the length byte):
 The nine-byte length matches the second capture in "Local Captures" below.
 Whether a heat pump answers with this layout, and whether bit 0 of index 7
 is the bit the requester treats as a failure, is unresolved.
+
+## Observed replies
+
+### Selector `01` from HMU and VWZIO
+
+The request payload is `01` (`NN=1`). Both replies have nine bytes in the
+candidate layout of class `01` above; temperatures are unsigned 8 bit values
+divided by 2.
+
+| Answering unit | Reply bytes | Decoded |
+|---|---|---|
+| HMU at `0x08` | `46 42 00 80 FF FF 01 00 FF` | flow 35.0 °C (`46`), return 33.0 °C (`42`), no outdoor value (`00 80`) |
+| VWZIO at `0x76` | `47 FF 00 80 FF 5F 00 00 FF` | flow 35.5 °C (`47`), no return value, store temperature 47.5 °C (`5F`) |
+
+Byte 7 of both replies is `00`.
+
+### Selector `07` from HMU
+
+The reply has `NN=10`: `01 53 00 E1 08 2D 00 00 00 00`. Byte 0 follows the
+compressor output and fits the candidate quantity "current power" of class
+`07`. It contradicts the [table of states](#selector-0x07-state-enum-hmu-only)
+for that byte on this unit. Bytes 1, 4 and 5 stay open.
 
 ## Local Captures
 
@@ -212,15 +239,18 @@ The top-level Vaillant overview records these observed roles:
   toward the boiler.
 - The boiler can also respond as a target.
 
-VWZIO involvement at address `0x76` remains a hypothesis pending a publishable capture.
+The interface unit VWZIO at address `0x76` takes part: it answers selector
+`01`, as shown under [Observed replies](#observed-replies).
 
 Therefore, do not infer semantics from `PB/SB` alone. Keep source, target,
 selector, and response length in every specimen.
 
 ## Open questions
 
-- No frame of the B5 11 01 failure-mode read (with a heat pump) has been
-  captured.
+- The observed class `01` replies have data byte 7 = `00`; a heat pump reply
+  with the failure bit set has not been observed.
+- Selector `07`: the meaning of bytes 1, 4 and 5 is open, no reading here
+  assigns one to bytes 2 and 3, and how byte 0 scales is not established.
 - Whether bit 0 of data byte 7 of class `01` is what the requester treats as
   the failure flag on every target that answers.
 - The bit meanings of the class `0E` status byte are unconfirmed on the wire;

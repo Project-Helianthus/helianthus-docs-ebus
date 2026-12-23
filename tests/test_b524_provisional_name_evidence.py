@@ -51,7 +51,7 @@ def change_cell(path, field, value):
 def test_b524_provisional_name_evidence_current_sources(checkout, capsys):
     run_check()
     output = capsys.readouterr().out
-    assert "Open rows: 140" in output
+    assert "Open rows: 139" in output
     assert "Missing: []" in output
     assert "Extra: []" in output
 
@@ -139,9 +139,9 @@ def test_b524_provisional_name_evidence_rejects_stale_gap(checkout, question):
     [
         ("368 OP02 entries and 2 OP06 entries", "369 OP02 entries and 2 OP06 entries"),
         ("368 OP02 entries and 2 OP06 entries", "368 OP02 entries and 3 OP06 entries"),
-        ("140 of 368", "141 of 368"),
-        ("140 of 368", "140 of 369"),
-        ("134 retain documented terms", "135 retain documented terms"),
+        ("139 of 368", "140 of 368"),
+        ("139 of 368", "139 of 369"),
+        ("133 retain documented terms", "134 retain documented terms"),
         ("6 use pre-existing", "7 use pre-existing"),
         ("| 0x02 | 0x00 | 107 |", "| 0x02 | 0x00 | 999 |"),
         ("| 0x02 | 0x09 | 5 |\n", ""),

@@ -55,6 +55,8 @@ high byte) is not excluded.
 ## Observation status
 
 No publishable capture is included here; register semantics remain target-specific.
+Reply forms and values observed for the data-point read `54` on HMU are in the
+[heat pump register map](ebus-vaillant-b509-heatpump-register-map.md#observed-readings).
 
 ## Device-Type Gate (Register Address Collision)
 
@@ -280,11 +282,22 @@ The write form (`DS_B50954WriteDatap`) has the same envelope followed by the
 data; a write sets bit 0 (candidate). This page documents no write frame. Which targets implement `54`,
 and for which addresses, is not established.
 
-**Hypothesis** (unconfirmed on the wire): the five-byte selector
+**Hypothesis**: the five-byte selector
 `54 02 00 REG TYPE` of the heat pump interface unit section in the
 [heat pump register map](ebus-vaillant-b509-heatpump-register-map.md) is this
 read with `pp` = `02`, `cc` = `00` (read) and the data-point address bytes
 `REG` (first byte) and `TYPE` (second byte).
+
+Observed on HMU for that selector, in the layout above:
+
+| Reply | Bytes | NN | Reading |
+|---|---|---|---|
+| with a value | `02 01 REG TYPE` and 4 value bytes | 8 | `02 01 DE 08 76 23 80 40` is 4.004 °C as float32 little endian |
+| without a value | `02 08 REG TYPE` | 4 | `02 08 5B 09` |
+
+`53 0D` answers with `NN=14`, one state byte and nine bytes `FF`. These replies
+fit `pp` = `02` and the feedback bits `01` (success) and `08` (invalid
+data-point address). Other feedback values were not observed.
 
 ### Header-only subcommands: 38, 5A, 5B and 5C
 
@@ -421,9 +434,9 @@ name is known; it does not mean that the register or a name does not exist.
 - Whether every target accepts both echoed-op and address-only response forms.
 - Whether B509/`0x9A00` (DSN) is available on EHP00/HMU devices for product-type
   gating, or if B514 must be used exclusively for heat pump identification.
-- Heat pump interface unit `540200xx` sub-addressing: candidate;
-  live validation priority items: CompressorSpeed, Fan1Speed,
-  ElectricPowerConsumption, AirInletTemp.
+- Heat pump interface unit `540200xx` sub-addressing: readings on HMU are
+  stated in the heat pump register map for some selectors; Fan1Speed remains a
+  live validation priority item.
 - EHP `01`-suffix register semantics: page/bank selector vs instance selector.
   Live scan comparing `XX00` vs `XX01` needed.
 
@@ -436,10 +449,11 @@ name is known; it does not mean that the register or a name does not exist.
   `06` still lacks wire adaptation, installed-support and alternative-selection
   evidence; neither a shared prefix nor accepted feedback proves a reset.
 
-- No exchange of the subcommands in the catalogue is included here. Every
-  request shape, reply layout and reply width above is a candidate, and the
-  behaviour of a target that receives a request it does not implement (reply,
-  source address, timing) is not established.
+- Apart from the replies of `54` on HMU, no exchange of the subcommands in the
+  catalogue is included here. Every other request shape, reply layout and reply
+  width above is a candidate, and the behaviour of a target that receives a
+  request it does not implement (reply, source address, timing) is not
+  established. On HMU, `0D D0 00` and `0D CE 01` got no reply.
 - Whether the two symbolic-address bytes are a 16-bit little-endian number (the
   first byte being the low byte) is unconfirmed on the wire.
 - The per-character meaning of the 28-character serial is not established beyond
@@ -449,9 +463,11 @@ name is known; it does not mean that the register or a name does not exist.
   status-plus-eight-characters description in the overview page is unresolved.
 - The `28` request and reply layout is unconfirmed on the wire, and which target
   classes answer it is not established.
-- The meaning of the PeBUS address byte of `54` (candidate values `0A` and `02`), the use of
-  the feedback bits by a given target, and the equivalence of the heat
-  pump interface unit `54 02 00 REG TYPE` selectors with this read are unconfirmed on the wire.
+- The meaning of the PeBUS address byte of `54` (candidate values `0A` and `02`) is
+  not established. HMU replies fit feedback `01` and `08`; the use of the other
+  feedback bits by a target is unconfirmed on the wire. That the heat pump
+  interface unit selectors carry `cc` = `00` as a read remains a
+  **Hypothesis**.
 - The `0D`, `0E`, `0F`, `10` and `29` subcommands have no per-product decoder
   here. Whether a given target answers `0D` with the operation echoed, the
   address echoed or the data alone is not established, and no reply layout is
