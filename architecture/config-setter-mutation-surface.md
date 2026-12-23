@@ -37,20 +37,34 @@ following forbids a write:
 Range source for a B524 row below reads: B524 description record; register-map
 row only where no query exists; unknown where the query yields no reply.
 
+## MCP route
+
+In MCP a setter is a method of the eBUS driver namespace `ebusreg`, called with
+`driver_method_call`. The method takes the keys of the table under the setter of
+the same name. The tool is listed in the gateway's
+[tool inventory](https://github.com/Project-Helianthus/helianthus-ebusgateway/blob/main/docs/mcp-tool-inventory.md);
+the methods are registered by
+[`ebus_instance_methods.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/ebus_instance_methods.go).
+Where the driver also publishes a shared operation for a row, a client can use
+that operation on the resource.
+
+| setter | driver namespace method | arguments | shared operation the driver publishes |
+| --- | --- | --- | --- |
+| boiler configuration | `set_boiler_config` | `field`, `value` | `thermal.operation.set_heat_generator_heating_flow_temperature_maximum` (RR=0x0E04) and `thermal.operation.set_heat_generator_dhw_charging_flow_temperature_maximum` (RR=0x0F04) |
+| circuit configuration | `set_circuit_config` | `index`, `field`, `value` | none |
+| system configuration | `set_system_config` | `field`, `value` | none |
+| zone configuration | `set_zone_config` | `index`, `field`, `value` | `thermal.operation.set_temperature` (RR=0x0022) |
+| hot-water configuration | none | none | `thermal.operation.set_dhw_mode`, where the owner supplies its writer |
+| zone time program | `set_zone_time_program` | `zone`, `weekday`, `slots` | none |
+| hot-water time program | `set_dhw_time_program` | `weekday`, `slots` | none |
+
+In both time-program methods `slots` is text holding a JSON array of objects with
+required integer `start_hour`, `start_minute`, `end_hour`, `end_minute` (hour and
+minute). `temperature_c` (°C) is required and numeric for a zone heating program
+and optional for hot water. The omission of `temperature_c` keeps its native
+disposition.
+
 ## set_boiler_config
-
-| key | service and register selector | value type | unit | range source | grade | driver operation |
-| --- | --- | --- | --- | --- | --- | --- |
-| `central_heating_pump_mode` | B509, RR=0x4904 | uch | unknown | unknown; the B509 register map row states no range | Hypothesis. Provisional name. Candidate interpretation, unconfirmed on the wire: central heating pump mode (0 post-run, 1 permanent, 2 winter). Another reading is an installer access code (the legacy API path describes one); see the Open questions of the boiler map. Which devices of the class use which meaning is unresolved. The canonical name is provisional until this is resolved. | ebusreg.operation.boiler_installer_menu |
-| `dhw_partial_load_power` | B509, RR=0x0804 | uch | unknown; the unit (kW or %) is unresolved | unknown; the B509 register map row states no range | Unknown (none printed). Open question: one community configuration lists the unit as kW or %; the unit is unresolved. | ebusreg.operation.dhw_partial_load_power |
-| `heating_partial_load_power` | B509, RR=0x0704 | uch | unknown; the unit (kW or %) is unresolved | unknown; the B509 register map row states no range | Unknown (none printed). Open question: one community configuration lists the unit as kW or %; the unit is unresolved. | ebusreg.operation.heating_partial_load_power |
-| `installer_phone_number` | B509, RR=0x8104 | bcd | text | unknown; the B509 register map row states no range | Unknown (none printed) | ebusreg.operation.boiler_phone_number |
-| `maximum_dhw_flow_temperature_setpoint` | B509, RR=0x0F04 | data2c | °C | Device manuals, by model (B509 register map). Display code d.78. Range: 50 to 80 °C in *Installation and maintenance instructions ecoTEC plus*, 0020244997_07; 55 to 80 °C in *Installation and maintenance instructions ecoTEC exclusive*, 0020193968_05. Factory setting 75 °C in both. The reply to a value outside a boiler's own range is not documented. | Unknown (none printed) | ebusreg.operation.maximum_dhw_flow_temperature_setpoint |
-| `maximum_heating_flow_temperature_setpoint` | B509, RR=0x0E04, RR=0xA500 | data2c | °C | Device manuals, by model (B509 register map). Display code d.71. Range: 40 to 80 °C in *Installation and maintenance instructions ecoTEC plus*, 0020244997_07; 40 to 80 °C in *Installation and maintenance instructions ecoTEC exclusive*, 0020193968_05; 40 to 80 °C in *Installations- und Wartungsanleitung ecoTEC exclusive*, 0020279445_11. Factory setting 75 °C in all three. The register map records this on its `RR=0x0E04` row. The reply to a value outside a boiler's own range is not documented. | Unknown (none printed). Open question: separate selector with the same community name; which devices of the class use which id is unresolved. | ebusreg.operation.maximum_heating_flow_temperature_setpoint |
-
-## ebus_v1_semantic_boiler_status_set_config
-
-The MCP tool takes the keys of `set_boiler_config`.
 
 | key | service and register selector | value type | unit | range source | grade | driver operation |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -73,23 +87,6 @@ The MCP tool takes the keys of `set_boiler_config`.
 | `heating_circuit_outdoor_temperature_limit_maximum` | B524, OP=0x02, OT=0x01, GG=0x02, II=index, RR=0x0014 | float32 | °C | B524 description record; register-map row only where no query exists; unknown where the query yields no reply | Hypothesis. Installer-field candidate; the summer-cutoff interpretation requires physical corroboration. | ebusreg.operation.heating_circuit_outdoor_temperature_limit_maximum |
 
 ## set_system_config
-
-| key | service and register selector | value type | unit | range source | grade | driver operation |
-| --- | --- | --- | --- | --- | --- | --- |
-| `adaptive_heating_curve_enabled` | B524, OP=0x02, OT=0x01, GG=0x00, II=0x00, RR=0x0014 | bool_u8 | bool | B524 description record; register-map row only where no query exists; unknown where the query yields no reply | Unknown (none printed) | ebusreg.operation.adaptive_heating_curve_enabled |
-| `dhw_flow_temperature_setpoint_maximum` | B524, OP=0x02, OT=0x01, GG=0x00, II=0x00, RR=0x0046 | float32 | °C | B524 description record; register-map row (15..80 per TSP) only where no query exists; unknown where the query yields no reply | Unknown (none printed) | ebusreg.operation.dhw_flow_temperature_setpoint_maximum |
-| `dhw_outdoor_bivalence_temperature_limit` | B524, OP=0x02, OT=0x01, GG=0x00, II=0x00, RR=0x0001 | float32 | °C | B524 description record; register-map row only where no query exists; unknown where the query yields no reply | Unknown (none printed). The register page records a profile-scoped decoding of the description record as Hypothesis. | ebusreg.operation.dhw_outdoor_bivalence_temperature_limit |
-| `heating_flow_temperature_setpoint_maximum_at_heat_pump_fault` | B524, OP=0x02, OT=0x01, GG=0x00, II=0x00, RR=0x0026 | float32 | °C | B524 description record; register-map row (20..80 per TSP) only where no query exists; unknown where the query yields no reply | Unknown (none printed) | ebusreg.operation.heating_flow_temperature_setpoint_maximum_at_heat_pump_fault |
-| `heating_outdoor_bivalence_temperature_limit` | B524, OP=0x02, OT=0x01, GG=0x00, II=0x00, RR=0x0023 | float32 | °C | B524 description record; register-map row (-20..30 per TSP) only where no query exists; unknown where the query yields no reply | Unknown (none printed) | ebusreg.operation.heating_outdoor_bivalence_temperature_limit |
-| `installer_access_code` | B524, OP=0x02, OT=0x01, GG=0x00, II=0x00, RR=0x0076 | uint16 | count | B524 description record; register-map row (0..999) only where no query exists; unknown where the query yields no reply | Unknown (none printed) | ebusreg.operation.installer_access_code |
-| `installer_name` | B524, OP=0x02, OT=0x01, GG=0x00, II=0x00, RR=0x006C, RR=0x006D | cstring_pair | text | B524 description record; register-map row (maxLength 6 per register) only where no query exists; unknown where the query yields no reply | Unknown (none printed) | ebusreg.operation.installer_name |
-| `installer_phone_number` | B524, OP=0x02, OT=0x01, GG=0x00, II=0x00, RR=0x006F, RR=0x0070 | cstring_pair | text | B524 description record; register-map row (maxLength 6 per register) only where no query exists; unknown where the query yields no reply | Unknown (none printed) | ebusreg.operation.installer_phone_number |
-| `maintenance_date` | B524, OP=0x02, OT=0x01, GG=0x00, II=0x00, RR=0x002C | date_hda3 | date | B524 description record; register-map row only where no query exists; unknown where the query yields no reply | Unknown (none printed) | ebusreg.operation.maintenance_date |
-| `room_humidity_limit_maximum` | B524, OP=0x02, OT=0x01, GG=0x00, II=0x00, RR=0x000E | uint16 | % | B524 description record; register-map row only where no query exists; unknown where the query yields no reply | Unknown (none printed) | ebusreg.operation.room_humidity_limit_maximum |
-
-## ebus_v1_semantic_system_set_config
-
-The MCP tool takes the keys of `set_system_config`.
 
 | key | service and register selector | value type | unit | range source | grade | driver operation |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -147,28 +144,6 @@ The write route of these two rows is stated on the pages
 | --- | --- | --- | --- | --- | --- | --- |
 | `weekday` | B555, OP=0xA6, ZONE=0xFF, HC=0x02 | Int (required) | weekday index | unknown | Unknown (none printed) | ebusreg.operation.dhw_time_program |
 | `slots` | B555, OP=0xA6, ZONE=0xFF, HC=0x02 | String | slot list | unknown | Unknown (none printed) | ebusreg.operation.dhw_time_program |
-
-## ebus_v1_semantic_schedules_set_zone_time_program
-
-The `slots` input is an array of objects with required integer `start_hour`,
-`start_minute`, `end_hour`, `end_minute` and required numeric `temperature_c`.
-
-| argument | service and register selector | value type | unit | range source | grade | driver operation |
-| --- | --- | --- | --- | --- | --- | --- |
-| `zone` | B555, OP=0xA6, ZONE=index, HC=0x00 | integer (required) | zone index | unknown | Unknown (none printed) | ebusreg.operation.zone_heating_time_program |
-| `weekday` | B555, OP=0xA6, ZONE=index, HC=0x00 | integer (required) | weekday index | unknown | Unknown (none printed) | ebusreg.operation.zone_heating_time_program |
-| `slots` | B555, OP=0xA6, ZONE=index, HC=0x00 | array of slot objects with required temperature_c | hour, minute, °C | unknown | Unknown (none printed) | ebusreg.operation.zone_heating_time_program |
-
-## ebus_v1_semantic_schedules_set_dhw_time_program
-
-The `slots` input is an array of objects with required integer `start_hour`,
-`start_minute`, `end_hour`, `end_minute` and optional numeric `temperature_c`.
-The omission of `temperature_c` keeps its native disposition.
-
-| argument | service and register selector | value type | unit | range source | grade | driver operation |
-| --- | --- | --- | --- | --- | --- | --- |
-| `weekday` | B555, OP=0xA6, ZONE=0xFF, HC=0x02 | integer (required) | weekday index | unknown | Unknown (none printed) | ebusreg.operation.dhw_time_program |
-| `slots` | B555, OP=0xA6, ZONE=0xFF, HC=0x02 | array of slot objects with optional temperature_c | hour, minute, °C | unknown | Unknown (none printed) | ebusreg.operation.dhw_time_program |
 
 ## Zone holiday registers (read side)
 

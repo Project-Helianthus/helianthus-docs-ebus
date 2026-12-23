@@ -14,13 +14,6 @@
     "reason": "Preserved non-API identifier or documentary correspondence; no emitted member substitution authorized."
   },
   {
-    "file": "architecture/b524-semantic-mapping.md",
-    "token": "current_temp_c",
-    "context": "current_temp_c",
-    "count": 2,
-    "reason": "Preserved non-API identifier or documentary correspondence; no emitted member substitution authorized."
-  },
-  {
     "file": "architecture/b524-structural-decisions.md",
     "token": "fm5SemanticMode",
     "context": "fm5SemanticMode",
@@ -45,21 +38,7 @@
     "file": "architecture/dhw-measured-temperature-cutover.md",
     "token": "current_temp_c",
     "context": "current_temp_c",
-    "count": 4,
-    "reason": "Preserved non-API identifier or documentary correspondence; no emitted member substitution authorized."
-  },
-  {
-    "file": "architecture/dhw-setpoint-semreg-cutover.md",
-    "token": "dhwTempDesiredC",
-    "context": "dhwTempDesiredC",
-    "count": 1,
-    "reason": "Preserved non-API identifier or documentary correspondence; no emitted member substitution authorized."
-  },
-  {
-    "file": "architecture/dhw-setpoint-semreg-cutover.md",
-    "token": "dhwTargetTemperatureC",
-    "context": "dhwTargetTemperatureC",
-    "count": 1,
+    "count": 3,
     "reason": "Preserved non-API identifier or documentary correspondence; no emitted member substitution authorized."
   },
   {
@@ -95,13 +74,6 @@
     "token": "current_temp_c",
     "context": "current_temp_c",
     "count": 2,
-    "reason": "Preserved non-API identifier or documentary correspondence; no emitted member substitution authorized."
-  },
-  {
-    "file": "architecture/zone-valve-action-cutover.md",
-    "token": "circuitType",
-    "context": "circuitType",
-    "count": 4,
     "reason": "Preserved non-API identifier or documentary correspondence; no emitted member substitution authorized."
   },
   {

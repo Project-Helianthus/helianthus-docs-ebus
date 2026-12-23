@@ -30,7 +30,7 @@ by `semreg_fact`: the rolling-average row has a null fact but retains
   for the rolling average is withheld” preserves meaning. It needs human
   review, not a machine failure.
 - Changing a structured exact fact ID from
-  `thermal.measurement.air_temperature` to `thermal.measurement.power` while
+  `thermal.measurement.air_temperature` to `thermal.measurement.thermal_power` while
   the source mapping is unchanged must fail the intended source comparison.
 - Removing the withheld rolling-average row because its `semreg_fact` is null,
   or dropping or changing its `loss`, must fail the intended source comparison.

@@ -4,7 +4,7 @@
 > Legacy role mapping (for cross-referencing older materials): `master` → `initiator`, `slave` → `target`. Helianthus documentation uses `initiator`/`target`.
 <!-- legacy-role-mapping:end -->
 
-This page documents the **implemented structural decisions** in `helianthus-gateway` for B524-backed semantic discovery.
+This page documents the **implemented structural decisions** of the eBUS driver for B524-backed semantic discovery. The implementation is in helianthus-ebusreg [`driver/vaillant/owner/`](https://github.com/Project-Helianthus/helianthus-ebusreg/tree/main/driver/vaillant/owner); the code anchors below name functions there and in the sibling `driver/vaillant/output/` package. The gateway serves the result. Where a rule below says `gateway`, it is the policy of that driver code; the scope token `GATEWAY_POLICY` keeps its name.
 
 Each entry records:
 
@@ -208,12 +208,12 @@ This document is authoritative for Phase 1 structural discovery and complements,
 | Supporting statement | In `4.3.1 VR 71 Main Connection Center`, the VRC 720 training says the VR 71 is the "main wiring center" that provides relay outputs for pumps and mixing valves. In `5.2 System Requirements`, the same document says VR 71 is required for systems with more than one heating circuit. This supports the architectural role of VR 71 as a circuit-managing function module, but it does not prove ownership for every controller tuple; unvalidated tuples therefore remain `UNKNOWN`. |
 | Constraint strength | `CONSTRAINING` |
 | Scope of validity | `LAB` for the currently validated live tuple; `PROFILE` for the documented VR71 role model; broader tuples remain `UNKNOWN` |
-| Evaluation rule | `deriveCircuitManagingDevice()` emits `FUNCTION_MODULE / VR_71 / 0x26` only when `systemScheme == 1`, `moduleConfigurationVR71 == 2`, and `fm5SemanticMode == INTERPRETED`; otherwise it emits `UNKNOWN` |
+| Evaluation rule | `DeriveCircuitManagingDevice()` emits `FUNCTION_MODULE / VR_71 / 0x26` only when `systemScheme == 1`, `moduleConfigurationVR71 == 2`, and `fm5SemanticMode == INTERPRETED`; otherwise it emits `UNKNOWN` |
 | Fallback / unknown behavior | Gateway intentionally does not guess another owner for unproven topologies. A documented profile such as `moduleConfigurationVR71 = 3` ("3x mixer circuit") still implies VR 71 circuit ownership in regulator documentation, but the current implementation emits `UNKNOWN` because ownership is presently coupled to `fm5_semantic_mode == INTERPRETED`. This is a known implementation gap, not an evidence-free topology. |
 | Published effect | GraphQL/MCP/Portal expose explicit per-circuit ownership; HA can parent circuits without global threshold heuristics |
 | Evidence status | `PROVEN` for the current live tuple, `UNKNOWN` for all other tuples |
 | Common-model candidate | `circuit_managing_module`, from a circuit instance to a functional module: `configuration_only`, `Proven`, `LAB` and `PROFILE`, verification level `specification`. The relation is `relation.thermal_control` from the module's equipment resource to the thermal circuit, and its basis is the installer-configuration tuple (`GG=0x00 RR=0x0036` and `GG=0x00 RR=0x002F`). A tuple that does not assign the module to the circuit leaves the relation unknown, with no absence stated. The module end is reached through a slot class address, which only interprets the module end and is never the basis or an identity. Row `SRC-SD09-circuit-managing-module` of the [relation-candidate fixture](./fixtures/structural-relation-candidates-v1.json). |
-| Code anchors | `refreshSystem()`, `deriveCircuitManagingDevice()`, `publishCircuits()` |
+| Code anchors | `refreshSystem()`, `DeriveCircuitManagingDevice()`, `publishCircuits()` |
 
 ## B524-SD-10 — Radio Device Inclusion and `slot_mode`
 
@@ -227,12 +227,12 @@ This document is authoritative for Phase 1 structural discovery and complements,
 | Supporting statement | In `4.2.1 VR 92 Remote Control Unit`, the VRC 720 training documents the VR 92 as a zone-assigned remote control with room temperature and humidity measurement. In the VRC 430f expert-technician material, the note for the `Learn` screen says it is used for training replacement components in the wireless network. This supports the existence of connected remote inventory, but not the gateway-specific heuristic that disconnected `0x0C` entries with identity evidence should be published as inventory. |
 | Constraint strength | `CORROBORATING` for connected remote roles; `NON_AUTHORITATIVE` for disconnected inventory inference |
 | Scope of validity | `PROTOCOL` for connected-slot publication; `GATEWAY_POLICY` for disconnected inventory inclusion |
-| Evaluation rule | `refreshDeviceSlots()` includes all connected OP=0x06 slots across `GG=0x01/0x02/0x09/0x0A/0x0C/0x0E/0x0F`; for `0x0C` (Functional Modules) it also includes disconnected entries when `hasRemoteIdentityEvidence()` succeeds; disconnected `0x0C` entries become `slot_mode = "inventory"` |
+| Evaluation rule | `refreshRadioDevices()` includes all connected OP=0x06 slots across `GG=0x01/0x02/0x09/0x0A/0x0C/0x0E/0x0F`; for `0x0C` (Functional Modules) it also includes disconnected entries when `hasRemoteIdentityEvidence()` succeeds; disconnected `0x0C` entries become `slot_mode = "inventory"` |
 | Fallback / unknown behavior | `hasRemoteIdentityEvidence()` accepts non-empty firmware or non-zero/non-`0xFFFF` hardware as identity evidence, which is stronger than pure connection state but still heuristic as a “real device” proof. Group-to-device-type assignments used by consumers should be read through the B524 register map, where those mappings are explicitly qualified as current-lab correlations rather than standalone protocol specification. |
 | Published effect | `radioDevices[]` contains both active remotes and inventory-evidenced FM5-related accessories. The parent of a controller-mediated device belongs to the common model, which takes the relay from the controller to each connected slot as a relation candidate; consumers read that parent from the common model and do not resolve it themselves |
 | Evidence status | `PROVEN` for connected slots, `HEURISTIC` for inventory inclusion |
 | Common-model candidate | `controller_relays_device_slot`, from the B524 semantic root to a device slot: `relation_candidate`, `Proven`, `PROTOCOL`, verification level `specification`, for a connected slot, which carries `relation.relays` with the presence selector `RR=0x0001` reading connected as its basis (row `SRC-SD10-connected-device-slot`); `absent`, with no relation published, for a disconnected slot kept as inventory, which is gateway policy (row `SRC-SD10-inventory-device-slot`). A slot and the same unit's direct bus entry share no anchor key source: the slot carries a slot number local to the controller, a class address, a firmware version and, in the room-unit groups, a raw hardware identifier, and the direct entry's identification reply carries no documented unit token. Both views therefore stay two, with the disposition `two_views_unresolved`, until a unit token or an operator declaration joins them; an equal address value is never an identity basis (rows `SRI-functional-module-slot`, `SRI-heat-source-slots`, `SRI-room-unit-slots` and `SRI-uncharacterized-slots` of the [relation-candidate fixture](./fixtures/structural-relation-candidates-v1.json)). |
-| Code anchors | `refreshDeviceSlots()`, `discoverDeviceSlots()`, `hasRemoteIdentityEvidence()`, `publishRadioDevices()` |
+| Code anchors | `refreshRadioDevices()`, `DiscoverDeviceSlots()`, `hasRemoteIdentityEvidence()`, `publishRadioDevices()` |
 
 ## B524-SD-11 — FM5 Semantic Mode
 
@@ -251,7 +251,7 @@ This document is authoritative for Phase 1 structural discovery and complements,
 | Fallback / unknown behavior | The provider emits `GPIO_ONLY` only from fresh coherent `CONFIGURATION_NOT_INTERPRETABLE` evidence. Failed controller, configuration, solar, or cylinder acquisition retains the previous coherent structural mode and values without refreshing them. Before the first coherent classification, incomplete evidence leaves the structural verdict unpublished rather than inventing `GPIO_ONLY` or `ABSENT`. The full closed reason and precedence contract is [`../api/eebus-operator-admin.md#fm5-behavioral-verdict`](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/eebus-operator-admin.md#fm5-behavioral-verdict). |
 | Published effect | Controls `fm5_semantic_mode`, `fm5SemanticDegradedReason`, `fm5SemanticEvidenceRevision`, and gates publication of `solar`, `cylinders`, and FM5-backed circuit ownership. |
 | Evidence status | `PROVEN` for the implemented decision tree, `UNKNOWN` for unvalidated controller tuples |
-| Code anchors | `refreshFM5Semantic()`, provider-owned verdict derivation, `publishFM5Semantic()` |
+| Code anchors | `refreshFunctionModuleSemantic()`, provider-owned verdict derivation, `publishFunctionModuleSemantic()` |
 
 ## B524-SD-12 — Solar Family Publication Gate
 
@@ -269,7 +269,7 @@ This document is authoritative for Phase 1 structural discovery and complements,
 | Fallback / unknown behavior | No partial or synthetic solar snapshot is created from a failed acquisition. Transient failure may retain only an already coherent snapshot and must not present it as a new live acquisition. |
 | Published effect | `solar` is newly published only from coherent interpretation, retained read-only across transient acquisition degradation, or absent after a structural withdrawal. |
 | Evidence status | `PROVEN` |
-| Code anchors | `readSolarSnapshot()`, `publishFM5Semantic()` |
+| Code anchors | `readSolarSnapshot()`, `publishFunctionModuleSemantic()` |
 
 ## B524-SD-13 — Cylinder Family Gate
 
@@ -287,7 +287,7 @@ This document is authoritative for Phase 1 structural discovery and complements,
 | Fallback / unknown behavior | No synthetic “potential cylinders” family is exposed. Transient failure may retain only previously coherent instances and must not manufacture or zero an instance. |
 | Published effect | `cylinders[]` is newly published only from coherent interpretation, retained read-only across transient acquisition degradation, or absent after a structural withdrawal. |
 | Evidence status | `PROVEN` |
-| Code anchors | `refreshFM5Semantic()`, `publishFM5Semantic()` |
+| Code anchors | `refreshFunctionModuleSemantic()`, `publishFunctionModuleSemantic()` |
 
 ## B524-SD-14 — Individual Cylinder Instance Publication
 
@@ -301,11 +301,11 @@ This document is authoritative for Phase 1 structural discovery and complements,
 | Supporting statement | In `Installer Level -- Solar Circuit`, the VRC 720 training constrains cardinality at configuration level (`solar accumulator 1` vs `1 and 2` depending on VR 71 config), but it does not document a "config-only cylinder" publication concept. The gateway's stronger rule that creating or updating a cylinder requires live `temperatureC` evidence remains the actual semantic proof path. |
 | Constraint strength | `NON_AUTHORITATIVE` |
 | Scope of validity | `GATEWAY_POLICY` |
-| Evaluation rule | `hasLiveCylinderEvidence()` requires a decodable `temperatureC` to create or update an instance; config-only payloads do not create one. During an SD-13 transient acquisition reason, an already coherent instance may be retained unchanged without satisfying a new live-temperature read. |
+| Evaluation rule | `HasLiveCylinderEvidence()` requires a decodable `temperatureC` to create or update an instance; config-only payloads do not create one. During an SD-13 transient acquisition reason, an already coherent instance may be retained unchanged without satisfying a new live-temperature read. |
 | Fallback / unknown behavior | Gateway does not publish “config-only cylinders” as maybe-present. Retention is limited to an instance previously proven coherent and does not refresh its values. |
 | Published effect | `Cylinder 2`-style ghost instances do not appear from config-only evidence; a real prior instance can remain non-current during explicit transient degradation and is withdrawn with its family under the SD-13 structural conditions. |
 | Evidence status | `PROVEN` |
-| Code anchors | `readCylinderSnapshots()`, `hasLiveCylinderEvidence()`, `publishFM5Semantic()` |
+| Code anchors | `readCylinderSnapshots()`, `HasLiveCylinderEvidence()`, `publishFunctionModuleSemantic()` |
 
 ## B524-SD-15 — Structural Subordination Contract
 
@@ -324,7 +324,7 @@ This document is authoritative for Phase 1 structural discovery and complements,
 | Published effect | GraphQL/MCP/Portal keep exposing the fields above unchanged; the parent-child hierarchy that consumers such as HA show comes from the common model, not from local thresholds or consumer-side trees |
 | Evidence status | `COMPOSITE` |
 | Common-model candidate | The zone and circuit instances exist only inside the controller's B524 namespace, with instance numbers local to it: `relation_candidate`, `Proven`, `PROTOCOL`, verification level `specification` (rows `SRC-SD15-controller-zone` and `SRC-SD15-controller-circuit`): each states `thermal.relation.system_member` from the thermal system and `relation.thermal_control` from the controller to the thermal system, with the controller's B524 namespace as the basis. The solar circuit and the cylinders follow the installer's module configuration code, and no register attaches them to a module unit: `configuration_only`, `PROFILE` (rows `SRC-SD15-module-solar-circuit` and `SRC-SD15-module-cylinder`). The solar row publishes no relation, so the module and the solar circuit stay separate. The cylinder row keeps the configured cylinder slot and the system membership that a separate statement supports, and publishes no `thermal.relation.fluid_supply`: the module class address with the presence and cardinality of `GG=0x00 RR=0x002F` assigns no generator to a cylinder. The constituent attachments keep the rows of their own entries. See the [relation-candidate fixture](./fixtures/structural-relation-candidates-v1.json). |
-| Code anchors | `publishZones()`, `publishCircuits()`, `publishRadioDevices()`, `publishFM5Semantic()` |
+| Code anchors | `publishZones()`, `publishCircuits()`, `publishRadioDevices()`, `publishFunctionModuleSemantic()` |
 
 ## Relation and Identity Candidates for the Common Model
 

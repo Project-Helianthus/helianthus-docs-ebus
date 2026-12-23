@@ -11,9 +11,9 @@ additional observed wire facts. Do not transplant numeric modes or positions
 from a different layout into these symbolic roles.
 
 The companion implementation is in
-[the AL13 catalog](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/ab48_b510_operating_defaults.go),
-with [its public data](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/data/ab48_b510_operating_defaults.json)
-and [its checks](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/ab48_b510_operating_defaults_test.go).
+[the AL13 catalog](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/b510_operating_defaults.go),
+with [its public data](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/data/b510_operating_defaults.json)
+and [its checks](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/b510_operating_defaults_test.go).
 These are implementation corroboration, not proof of native effects. AL13 must
 merge before this page; provisioning identifies that prerequisite as merged.
 

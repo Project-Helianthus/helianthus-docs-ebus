@@ -72,9 +72,9 @@ namespace is introduced. Nothing is stable before Helianthus 1.0.
 ## Evidence
 
 The merged AK07 implementation is in
-[the registry source](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/ab18_b512_feedback_fallback.go),
-[its finite data](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/data/ab18_b512_feedback_fallback.json)
-and [its tests](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/ab18_b512_feedback_fallback_test.go).
+[the registry source](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/b512_feedback_fallback.go),
+[its finite data](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/data/b512_feedback_fallback.json)
+and [its tests](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/b512_feedback_fallback_test.go).
 This implementation evidence establishes the local API contract, not native
 wire qualification. AK07 precedes this page within the same delivery cycle;
 there is no dependency from the registry back to this page.

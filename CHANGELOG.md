@@ -11,6 +11,15 @@
   which values identify a slot series and how the gateway sets up its metric
   store.
 
+- The architecture pages of the Vaillant heating values say where each value is
+  read and published today: the feed of the eBUS driver, the element, unit and
+  subject of the registry, what stays native and where a client reads it. The
+  [B524 semantic mapping](architecture/b524-semantic-mapping.md#semreg-publication)
+  has one row for each published register. Links follow the driver files, the
+  renamed catalog files and the adapter tests to their current repositories, and
+  removed MCP tool names give way to the generic graph reads and the driver
+  namespace.
+
 - The [`ebus_standard` pages](architecture/ebus-standard/README.md) state their
   rules as their own text, and these pages and the startup, adapter-direct,
   proxy, local-target, address-table and B503 routing pages no longer link to

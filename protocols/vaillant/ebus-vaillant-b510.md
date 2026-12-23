@@ -125,7 +125,7 @@ candidates only in automatic mode, with the same low bits ignored in each
 named forced mode. These arithmetic examples provide no physical qualification:
 physical acceptance, freshness and actual execution remain **Unknown**.
 
-The finite companion is [AE13 catalog entries](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/data/ab65_b510_candidates.json)
+The finite companion is [AE13 catalog entries](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/data/b510_candidates.json)
 ([merged change](https://github.com/Project-Helianthus/helianthus-ebusreg/pull/244)).
 Its twelve declarations corroborate this bounded candidate scope, not a broader
 completed catalog or proof of a native wire contract. No native observation

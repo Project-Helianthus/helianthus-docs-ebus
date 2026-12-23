@@ -151,9 +151,9 @@ MAPPED_TEMPERATURE = {
 }
 TEMPERATURE_SI = ("SI unit kelvin", "degrees Celsius plus 273.15")
 HUMIDITY_SI = ("SI unit a ratio", "percent divided by 100")
-# Wire unit on the humidity rows. It is not the SemReg quantity id `unit.percent`.
+# Wire unit on the humidity rows. It is not the SemReg quantity id `unit.ratio`.
 HUMIDITY_NATIVE = "percent (`%`)"
-HUMIDITY_SEMANTIC = "`unit.percent`"
+HUMIDITY_SEMANTIC = "`unit.ratio`"
 # A hand-off table row with no mapped quantity keeps its native unit only. Any
 # SI-unit or conversion wording fails, not only the canonical phrases. A bare K
 # stays allowed: it is the native candidate unit of a temperature difference.
@@ -187,6 +187,8 @@ SNAPSHOT_PACK_UNITS = (
 # identifier stays. It is None only on a row that states the SemReg target alone
 # and carries no native evidence.
 CELSIUS_NATIVE = "°C"
+KELVIN_SEMANTIC = "unit.kelvin"
+# The semantic-snapshot example lives in helianthus-docs and states this unit.
 CELSIUS_SEMANTIC = "unit.celsius"
 PAGE_RULES = (
     ("architecture/b524-semantic-mapping.md",
@@ -194,17 +196,19 @@ PAGE_RULES = (
     ("architecture/b524-semantic-mapping.md",
      "`PB=0xB5 SB=0x24 OP=0x02 GG=0x00 II=0x00 RR=0x004B`", "degC", None, *TEMPERATURE_SI),
     ("architecture/boiler-temperature-semreg-mapping.md",
-     "| Flow: `FlowTemperatureC`", CELSIUS_NATIVE, CELSIUS_SEMANTIC, *TEMPERATURE_SI),
+     "| Flow: `FlowTemperatureC`", CELSIUS_NATIVE, KELVIN_SEMANTIC, *TEMPERATURE_SI),
     ("architecture/circuit-temperature-cutover.md",
-     "| `0x0008` |", CELSIUS_NATIVE, CELSIUS_SEMANTIC, *TEMPERATURE_SI),
+     "| `0x0008` |", CELSIUS_NATIVE, KELVIN_SEMANTIC, *TEMPERATURE_SI),
+    ("architecture/circuit-temperature-cutover.md",
+     "| `0x0007` |", CELSIUS_NATIVE, KELVIN_SEMANTIC, *TEMPERATURE_SI),
     ("architecture/cylinder-temperature-cutover.md",
-     "| `0x0004` |", CELSIUS_NATIVE, CELSIUS_SEMANTIC, *TEMPERATURE_SI),
+     "| `0x0004` |", CELSIUS_NATIVE, KELVIN_SEMANTIC, *TEMPERATURE_SI),
     ("architecture/dhw-measured-temperature-cutover.md",
-     "| `(0x02, 0x01, 0x00, 0x0005)` |", CELSIUS_NATIVE, CELSIUS_SEMANTIC, *TEMPERATURE_SI),
+     "| `(0x02, 0x01, 0x00, 0x0005)` |", CELSIUS_NATIVE, KELVIN_SEMANTIC, *TEMPERATURE_SI),
     ("architecture/dhw-measured-temperature-cutover.md",
-     "| Quantity unit and dimension |", None, CELSIUS_SEMANTIC, *TEMPERATURE_SI),
+     "| Quantity unit and dimension |", None, KELVIN_SEMANTIC, *TEMPERATURE_SI),
     ("architecture/dhw-setpoint-semreg-cutover.md",
-     "| Controller requested DHW target |", CELSIUS_NATIVE, CELSIUS_SEMANTIC, *TEMPERATURE_SI),
+     "| Controller requested DHW target |", CELSIUS_NATIVE, KELVIN_SEMANTIC, *TEMPERATURE_SI),
     ("architecture/humidity-semreg-cutover.md",
      "| Controller-zone measurement |", HUMIDITY_NATIVE, HUMIDITY_SEMANTIC, *HUMIDITY_SI),
     ("architecture/humidity-semreg-cutover.md",
@@ -213,17 +217,24 @@ PAGE_RULES = (
      "| Circuit measurement |", HUMIDITY_NATIVE, HUMIDITY_SEMANTIC, *HUMIDITY_SI),
     ("architecture/outdoor-temperature-semreg-cutover.md",
      "| Instantaneous `state.outdoor_temperature` |", "degC", None, *TEMPERATURE_SI),
+    ("architecture/outdoor-temperature-semreg-cutover.md",
+     "| Rolling average `state.outdoor_temperature_avg24h` |", "degC", None, *TEMPERATURE_SI),
     ("architecture/solar-loop-temperature-cutover.md",
-     "T defines `thermal.measurement.water_temperature` with", None, CELSIUS_SEMANTIC, *TEMPERATURE_SI),
+     "The registry defines `thermal.measurement.collector_temperature` in", None, KELVIN_SEMANTIC,
+     *TEMPERATURE_SI),
     ("architecture/zone-room-temperature-cutover.md",
-     "| Current room temperature |", CELSIUS_NATIVE, CELSIUS_SEMANTIC, *TEMPERATURE_SI),
+     "| Current room temperature |", CELSIUS_NATIVE, KELVIN_SEMANTIC, *TEMPERATURE_SI),
     ("architecture/zone-room-temperature-cutover.md",
      "| `helianthus.pack.thermal` / `thermal.measurement.air_temperature` /",
-     None, CELSIUS_SEMANTIC, *TEMPERATURE_SI),
+     None, KELVIN_SEMANTIC, *TEMPERATURE_SI),
     ("architecture/zone-setpoint-semreg-cutover.md",
-     "| Heating manual |", CELSIUS_NATIVE, CELSIUS_SEMANTIC, *TEMPERATURE_SI),
+     "| Heating manual |", CELSIUS_NATIVE, KELVIN_SEMANTIC, *TEMPERATURE_SI),
     ("architecture/zone-setpoint-semreg-cutover.md",
-     "| Heating computed effective |", CELSIUS_NATIVE, CELSIUS_SEMANTIC, *TEMPERATURE_SI),
+     "| Heating computed effective |", CELSIUS_NATIVE, KELVIN_SEMANTIC, *TEMPERATURE_SI),
+    ("architecture/zone-setpoint-semreg-cutover.md",
+     "| Heating setback |", CELSIUS_NATIVE, KELVIN_SEMANTIC, *TEMPERATURE_SI),
+    ("architecture/zone-setpoint-semreg-cutover.md",
+     "| Cooling manual |", CELSIUS_NATIVE, KELVIN_SEMANTIC, *TEMPERATURE_SI),
     ("api/semantic-snapshot-read.md",
      "| Thermal/HVAC / `helianthus.pack.thermal` |", None, CELSIUS_SEMANTIC, *TEMPERATURE_SI),
 )
@@ -358,7 +369,7 @@ def mapped_row(path: str, text: str, marker: str) -> str:
 
 
 def check_humidity_separation(path: str, row: str) -> None:
-    """Wire percent, then the SemReg target `unit.percent`, then the ratio conversion."""
+    """Wire percent, then the SemReg target `unit.ratio`, then the ratio conversion."""
     native_at = row.find(HUMIDITY_NATIVE)
     semantic_at = row.find(HUMIDITY_SEMANTIC)
     si_at = row.find(HUMIDITY_SI[0])

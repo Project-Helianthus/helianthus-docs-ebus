@@ -5,9 +5,11 @@
 > For the B524 wire protocol, see [`../protocols/vaillant/ebus-vaillant-b524.md`](../protocols/vaillant/ebus-vaillant-b524.md).
 > For the register catalog, see [`../protocols/vaillant/ebus-vaillant-b524-register-map.md`](../protocols/vaillant/ebus-vaillant-b524-register-map.md).
 
-This document maps B524 registers to Helianthus MCP semantic plane fields. Only registers actively read by the gateway's semantic poller are listed. The **S** prefix in the register map's Notes column marks these registers.
+This document maps B524 registers to the fields of the eBUS driver's native records and to the elements the driver publishes into the shared graph. Only registers the eBUS driver (helianthus-ebusreg `driver/vaillant/`) reads are listed. The **S** prefix in the register map's Notes column marks these registers.
 
-Vocabulary: an MCP semantic plane on this page is a gateway data family, the payload of one `ebus_v1_semantic_*` tool, and a derived projection is gateway runtime logic. Neither is a plane, a lens or a target projection of the [common semantic contract](https://github.com/Project-Helianthus/helianthus-docs-semantic/blob/main/api/v1/graph.md); no tool or field name changes.
+Vocabulary: a native record on this page is one data family of the eBUS driver, an attribute of the driver namespace `ebusreg` such as `query.zones`, and a derived projection is driver runtime logic. Neither is a plane, a lens or a target projection of the [common semantic contract](https://github.com/Project-Helianthus/helianthus-docs-semantic/blob/main/api/v1/graph.md).
+
+A client reads published elements with `semantic_v1_resources_list`, `semantic_v1_traverse` and `semantic_v1_lens_get`, and native records with `driver_members_list` and `driver_member_get`, as listed in the gateway's [tool inventory](https://github.com/Project-Helianthus/helianthus-ebusgateway/blob/main/docs/mcp-tool-inventory.md).
 
 Related architecture:
 - Structural decision catalog: [`./b524-structural-decisions.md`](./b524-structural-decisions.md)
@@ -18,7 +20,7 @@ Related architecture:
 
 ## `ebus_v1_semantic_system_get`
 
-Source: `refreshSystem()` in `semantic_vaillant.go`
+Source: the system reader of the eBUS driver, [`semantic_vaillant_system.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/owner/semantic_vaillant_system.go). The same record is the driver attribute `query.system`.
 
 | Semantic Path | B524 | Type |
 |---------------|------|------|
@@ -89,28 +91,53 @@ bus request. The rules are in [`../api/graphql.md`](https://github.com/Project-H
 
 ## SemReg publication
 
-| SemReg element | Subject | SI conversion | Evidence grade | Publisher |
-| --- | --- | --- | --- | --- |
-| `thermal.measurement.outdoor_air_temperature` | system outdoor air, `GG=0x00 RR=0x0073` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` |
-| `thermal.measurement.air_temperature` | zone room, `GG=0x03 RR=0x000F` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` |
-| `thermal.measurement.system_flow_temperature` | system flow `GG=0x00 RR=0x004B` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` |
-| `thermal.measurement.circuit_flow_temperature` | circuit flow `GG=0x02 RR=0x0008` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` |
-| `thermal.measurement.dhw_temperature` | hot-water measured `GG=0x01 RR=0x0005` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` |
-| `thermal.setpoint.dhw_temperature_setpoint` | hot water, `GG=0x01 II=0x00 RR=0x0004` | kelvin = degrees Celsius plus 273.15 | Proven | `ebusreg` |
-| `thermal.setpoint.temperature_setpoint` | zone, `GG=0x03 RR=0x0022` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` |
-| `thermal.measurement.humidity` | zone, `GG=0x03 RR=0x0028` | ratio = percent divided by 100 | Hypothesis | `ebusreg` |
-| `thermal.measurement.heat_generator_flow_temperature` | boiler flow, B509 `OP=0x0D` selector `18 00` `DATA2c` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` |
+The [feed tables](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds.go) bind each register to one element of the thermal pack; the unit is `unit.kelvin` for a temperature, `unit.ratio` for a ratio, `unit.pascal` for a pressure and `unit.second` for a duration.
 
-Native values that have no SemReg element yet, and the element each would need:
+| SemReg element | Subject | SI conversion | Evidence grade | Publisher | Feed |
+| --- | --- | --- | --- | --- | --- |
+| `thermal.measurement.outdoor_air_temperature` | system outdoor air, `GG=0x00 RR=0x0073` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | [`feeds_system.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_system.go) |
+| `thermal.measurement.outdoor_air_temperature_average` | system outdoor air average, `GG=0x00 RR=0x0095` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | [`feeds_system.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_system.go) |
+| `thermal.measurement.system_flow_temperature` | system flow `GG=0x00 RR=0x004B` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | [`feeds_system.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_system.go) |
+| `thermal.measurement.system_water_pressure` | system, gauge pressure, `GG=0x00 RR=0x0039` | pascal = bar times 100000 | Hypothesis | `ebusreg` | [`feeds_system.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_system.go) |
+| `thermal.status.maintenance` | system, `GG=0x00 RR=0x0096` | symbol: 1 or true is due, 0 or false is clear | Hypothesis | `ebusreg` | [`feeds_system.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_system.go) |
+| `thermal.measurement.circuit_flow_temperature` | circuit flow `GG=0x02 RR=0x0008` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | [`feeds_circuit.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_circuit.go) |
+| `thermal.setpoint.circuit_flow_temperature` | circuit, `GG=0x02 RR=0x0007` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | [`feeds_circuit.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_circuit.go) |
+| `thermal.measurement.circuit_humidity` | circuit, `GG=0x02 RR=0x0022` | ratio = percent divided by 100 | Hypothesis | `ebusreg` | [`feeds_circuit.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_circuit.go) |
+| `thermal.measurement.dew_point` | circuit, `GG=0x02 RR=0x0023` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | [`feeds_circuit.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_circuit.go) |
+| `thermal.measurement.pump_running_time` | circuit pump, `GG=0x02 RR=0x0024` | second = hour times 3600; 4294967295 is no value | Unknown | `ebusreg` | [`feeds_circuit.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_circuit.go) |
+| `thermal.measurement.air_temperature` | zone room, `GG=0x03 RR=0x000F` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | [`feeds_zone.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_zone.go) |
+| `thermal.measurement.humidity` | zone, `GG=0x03 RR=0x0028` | ratio = percent divided by 100 | Hypothesis | `ebusreg` | [`feeds_zone.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_zone.go) |
+| `thermal.setpoint.temperature_setpoint` | zone, `GG=0x03 RR=0x0022` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | [`feeds_zone.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_zone.go) |
+| `thermal.setpoint.occupied_cooling` | zone, `GG=0x03 RR=0x0023` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | [`feeds_zone.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_zone.go) |
+| `thermal.setpoint.unoccupied_heating` | zone, `GG=0x03 RR=0x0009` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | [`feeds_zone.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_zone.go) |
+| `thermal.mode.zone` | zone, `GG=0x03 RR=0x0006` | symbol per family value table | Hypothesis | `ebusreg` | [`feeds_zone.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_zone.go) |
+| `thermal.measurement.valve_position` | zone terminal unit, `GG=0x03 RR=0x0012` | ratio = status 0 or 1 | Hypothesis | `ebusreg` | [`feeds_zone.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_zone.go) |
+| `thermal.measurement.dhw_temperature` | hot-water measured `GG=0x01 RR=0x0005` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | [`feeds_dhw.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_dhw.go) |
+| `thermal.setpoint.dhw_temperature_setpoint` | hot water, `GG=0x01 II=0x00 RR=0x0004` | kelvin = degrees Celsius plus 273.15 | Proven | `ebusreg` | [`feeds_dhw.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_dhw.go) |
+| `thermal.mode.dhw` | hot water, `GG=0x01 II=0x00 RR=0x0003` | symbol per family value table | Hypothesis | `ebusreg` | [`feeds_dhw.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_dhw.go) |
+| `thermal.overrun.one_time_ventilation` | system, zone special function `GG=0x03 RR=0x001B` | symbol `active` per family code | Hypothesis | `ebusreg` | [`feeds_overrun.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_overrun.go) |
+| `thermal.overrun.party` | system, `GG=0x03 RR=0x001B`, `GG=0x02 RR=0x001D`, `GG=0x01 RR=0x000F`, `GG=0x00 RR=0x00A4` | symbol `active` per family code | Hypothesis | `ebusreg` | [`feeds_overrun.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_overrun.go) |
+| `thermal.overrun.one_day_away` | system, `GG=0x03 RR=0x001B`, `GG=0x02 RR=0x001D`, `GG=0x01 RR=0x000F` | symbol `active` per family code | Hypothesis | `ebusreg` | [`feeds_overrun.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_overrun.go) |
+| `thermal.overrun.one_day_at_home` | system, `GG=0x03 RR=0x001B`, `GG=0x02 RR=0x001D`, `GG=0x01 RR=0x000F` | symbol `active` per family code | Hypothesis | `ebusreg` | [`feeds_overrun.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_overrun.go) |
+| `thermal.overrun.one_time_dhw` | system, `GG=0x02 RR=0x001D`, `GG=0x01 RR=0x000F` | symbol `active` per family code | Hypothesis | `ebusreg` | [`feeds_overrun.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_overrun.go) |
+| `thermal.overrun.hvac_system_off` | system, `GG=0x03 RR=0x001B`, `GG=0x01 RR=0x000F`, `GG=0x09 RR=0x0004`, `GG=0x00 RR=0x00A4` | symbol `active` per family code | Hypothesis | `ebusreg` | [`feeds_overrun.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_overrun.go) |
+| `thermal.measurement.heat_generator_flow_temperature` | boiler flow, B509 `OP=0x0D` selector `18 00` `DATA2c` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | no row in `heat/`: [`thermal_boiler_publication.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/owner/thermal_boiler_publication.go) |
+| `thermal.limit.heat_generator_heating_flow_temperature_maximum` | heat generator, B509 register `0x0E04` | kelvin = degrees Celsius plus 273.15 | Proven | `ebusreg` | [`boiler_settings.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/boiler_settings.go) |
+| `thermal.limit.heat_generator_dhw_charging_flow_temperature_maximum` | heat generator, B509 register `0x0F04` | kelvin = degrees Celsius plus 273.15 | Proven | `ebusreg` | [`boiler_settings.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/boiler_settings.go) |
 
-- `GG=0x00 RR=0x0095` rolling average. It would need an aggregate temperature element. The fact is unknown.
-- `GG=0x00 RR=0x0039` system pressure. It would need a pressure element. The fact is unknown.
-- `GG=0x00 RR=0x0007` system switch. It would need a mode element. The fact is unknown.
-- `GG=0x01 RR=0x0003` hot-water mode. It would need a hot-water mode element. The fact is unknown.
-- `GG=0x02 RR=0x0006` circuit cooling enabled. It would need a cooling-capability element. The fact is unknown.
-- `GG=0x02 RR=0x001D` circuit special function mode. It would need a circuit special-function element. The fact is unknown.
-- `GG=0x03 RR=0x0006` zone mode. It would need a zone mode element. The fact is unknown.
-- `GG=0x03 RR=0x0014` heating computed effective. It would need a separate effective-setpoint element. The fact is unknown.
+The publisher also stages the relations `thermal.relation.system_member`, `thermal.relation.pump_member` and `thermal.relation.fluid_supply` ([`relations.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/relations.go)). A zone assignment of `0x00FF`, a value above `0xFF` or an inactive circuit yields no `fluid_supply`.
+
+Kept native, and why:
+
+- `GG=0x00 RR=0x0007` system switch: the system switch is not a mode fact.
+- `GG=0x00 RR=0x0047` emergency operation: not a documented fault symbol.
+- `GG=0x00 RR=0x003E`, `0x003D`, `0x005E` environmental, solar and heat-recovery yield: no pack element.
+- `GG=0x00 RR=0x000F` hybrid control mode, `0x00F2` and `0x0071` holiday dates, `GG=0x09 RR=0x0002` and `GG=0x00 RR=0x0016` ventilation mode: no pack element.
+- `GG=0x00 RR=0x009F`/`0x00A0` and `GG=0x08 RR=0x0005`/`0x0006`: a store sensor with no cylinder identity.
+- `GG=0x01 RR=0x0006` pump active, `0x0008` flow setpoint: no matching element on the hot-water subject. The special function states at `GG=0x01 RR=0x000F`, `GG=0x02 RR=0x001D` and `GG=0x03 RR=0x001B` stay native beside the overrun elements their codes feed.
+- `GG=0x02 RR=0x0006` circuit cooling enabled: no element. `0x0004` return setpoint, `0x0019` external demand, `0x001F` outdoor limit, `0x001E` circuit state, `0x001B` pump status, `0x0021` mixer position, `0x0025` pump starts, `0x000F` heating curve: no matching element.
+- `GG=0x03 RR=0x0014` heating computed effective: a separate value from the manual setpoint. `0x0015` cooling effective, `0x0002` cooling setpoint, `0x0001` cooling mode, `0x0007` comfort setpoint (its name is not final): native.
+- The capability `thermal.capability.read.circuit` has a feed row on `GG=0x02 RR=0x0008`, and the publisher stages no read capability.
 
 ## Write route
 
@@ -129,7 +156,7 @@ text explains those boundaries without enabling a gateway surface.
 
 Each row uses the complete native selector. `PB=0xB5`, `SB=0x24`, and
 `OP=0x02` identify a B524 local-controller read. `II=0x00` is the current
-`regulatorInstance` used by the gateway poller. A qualified runtime binding
+`regulatorInstance` used by the driver poller. A qualified runtime binding
 must retain its own asset, service, source, source epoch, driver generation,
 evidence reference, qualification, freshness, and semantic revision. Those
 identities are separate from the row identity below.
@@ -146,7 +173,7 @@ big-endian and is not a substitute for these rows.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `PB=0xB5 SB=0x24 OP=0x02 GG=0x00 II=0x00 RR=0x0073` | IEEE-754 `f32` little-endian / `degC`. SI unit kelvin, degrees Celsius plus 273.15 | `b524_semantic_root`, system group `OP=0x02 GG=0x00 II=0x00` | None; absence stated | `thermal.measurement.outdoor_air_temperature` | `member`; plane `control`; resource dimension `thermal.dimension.system` (`resource.thermal_system`); no catalog reason | `state.outdoor_temperature` | **Declared.** Publisher `ebusreg`. Grade Hypothesis. Hardware test level `declared`. |
 | `PB=0xB5 SB=0x24 OP=0x02 GG=0x00 II=0x00 RR=0x004B` | IEEE-754 `f32` little-endian / `degC`. SI unit kelvin, degrees Celsius plus 273.15 | `b524_semantic_root`, system group `OP=0x02 GG=0x00 II=0x00` | None; absence stated | `thermal.measurement.system_flow_temperature` | `member`; planes `energy` and `hydraulic`; resource dimension `thermal.dimension.system` (`resource.thermal_system`); no catalog reason | `state.flow_temperature` | **Declared.** Publisher `ebusreg`. Grade Hypothesis. Hardware test level `declared`. |
-| `PB=0xB5 SB=0x24 OP=0x02 GG=0x00 II=0x00 RR=0x0095` | IEEE-754 `f32` little-endian / `degC`; rounded average updated every three hours | `b524_semantic_root`, system group `OP=0x02 GG=0x00 II=0x00` | None; absence stated | — | — | `state.outdoor_temperature_avg24h` | **Withheld.** It is a rolling aggregate, not an instantaneous `thermal.measurement.air_temperature` value. No aggregate/window fact is defined by this mapping. |
+| `PB=0xB5 SB=0x24 OP=0x02 GG=0x00 II=0x00 RR=0x0095` | IEEE-754 `f32` little-endian / `degC`; rounded average updated every three hours | `b524_semantic_root`, system group `OP=0x02 GG=0x00 II=0x00` | None; absence stated | — | — | `state.outdoor_temperature_avg24h` | **Withheld.** It is a rolling aggregate, not an instantaneous `thermal.measurement.air_temperature` value. This typed index defines no aggregate/window fact; the driver feed publishes it as `thermal.measurement.outdoor_air_temperature_average` (see [SemReg publication](#semreg-publication)). |
 
 Each row is keyed by the native identity of its value. The gateway field is a
 member of the row, never its key. Each row attaches to the native resource
@@ -161,7 +188,7 @@ and one of them must be the row's own.
 The outdoor and system-flow rows are declared for the device-id and
 product-number pairs whose register matrix lists the register. Publisher
 `ebusreg`. Grade Hypothesis. Hardware test level `declared`.
-The rolling-average row has no SemReg element; that fact is unknown.
+The rolling-average row has no SemReg element in this typed index, which is bound to an earlier element inventory.
 The element-inventory column is the SemReg catalog copy. Each of those two
 rows also has an eBUS mapping: the native relation stays unresolved, reason
 `catalog.reason.subject_unresolved`, and the fact projection is withheld with
@@ -204,39 +231,39 @@ controller values and `0x0095` as a rounded three-hour-updated average. That
 evidence supports only the exact rows above. It does not widen this mapping to
 other B524 groups, instances, opcodes, or device families.
 
-## `ebus_v1_semantic_circuits_get`
+## Circuits (`query.circuits`)
 
-Source: `refreshCircuits()` in `semantic_vaillant.go`
+Source: the circuit readers of the eBUS driver, [`semantic_vaillant_circuits.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/owner/semantic_vaillant_circuits.go).
 
 Ownership note:
-- `circuits[].managing_device` is a semantic contract, not a direct single-register read.
-- The gateway now emits explicit ownership only for proven topologies.
+- `circuit_status.managing_device` is a semantic contract, not a direct single-register read.
+- The driver emits explicit ownership only for proven topologies.
 - For the currently proven live topology (`hydraulic_scheme_code=1`, `functional_module_configuration_code=2`, FM5 interpreted), all discovered circuits are marked as managed by `VR_71` (`FUNCTION_MODULE`, address `0x26`).
-- Unproven topologies are emitted as `UNKNOWN`; the gateway does not synthesize a replacement threshold heuristic.
+- Unproven topologies are emitted as `UNKNOWN`; the driver does not synthesize a replacement threshold heuristic.
 - Broader architectural treatment of FM3/FM5/VR66 as functional-module families is documented in [`./functional-modules.md`](./functional-modules.md).
 
 | Semantic Path | B524 | Type | Notes |
 |---------------|------|------|-------|
-| `[].state.heating_circuit_flow_setpoint` | GG=0x02, RR=0x0007 | f32 | |
-| `[].state.current_circuit_flow_temperature` | GG=0x02, RR=0x0008 | f32 | |
-| `[].state.circuit_state` | GG=0x02, RR=0x001E | enum (u16): STANDBY/HEATING/COOLING/DHW | **Candidate (Hypothesis)**: naming-based, not hardware-correlated; see the selector assignment note |
-| `[].state.pump_status` | GG=0x02, RR=0x001B | u16 (raw) | **Candidate (Hypothesis)**: raw value; Boolean reading (nonzero = active) is the gateway's current interpretation, not hardware-correlated. Circuit-level observation only; not a source for any boiler field |
-| `[].state.calculated_flow_temperature` | GG=0x02, RR=0x0020 | f32 | |
-| `[].state.mixer_position_percentage` | GG=0x02, RR=0x0021 | f32 | |
-| `[].state.current_humidity_pct` | GG=0x02, RR=0x0022 | f32 | |
-| `[].state.dew_point_temperature` | GG=0x02, RR=0x0023 | f32 | |
-| `[].state.pump_operating_hours` | GG=0x02, RR=0x0024 | u32 | |
-| `[].state.pump_starts_count` | GG=0x02, RR=0x0025 | u32 | |
-| `[].config.heating_curve` | GG=0x02, RR=0x000F | f32 | |
-| `[].config.heating_flow_temperature_maximum_setpoint` | GG=0x02, RR=0x0010 | f32 | |
-| `[].config.heating_flow_temperature_minimum_setpoint` | GG=0x02, RR=0x0012 | f32 | |
-| `[].config.heat_demand_limited_by_outside_temp` | GG=0x02, RR=0x0014 | f32 | |
-| `[].config.room_temperature_control_mode` | GG=0x02, RR=0x0015 | u16 | |
-| `[].managing_device` | derived semantic ownership | object | |
-| `[].config.cooling_enabled` | GG=0x02, RR=0x0006 | bool (u8) | |
-| `[].properties.heating_circuit_type` | GG=0x02, RR=0x0002 | u16 | |
-| `[].properties.mixer_circuit_type_external` | GG=0x02, RR=0x0002 | u16 | |
-| `[].config.circuit_special_function_mode` | OP=0x02, GG=0x02, II=dynamic, RR=0x001D | u8 enum, no unit | Hypothesis: candidate circuit special function mode and family enumeration. Wire qualification: **Unknown**; no writable behavior established. VRC720 family: 0=no quick mode; 6=one-time cylinder loading; 255=no action needed. VRC700 family: 0=no quick mode; 2=party; 4=one-day holiday; 5=one-day bank holiday; 6=cylinder boost; 255=no action needed. Consumer projection pending coordinated implementation |
+| `circuit_state.circuit_flow_temperature_setpoint` | GG=0x02, RR=0x0007 | f32 | |
+| `circuit_state.circuit_flow_temperature` | GG=0x02, RR=0x0008 | f32 | |
+| `circuit_state.circuit_state` | GG=0x02, RR=0x001E | enum (u16): STANDBY/HEATING/COOLING/DHW | **Candidate (Hypothesis)**: naming-based, not hardware-correlated; see the selector assignment note |
+| `circuit_state.circuit_pump_unknown_8` | GG=0x02, RR=0x001B | u16 (raw) | **Candidate (Hypothesis)**: raw value; Boolean reading (nonzero = active) is the driver's current interpretation, not hardware-correlated. Circuit-level observation only; not a source for any boiler field |
+| `circuit_state.calc_flow_temp_c` | GG=0x02, RR=0x0020 | f32 | Raw evidence only, not a temperature; the value stays unavailable |
+| `circuit_state.circuit_mixer_position` | GG=0x02, RR=0x0021 | f32 | |
+| `circuit_state.circuit_room_humidity` | GG=0x02, RR=0x0022 | f32 | |
+| `circuit_state.circuit_dew_point_temperature` | GG=0x02, RR=0x0023 | f32 | |
+| `circuit_state.circuit_pump_operating_time_total` | GG=0x02, RR=0x0024 | u32 | |
+| `circuit_state.circuit_pump_start_count_total` | GG=0x02, RR=0x0025 | u32 | |
+| `circuit_config.circuit_heating_curve_factor` | GG=0x02, RR=0x000F | f32 | |
+| `circuit_config.heating_circuit_flow_temperature_setpoint_maximum` | GG=0x02, RR=0x0010 | f32 | |
+| `circuit_config.circuit_flow_temperature_setpoint_minimum` | GG=0x02, RR=0x0012 | f32 | |
+| `circuit_config.heating_circuit_outdoor_temperature_limit_maximum` | GG=0x02, RR=0x0014 | f32 | |
+| `circuit_config.circuit_room_temperature_influence_mode` | GG=0x02, RR=0x0015 | u16 | Register `room_temperature_control_mode` |
+| `circuit_status.managing_device` | derived semantic ownership | object | |
+| `circuit_config.circuit_cooling_enabled` | GG=0x02, RR=0x0006 | bool (u8) | |
+| `circuit_status.circuit_type` | GG=0x02, RR=0x0002 | u16 | |
+| `circuit_status.has_mixer` | GG=0x02, RR=0x0002 | u16 | Register reading `mixer_circuit_type_external` |
+| `circuit_config.circuit_special_function_mode` | OP=0x02, GG=0x02, II=dynamic, RR=0x001D | u8 enum, no unit | Hypothesis: candidate circuit special function mode and family enumeration. Wire qualification: **Unknown**; no writable behavior established. VRC720 family: 0=no quick mode; 6=one-time cylinder loading; 255=no action needed. VRC700 family: 0=no quick mode; 2=party; 4=one-day holiday; 5=one-day bank holiday; 6=cylinder boost; 255=no action needed. Consumer projection pending coordinated implementation |
 
 **Selector assignment (`circuit_state` / `pump_status`):** the circuit state
 enumeration (raw 0 = STANDBY, 1 = HEATING, 2 = COOLING, 3 = DHW) is read from
@@ -267,73 +294,65 @@ and the boiler-side follow-up in
 [helianthus-gateway#1012](https://github.com/Project-Helianthus/helianthus-gateway/issues/1012).
 
 Consumer note:
-- `[].config.cooling_enabled` remains a gateway-level raw semantic field derived from `GG=0x02 RR=0x0006`.
+- `circuit_config.circuit_cooling_enabled` remains a raw native field derived from `GG=0x02 RR=0x0006`.
 - It is **not** yet a validated Home Assistant-facing configuration contract.
 
-## `ebus_v1_semantic_zones_get`
+## Zones (`query.zones`)
 
-Source: `refreshState()` / `refreshDiscovery()` in `semantic_vaillant.go`
+Source: the zone readers of the eBUS driver, [`semantic_vaillant_zones_slow_config.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/owner/semantic_vaillant_zones_slow_config.go) and [`semantic_vaillant_zone_snapshots.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/owner/semantic_vaillant_zone_snapshots.go).
 
 | Semantic Path | B524 | Type |
 |---------------|------|------|
-| `[].name` | GG=0x03, RR=0x0016 | string |
-| `[].config.operating_mode` | derived from GG=0x03 RR=0x0006 + 0x000E | — |
-| `[].state.current_temp_c` | GG=0x03, RR=0x000F | f32 |
-| `[].config.target_temp_c` | GG=0x03, RR=0x0022 (primary), 0x0014 (fallback) | f32 |
-| `[].state.current_humidity_pct` | GG=0x03, RR=0x0028 | f32 |
+| `zone.name` | GG=0x03, RR=0x0016 | string |
+| `zone_config.operating_mode` | derived from GG=0x03 RR=0x0006 + 0x000E | — |
+| `zone_state.zone_room_temperature` | GG=0x03, RR=0x000F | f32 |
+| `zone_config.target_temp_c` | GG=0x03, RR=0x0022 (primary), 0x0014 (fallback) | f32 |
+| `zone_state.zone_room_humidity` | GG=0x03, RR=0x0028 | f32 |
 
 ### Zone Mode Derivation
 
-The `operating_mode` and `preset` exposed in the zones MCP semantic plane are derived from:
+The `operating_mode` and `preset` of the zone record are derived from:
 - `heating_operation_mode` (0x0006): opmode enum (0=off, 1=auto, 2=manual)
 - `current_special_function` (0x000E): sfmode enum (2=quickveto, 3/4=away)
 - Associated circuit's `cooling_enabled` (GG=0x02 RR=0x0006): determines heat vs cool capability for the zone
 
-## `ebus_v1_semantic_dhw_get`
+## Hot water (`query.dhw`)
 
-Source: `refreshDHW()` in `semantic_vaillant.go`
+Source: the hot-water readers of the eBUS driver, [`semantic_vaillant_dhw.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/owner/semantic_vaillant_dhw.go).
 
 | Semantic Path | B524 | Type |
 |---------------|------|------|
-| `operating_mode` | GG=0x01, RR=0x0003 | u16 (derived) |
-| `current_temp_c` | GG=0x01, RR=0x0005 | f32 |
-| `target_temp_c` | GG=0x01, RR=0x0004 | f32 |
-| `state` | GG=0x01, RR=0x000D | u16 (special function) |
+| `dhw_config.dhw_operating_mode` | GG=0x01, RR=0x0003 | u16 (derived) |
+| `dhw_state.dhw_temperature` | GG=0x01, RR=0x0005 | f32 |
+| `dhw_config.dhw_temperature_setpoint` | GG=0x01, RR=0x0004 | f32 |
+| `dhw_state.dhw_special_function_mode` | GG=0x01, RR=0x000D | u16 (special function) |
 
-## `ebus_v1_semantic_boiler_status_get`
+## Boiler status (`query.boiler_status`)
 
-Source: `refreshBoilerStatus()` in `semantic_vaillant.go`
+Source: the boiler readers of the eBUS driver, [`semantic_vaillant_boiler.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/owner/semantic_vaillant_boiler.go).
 
-The current PASS-profile boiler status plane is no longer a B524-only composite. Helianthus now prefers direct boiler-family B509 reads for the boiler semantic surface and keeps only a small B524 fallback/mirror set in the controller path.
+The current PASS-profile boiler status record is no longer a B524-only composite. Helianthus now prefers direct boiler-family B509 reads for the boiler surface and keeps only a small B524 fallback/mirror set in the controller path.
 
 Authoritative direct-boiler mapping:
 - see [`../protocols/vaillant/ebus-vaillant-b509-boiler-register-map.md`](../protocols/vaillant/ebus-vaillant-b509-boiler-register-map.md)
 
-The B524 contribution that still feeds the current boiler semantic contract is:
+The B524 contribution that still feeds the current boiler record is:
 
 | Semantic Path | B524 | Type | Notes |
 |---------------|------|------|-------|
-| `state.flow_temperature_c` | OP=0x02, GG=0x00, II=0x00, RR=0x004B | f32 | Age-bounded system-flow mirror from the same controller; a successful direct B509 flow read wins within the tick. This is implementation behavior, not native source equivalence. |
-| `state.dhw_temperature_c` | GG=0x01, RR=0x0005 | f32 | Controller mirror from DHW group |
-| `state.dhw_target_temperature_c` | GG=0x01, RR=0x0004 | f32 | Controller mirror from DHW group |
-| `config.dhw_operating_mode` | GG=0x01, RR=0x0003 | u16 | Decoded into the public enum string |
+| `boiler_state.flow_temperature` | OP=0x02, GG=0x00, II=0x00, RR=0x004B | f32 | Age-bounded system-flow mirror from the same controller; a successful direct B509 flow read wins within the tick. This is implementation behavior, not native source equivalence. |
+| `boiler_state.dhw_temperature_c` | GG=0x01, RR=0x0005 | f32 | Controller mirror from DHW group |
+| `boiler_state.dhw_target_temperature_c` | GG=0x01, RR=0x0004 | f32 | Controller mirror from DHW group |
+| `boiler_config.dhw_operating_mode` | GG=0x01, RR=0x0003 | u16 | Decoded into the public enum string |
 
-The [boiler temperature SemReg cutover slice](https://github.com/Project-Helianthus/helianthus-docs-ebus/blob/main/architecture/boiler-temperature-semreg-mapping.md)
-defines the proposed two-field equivalence and withholding contract. Excluding
-RR=0x004B from the proposed boiler-flow mapping is an intentional difference:
-its native identity remains controller system flow, not qualified B509 boiler
-flow or boiler return. The legacy mirror's retention/removal is a downstream
-cutover decision. No return fact is emitted and no separate return projection
-disposition is added. Flow and return share
-`thermal.measurement.heat_generator_flow_temperature`, with one disposition per requested
-`(kind,item_id)`; absent return cannot make that item `withheld` when flow is
-projected. Return qualification remains `unknown`, and its missing-source reason
-describes legacy-field absence outside projection accounting; no return source
-is established by this mirror. Existing MCP field names and GraphQL members
-remain the compatibility boundary.
+The [boiler temperature SemReg mapping](https://github.com/Project-Helianthus/helianthus-docs-ebus/blob/main/architecture/boiler-temperature-semreg-mapping.md)
+defines the two boiler fields. The `RR=0x004B` mirror of the native record is
+not a source of `thermal.measurement.heat_generator_flow_temperature`: its
+native identity remains controller system flow, not qualified B509 boiler
+flow or boiler return. No boiler return value is published.
 
-**Proven (implementation behavior):** the gateway leaves
-`diagnostics.heating_status_raw` unset when the boiler read is unavailable;
+**Proven (implementation behavior):** the driver leaves
+`boiler_diagnostics.heating_status_raw` unset when the boiler read is unavailable;
 neither circuit 0 nor the semantic cache supplies that diagnostic. Circuit
 state (`OP=0x02, GG=0x02, II=<circuit>, RR=0x001E`) and pump observations
 (`OP=0x02, GG=0x02, II=<circuit>, RR=0x001B`) are published only on the circuit
@@ -347,19 +366,19 @@ was delivered by
 
 The controller-mediated candidates `OP=0x06, GG=0x01/0x02, RR=0x0015` and
 `RR=0x0012` have unknown native reply layouts. They are **withheld from this
-boiler semantic mapping**: the current `refreshBoilerStatus()` does not read
+boiler mapping**: the current `refreshBoilerStatus()` does not read
 these selectors, and no publishable correlated evidence qualifies either as
-`state.flow_temperature_c` or a raw `diagnostics.activeErrors` value. See the
+the boiler flow temperature or a raw boiler error value. See the
 [B524 register map](../protocols/vaillant/ebus-vaillant-b524-register-map.md#op0x06--controller-mediated-device-parameters)
 for the evidence boundary.
 
 Fields currently present in the schema but not populated from a validated source:
-- `state.return_temperature_c`
-- `diagnostics.dhw_status_raw`
+- `boiler_state.return_temperature_c`
+- `boiler_diagnostics.dhw_status_raw`
 
-## `ebus_v1_semantic_energy_totals_get`
+## Energy totals (`query.energy_totals`)
 
-Source: `refreshEnergy()` in `semantic_vaillant.go`
+Source: the energy readers of the eBUS driver, [`semantic_vaillant_energy.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/owner/semantic_vaillant_energy.go).
 
 Semantics:
 - After the first valid sample, Helianthus keeps the last known `energy_totals` snapshot across temporary B524 read gaps.
@@ -380,11 +399,12 @@ Semantics:
 | `electric.dhw.monthly[0]` | GG=0x00, RR=0x0054 | u32 (kWh) | last month |
 | `gas.dhw.monthly[0]` | GG=0x00, RR=0x0055 | u32 (kWh) | last month |
 
-## `ebus_v1_semantic_solar_get`
+## Solar (`query.solar`)
 
-Gated by `fm5_config<=2`. Source registers come from GG=0x04 (solar circuit).
+Gated by `fm5_config<=2`. Source registers come from GG=0x04 (solar circuit);
+[`semantic_vaillant_dhw.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/owner/semantic_vaillant_dhw.go) reads them.
 When FM5 evidence exists but the runtime cannot safely interpret FM5-backed
-solar semantics, the MCP plane remains non-null. If no prior coherent snapshot
+solar semantics, the record remains non-null. If no prior coherent snapshot
 exists, it returns an empty typed object. A transient acquisition degradation
 retains only the last coherent snapshot and pairs it with the provider-owned
 FM5 degraded reason/revision; it is not a new live sample and does not change
@@ -392,14 +412,14 @@ the last coherent structural mode. Fresh coherent `ABSENT` or a known
 non-interpretable configuration withdraws prior structural data. Consumers
 must never treat an empty or retained object as a zero-valued solar measurement.
 
-## `ebus_v1_semantic_cylinders_get`
+## Cylinders (`query.cylinders`)
 
-Source: `readCylinderSnapshots()` / `publishFM5Semantic()` in `semantic_vaillant.go`
+Source: [`semantic_vaillant_dhw.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/owner/semantic_vaillant_dhw.go) reads the cylinder registers.
 
 Publication gate:
 - Entire family is gated by `fm5_config<=2`.
 - Individual instances are published only when `GG=0x05 RR=0x0004` (`cylinder_temperature`) is live and decodable for that instance.
-- Config-only responses from `GG=0x05 RR=0x0001..0x0003` do not imply a real cylinder and must not create `cylinders[]` entries.
+- Config-only responses from `GG=0x05 RR=0x0001..0x0003` do not imply a real cylinder and must not create `query.cylinders` entries.
 - When no prior coherent instance exists, a fresh coherent FM5 absence or
   GPIO-only structural withdrawal returns `[]`. A transient acquisition reason
   retains only the last coherent instance set, paired with the same degraded
@@ -409,11 +429,11 @@ Publication gate:
 
 | Semantic Path | B524 | Type |
 |---------------|------|------|
-| `[].index` | GG=0x05, II=* | derived |
-| `[].temperatureC` | GG=0x05, RR=0x0004 | f32 |
-| `[].maxSetpointC` | GG=0x05, RR=0x0001 | f32 |
-| `[].chargeHysteresisC` | GG=0x05, RR=0x0002 | f32 |
-| `[].chargeOffsetC` | GG=0x05, RR=0x0003 | f32 |
+| `cylinder_status.index` | GG=0x05, II=* | derived |
+| `cylinder_status.temperature_c` | GG=0x05, RR=0x0004 | f32 |
+| `cylinder_status.max_setpoint_c` | GG=0x05, RR=0x0001 | f32 |
+| `cylinder_status.charge_hysteresis_c` | GG=0x05, RR=0x0002 | f32 |
+| `cylinder_status.charge_offset_c` | GG=0x05, RR=0x0003 | f32 |
 
 ---
 
@@ -566,7 +586,7 @@ and `unknown_register` as "no bound known", not as a default.
   validation, or scalar-codec selection.
 - **ebusd community TSP** (`15.ctlv2.tsp`) — Community register definitions. Highest authority for name mapping.
 - **myVaillant register map CSV** (`myvaillant_register_map.csv`) — Helianthus-curated mapping by value-matching live B524 reads against myPyllant API fields. NOT a Vaillant-published source.
-- **Gateway production code** (`semantic_vaillant.go`) — Authoritative for which registers are actively polled.
+- **eBUS driver code** (helianthus-ebusreg `driver/vaillant/`) — Authoritative for which registers are actively polled.
 - **Live B524 scan** (2026-03-04) — MCP RPC reads from VRC720 via Helianthus gateway.
 - **VRC Explorer full group scan** — Raw register data, FLAGS byte verification.
 
