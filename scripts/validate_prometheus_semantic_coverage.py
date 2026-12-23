@@ -13,39 +13,39 @@ import yaml
 DOCUMENT = Path("deployment/prometheus-semantic-coverage.md")
 # Reviewed field/name/unit associations, independent of the document being checked.
 SEMANTIC_ROWS = """
-thermal.action.state | helianthus_thermal_action_state | enum: idle=0, heating=1, cooling=2, dhw=3, ventilating=4
-thermal.demand.level | helianthus_thermal_demand_ratio | ratio; percent / 100
-thermal.measurement.air_temperature | helianthus_thermal_air_temperature | Kelvin; identity
-thermal.measurement.circuit_flow_temperature | helianthus_thermal_circuit_flow_temperature_kelvin | Kelvin; identity
-thermal.measurement.dhw_temperature | helianthus_thermal_dhw_temperature_kelvin | Kelvin; identity
-thermal.measurement.flow_rate | helianthus_thermal_flow_cubic_meters_per_second | m³/s; litre/minute / 60,000
-thermal.measurement.heat_generator_flow_temperature | helianthus_thermal_heat_generator_flow_temperature_kelvin | Kelvin; identity
-thermal.measurement.humidity | helianthus_thermal_relative_humidity_ratio | ratio; percent / 100
-thermal.measurement.thermal_power | helianthus_thermal_power_watts | watts; preserve sign
-thermal.mode.system | helianthus_thermal_system_mode | enum: off=0, auto=1, heat=2, cool=3
-thermal.mode.zone | helianthus_thermal_zone_mode | enum: off=0, auto=1, comfort=2, eco=3
-thermal.setpoint.dhw_temperature_setpoint | helianthus_thermal_dhw_setpoint_kelvin | Kelvin; identity; read-only observation
-thermal.setpoint.temperature_setpoint | helianthus_thermal_temperature_setpoint | Kelvin; identity; read-only observation
-thermal.status.fault | helianthus_thermal_fault_present | boolean: clear=0, present=1
-thermal.status.operation | helianthus_thermal_operation_active | boolean: idle=0, active=1
-infrastructure.ac.active_power | helianthus_infrastructure_ac_active_power_watts | watts; preserve sign
-infrastructure.ac.apparent_power | helianthus_infrastructure_ac_apparent_power_volt_amperes | VA; identity
-infrastructure.ac.current | helianthus_infrastructure_ac_current_amperes | amperes; identity
-infrastructure.ac.frequency | helianthus_infrastructure_ac_frequency_hertz | hertz; identity
-infrastructure.ac.power_factor | helianthus_infrastructure_ac_power_factor_ratio | ratio; preserve sign
-infrastructure.ac.reactive_power | helianthus_infrastructure_ac_reactive_power_vars | var; preserve sign
-infrastructure.ac.voltage | helianthus_infrastructure_ac_voltage_volts | volts; identity
-infrastructure.energy.export | helianthus_infrastructure_energy_export_joules | joules; kWh × 3,600,000; gauge
-infrastructure.energy.import | helianthus_infrastructure_energy_import_joules | joules; kWh × 3,600,000; gauge
-infrastructure.power.apparent | helianthus_infrastructure_apparent_power_volt_amperes | VA; identity
-infrastructure.power.export_active | helianthus_infrastructure_export_active_power_watts | watts; nonnegative directional value
-infrastructure.power.export_reactive | helianthus_infrastructure_export_reactive_power_vars | var; nonnegative directional value
-infrastructure.power.import_active | helianthus_infrastructure_import_active_power_watts | watts; nonnegative directional value
-infrastructure.power.import_reactive | helianthus_infrastructure_import_reactive_power_vars | var; nonnegative directional value
-infrastructure.status.breaker | helianthus_infrastructure_breaker_open | boolean: closed=0, open=1
-infrastructure.status.connection | helianthus_infrastructure_connection_connected | boolean: disconnected=0, connected=1
-infrastructure.status.fault | helianthus_infrastructure_fault_present | boolean: clear=0, present=1
-infrastructure.status.readiness | helianthus_infrastructure_ready | boolean: not_ready=0, ready=1
+thermal.action.state | helianthus_thermal_action_state | none | enum: idle=0, heating=1, cooling=2, dhw=3, ventilating=4 | none
+thermal.demand.level | helianthus_thermal_demand_ratio | none | ratio; percent / 100 | none
+thermal.measurement.air_temperature | helianthus_thermal_air_temperature | kelvin | Kelvin; identity | none
+thermal.measurement.circuit_flow_temperature | helianthus_thermal_circuit_flow_temperature | kelvin | Kelvin; identity | helianthus_thermal_circuit_flow_temperature_kelvin
+thermal.measurement.dhw_temperature | helianthus_thermal_dhw_temperature | kelvin | Kelvin; identity | helianthus_thermal_dhw_temperature_kelvin
+thermal.measurement.flow_rate | helianthus_thermal_flow | cubic_meters_per_second | m³/s; litre/minute / 60,000 | helianthus_thermal_flow_cubic_meters_per_second
+thermal.measurement.heat_generator_flow_temperature | helianthus_thermal_heat_generator_flow_temperature | kelvin | Kelvin; identity | helianthus_thermal_heat_generator_flow_temperature_kelvin
+thermal.measurement.humidity | helianthus_thermal_relative_humidity_ratio | none | ratio; percent / 100 | none
+thermal.measurement.thermal_power | helianthus_thermal_power | watts | watts; preserve sign | helianthus_thermal_power_watts
+thermal.mode.system | helianthus_thermal_system_mode | none | enum: off=0, auto=1, heat=2, cool=3 | none
+thermal.mode.zone | helianthus_thermal_zone_mode | none | enum: off=0, auto=1, comfort=2, eco=3 | none
+thermal.setpoint.dhw_temperature_setpoint | helianthus_thermal_dhw_setpoint | kelvin | Kelvin; identity; read-only observation | helianthus_thermal_dhw_setpoint_kelvin
+thermal.setpoint.temperature_setpoint | helianthus_thermal_temperature_setpoint | kelvin | Kelvin; identity; read-only observation | none
+thermal.status.fault | helianthus_thermal_fault_present | none | boolean: clear=0, present=1 | none
+thermal.status.operation | helianthus_thermal_operation_active | none | boolean: idle=0, active=1 | none
+infrastructure.ac.active_power | helianthus_infrastructure_ac_active_power | watts | watts; preserve sign | helianthus_infrastructure_ac_active_power_watts
+infrastructure.ac.apparent_power | helianthus_infrastructure_ac_apparent_power | volt_amperes | VA; identity | helianthus_infrastructure_ac_apparent_power_volt_amperes
+infrastructure.ac.current | helianthus_infrastructure_ac_current | amperes | amperes; identity | helianthus_infrastructure_ac_current_amperes
+infrastructure.ac.frequency | helianthus_infrastructure_ac_frequency | hertz | hertz; identity | helianthus_infrastructure_ac_frequency_hertz
+infrastructure.ac.power_factor | helianthus_infrastructure_ac_power_factor_ratio | none | ratio; preserve sign | none
+infrastructure.ac.reactive_power | helianthus_infrastructure_ac_reactive_power | vars | var; preserve sign | helianthus_infrastructure_ac_reactive_power_vars
+infrastructure.ac.voltage | helianthus_infrastructure_ac_voltage | volts | volts; identity | helianthus_infrastructure_ac_voltage_volts
+infrastructure.energy.export | helianthus_infrastructure_energy_export | joules | joules; kWh × 3,600,000; gauge | helianthus_infrastructure_energy_export_joules
+infrastructure.energy.import | helianthus_infrastructure_energy_import | joules | joules; kWh × 3,600,000; gauge | helianthus_infrastructure_energy_import_joules
+infrastructure.power.apparent | helianthus_infrastructure_apparent_power | volt_amperes | VA; identity | helianthus_infrastructure_apparent_power_volt_amperes
+infrastructure.power.export_active | helianthus_infrastructure_export_active_power | watts | watts; nonnegative directional value | helianthus_infrastructure_export_active_power_watts
+infrastructure.power.export_reactive | helianthus_infrastructure_export_reactive_power | vars | var; nonnegative directional value | helianthus_infrastructure_export_reactive_power_vars
+infrastructure.power.import_active | helianthus_infrastructure_import_active_power | watts | watts; nonnegative directional value | helianthus_infrastructure_import_active_power_watts
+infrastructure.power.import_reactive | helianthus_infrastructure_import_reactive_power | vars | var; nonnegative directional value | helianthus_infrastructure_import_reactive_power_vars
+infrastructure.status.breaker | helianthus_infrastructure_breaker_open | none | boolean: closed=0, open=1 | none
+infrastructure.status.connection | helianthus_infrastructure_connection_connected | none | boolean: disconnected=0, connected=1 | none
+infrastructure.status.fault | helianthus_infrastructure_fault_present | none | boolean: clear=0, present=1 | none
+infrastructure.status.readiness | helianthus_infrastructure_ready | none | boolean: not_ready=0, ready=1 | none
 """
 TRANSPORT_ROWS = """
 ebus_passive_tap_connected | gauge / boolean | none | Proven
@@ -129,23 +129,23 @@ external_write_policy_state | gauge | policy | none
 feature_flag_enabled | gauge | flag | none
 feature_flag_normalizations_total | counter | reason | none
 helianthus_huawei_transport_events_total | counter | family, function, outcome | none
-helianthus_infrastructure_ac_active_power_watts | gauge | slot | none
-helianthus_infrastructure_ac_apparent_power_volt_amperes | gauge | slot | none
-helianthus_infrastructure_ac_current_amperes | gauge | slot | none
-helianthus_infrastructure_ac_frequency_hertz | gauge | slot | none
+helianthus_infrastructure_ac_active_power | gauge | slot, unit | watts
+helianthus_infrastructure_ac_apparent_power | gauge | slot, unit | volt_amperes
+helianthus_infrastructure_ac_current | gauge | slot, unit | amperes
+helianthus_infrastructure_ac_frequency | gauge | slot, unit | hertz
 helianthus_infrastructure_ac_power_factor_ratio | gauge | slot | none
-helianthus_infrastructure_ac_reactive_power_vars | gauge | slot | none
-helianthus_infrastructure_ac_voltage_volts | gauge | slot | none
-helianthus_infrastructure_apparent_power_volt_amperes | gauge | slot | none
+helianthus_infrastructure_ac_reactive_power | gauge | slot, unit | vars
+helianthus_infrastructure_ac_voltage | gauge | slot, unit | volts
+helianthus_infrastructure_apparent_power | gauge | slot, unit | volt_amperes
 helianthus_infrastructure_breaker_open | gauge | slot | none
 helianthus_infrastructure_connection_connected | gauge | slot | none
-helianthus_infrastructure_energy_export_joules | gauge | slot | none
-helianthus_infrastructure_energy_import_joules | gauge | slot | none
-helianthus_infrastructure_export_active_power_watts | gauge | slot | none
-helianthus_infrastructure_export_reactive_power_vars | gauge | slot | none
+helianthus_infrastructure_energy_export | gauge | slot, unit | joules
+helianthus_infrastructure_energy_import | gauge | slot, unit | joules
+helianthus_infrastructure_export_active_power | gauge | slot, unit | watts
+helianthus_infrastructure_export_reactive_power | gauge | slot, unit | vars
 helianthus_infrastructure_fault_present | gauge | slot | none
-helianthus_infrastructure_import_active_power_watts | gauge | slot | none
-helianthus_infrastructure_import_reactive_power_vars | gauge | slot | none
+helianthus_infrastructure_import_active_power | gauge | slot, unit | watts
+helianthus_infrastructure_import_reactive_power | gauge | slot, unit | vars
 helianthus_infrastructure_ready | gauge | slot | none
 helianthus_native_temperature | gauge | protocol, device, index, point, unit, driver_instance | kelvin
 helianthus_native_temperature_difference | gauge | protocol, device, index, point, unit, driver_instance | kelvin
@@ -177,15 +177,15 @@ helianthus_semantic_projection_loss | gauge | domain, item, loss_kind | none
 helianthus_semantic_render_overflow | gauge | none | none
 helianthus_thermal_action_state | gauge | slot | none
 helianthus_thermal_air_temperature | gauge | slot, unit | kelvin
-helianthus_thermal_circuit_flow_temperature_kelvin | gauge | slot | none
+helianthus_thermal_circuit_flow_temperature | gauge | slot, unit | kelvin
 helianthus_thermal_demand_ratio | gauge | slot | none
-helianthus_thermal_dhw_setpoint_kelvin | gauge | slot | none
-helianthus_thermal_dhw_temperature_kelvin | gauge | slot | none
+helianthus_thermal_dhw_setpoint | gauge | slot, unit | kelvin
+helianthus_thermal_dhw_temperature | gauge | slot, unit | kelvin
 helianthus_thermal_fault_present | gauge | slot | none
-helianthus_thermal_flow_cubic_meters_per_second | gauge | slot | none
-helianthus_thermal_heat_generator_flow_temperature_kelvin | gauge | slot | none
+helianthus_thermal_flow | gauge | slot, unit | cubic_meters_per_second
+helianthus_thermal_heat_generator_flow_temperature | gauge | slot, unit | kelvin
 helianthus_thermal_operation_active | gauge | slot | none
-helianthus_thermal_power_watts | gauge | slot | none
+helianthus_thermal_power | gauge | slot, unit | watts
 helianthus_thermal_relative_humidity_ratio | gauge | slot | none
 helianthus_thermal_temperature_setpoint | gauge | slot, unit | kelvin
 helianthus_thermal_system_mode | gauge | slot | none
@@ -228,6 +228,12 @@ NATIVE_LABEL_KEYS = frozenset({"protocol", "device", "index", "point", "unit", "
 SI_UNITS = frozenset({"kelvin", "pascals", "cubic_meters_per_second", "joules", "watts",
                       "seconds", "ratio", "count", "hertz", "amperes", "volts"})
 NATIVE_NAME = re.compile(r"helianthus_native_[a-z]+(?:_[a-z]+)*")
+# Units a shared value name must not end in: the unit is the label `unit`.
+# `ratio` stays in a name as a predicate, and `count` is a quantity.
+NAME_UNITS = (SI_UNITS - {"ratio", "count"}) | {"celsius", "vars", "volt_amperes"}
+# The eBUS engine renderer still writes these names with their unit.
+PROVISIONAL_EXCEPTIONS = ("active_read_saved_seconds", "ebus_passive_warmup_elapsed_seconds")
+SEMANTIC_HEADER = ("Pack field", "Target series", "Label unit", "Unit / conversion", "Formerly")
 NATIVE_FAMILY_HEADER = ("Series", "Type", "Quantity", "Constant unit", "Labels", "Status")
 
 
@@ -309,10 +315,43 @@ def table(text: str) -> list[tuple[str, ...]]:
     return rows("\n".join("| " + line for line in text.strip().splitlines()))
 
 
+def _ends_in_unit(name: str) -> bool:
+    stem = name.removesuffix("_total")
+    return any(stem.endswith("_" + unit) for unit in NAME_UNITS)
+
+
+def _validate_shared_value_names(text: str) -> None:
+    """Refuse a unit in a served name, whatever the reviewed rows say."""
+    emitted = section(text, "## Emitted metric names\n", "## Provisional metric exceptions\n")
+    semantic = section(text, "## Semantic coverage and units\n", "## Thermal mapping dispositions\n")
+    names = [row[0] for row in rows(emitted)] + [row[1] for row in rows(semantic) if len(row) > 1]
+    for name in names:
+        if name.startswith("helianthus_") and _ends_in_unit(name):
+            raise CheckError(f"unit in the name of a shared value: {name}")
+
+
+def _validate_semantic_units_and_former_names(
+        text: str, semantic: list[tuple[str, ...]], emitted: dict[str, tuple[str, ...]]) -> None:
+    for _field, name, unit, _conversion, former in semantic:
+        labels = "slot" if unit == "none" else "slot, unit"
+        if emitted.get(name) != (name, "gauge", labels, unit):
+            raise CheckError(f"semantic label unit differs from the emitted table: {name}")
+        if former != "none" and len(re.findall(rf"(?<!\w){re.escape(former)}(?!\w)", text)) != 1:
+            raise CheckError(f"former name outside the column Formerly: {former}")
+
+
+def _validate_provisional_exceptions(text: str) -> None:
+    exceptions = section(text, "## Provisional metric exceptions\n", "## Native point coverage\n")
+    bullets = [line for line in exceptions.splitlines() if re.match(r"\s*[-*+] ", line)]
+    names = [match[1] if (match := re.match(r"- `([^`]+)`: \S", line)) else line
+             for line in bullets]
+    if Counter(names) != Counter(PROVISIONAL_EXCEPTIONS):
+        raise CheckError("provisional metric exceptions differ from the two engine names")
+
+
 def _check_native_family(row: tuple[str, ...], emitted: dict[str, tuple[str, ...]]) -> None:
     name, kind, _quantity, unit, labels, status = row
-    if not NATIVE_NAME.fullmatch(name) or name.endswith("_total") or any(
-            name.endswith("_" + suffix) for suffix in SI_UNITS - {"ratio", "count"}):
+    if not NATIVE_NAME.fullmatch(name) or name.endswith("_total") or _ends_in_unit(name):
         raise CheckError(f"invalid native family name: {name}")
     if kind != "gauge" or status != "emitted":
         raise CheckError(f"native family must be an emitted gauge: {name}")
@@ -389,6 +428,7 @@ def _validate_native_points(text: str, emitted: dict[str, tuple[str, ...]]) -> N
 
 
 def validate(text: str, *, thermal_fixture: Path = THERMAL_FIXTURE) -> None:
+    _validate_shared_value_names(text)
     emitted = section(text, "## Emitted metric names\n", "## Provisional metric exceptions\n")
     expected_emitted = rows("\n".join("| " + line for line in RENDERER_ROWS.strip().splitlines()))
     actual_emitted = rows(emitted)
@@ -400,8 +440,8 @@ def validate(text: str, *, thermal_fixture: Path = THERMAL_FIXTURE) -> None:
         raise CheckError("emitted metric name collision")
     semantic = section(text, "## Semantic coverage and units\n", "## Thermal mapping dispositions\n")
     actual = rows(semantic)
-    header = ("Pack field", "Target series", "Unit / conversion")
-    separator = ("---", "---", "---")
+    header = SEMANTIC_HEADER
+    separator = ("---",) * len(header)
     expected = rows("\n".join("| " + line for line in SEMANTIC_ROWS.strip().splitlines()))
     if Counter(actual) != Counter(expected + [header, separator] * 2):
         raise CheckError("semantic field/name/unit tables differ from the closed allowlist")
@@ -417,6 +457,7 @@ def validate(text: str, *, thermal_fixture: Path = THERMAL_FIXTURE) -> None:
             or sum(field.startswith("infrastructure.") for field in fields) != 18
             or len(fields) * 16 * 2 != 1056):
         raise CheckError("invalid reviewed field count or legacy configured-slot estimate")
+    _validate_semantic_units_and_former_names(text, expected, {row[0]: row for row in expected_emitted})
     transport = section(text, "## Transport coverage\n", "## Semantic coverage and units\n")
     actual_transport = rows(transport)
     expected_transport = rows("\n".join("| " + line for line in TRANSPORT_ROWS.strip().splitlines()))
@@ -435,6 +476,7 @@ def validate(text: str, *, thermal_fixture: Path = THERMAL_FIXTURE) -> None:
         raise CheckError("structured label domains differ from the contract")
     _validate_thermal_dispositions(text, thermal_fixture)
     _validate_native_points(text, {row[0]: row for row in expected_emitted})
+    _validate_provisional_exceptions(text)
     blocks = re.findall(r"^```yaml\n(.*?)^```$", text, re.MULTILINE | re.DOTALL)
     if len(blocks) != 1:
         raise CheckError("expected one alert YAML block")
