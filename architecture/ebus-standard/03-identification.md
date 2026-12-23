@@ -1,24 +1,16 @@
 # Identification `0x07 0x04`
 
 Status: Normative
-Plan reference: ebus-standard-l7-services-w16-26.locked/00-canonical.md
-Canonical SHA-256: 9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305
 
 ## Catalog Method
 
-The locked plan states:
-
-> `0x07 0x04` produces a canonical `Identification` descriptor with fields
-> `manufacturer`, `device_id`, `software_version`, `hardware_version`.
-> The descriptor is exposed as a method result with provenance metadata.
-> It does NOT overwrite `DeviceInfo`. Disagreements between
-> `ebus_standard` Identification and existing `DeviceInfo` values are
-> retained with source labels. Consumers apply deterministic precedence
-> with both sources visible.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+`0x07 0x04` produces a canonical `Identification` descriptor with fields
+`manufacturer`, `device_id`, `software_version`, `hardware_version`.
+The descriptor is exposed as a method result with provenance metadata.
+It does NOT overwrite `DeviceInfo`. Disagreements between
+`ebus_standard` Identification and existing `DeviceInfo` values are
+retained with source labels. Consumers apply deterministic precedence
+with both sources visible.
 
 `0x07 0x04` is a normal `ebus_standard` catalog method. It MUST NOT be
 implemented as a special scan-only or identity-plumbing path.

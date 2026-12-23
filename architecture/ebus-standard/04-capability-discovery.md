@@ -1,20 +1,12 @@
 # Capability Discovery
 
 Status: Normative
-Plan reference: ebus-standard-l7-services-w16-26.locked/00-canonical.md
-Canonical SHA-256: 9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305
 
 ## Policy
 
-The locked plan states:
-
-> `0x07 0x03` and `0x07 0x05` are opt-in discovery surfaces.
-> Devices that do not answer remain `capability=unknown`, which is a
-> valid terminal state. No synthetic capability is invented.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+`0x07 0x03` and `0x07 0x05` are opt-in discovery surfaces.
+Devices that do not answer remain `capability=unknown`, which is a
+valid terminal state. No synthetic capability is invented.
 
 Capability discovery is never mandatory for `ebus_standard` identity,
 decode, or NM operation.

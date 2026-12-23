@@ -2,13 +2,11 @@
 
 Status: Superseded by SAS-01 for normal gateway-owned traffic
 Milestone: M4_GATEWAY_MCP
-Plan reference: ebus-standard-l7-services-w16-26.implementing/00-canonical.md
-Canonical SHA-256: 9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305
 
 ## SAS-01 Supersession
 
 The fixed `0x71` invariant below is historical. It applied to the
-`ebus-standard-l7-services-w16-26` M4 implementation before source address
+`ebus_standard` M4 implementation before source address
 selection admission was locked. Current gateway-owned traffic uses the admitted
 `SourceAddressSelection.Source` after `active_probe_passed`.
 
@@ -32,14 +30,8 @@ This chapter freezes the gateway source-byte invariant for live
 `ebus_v1_rpc_invoke` traffic produced by `helianthus-gateway` during
 `M4_GATEWAY_MCP`.
 
-The canonical plan states:
-
-> Live invocation routes through the existing `ebus_v1_rpc_invoke`. No
-> new execution path is introduced.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.implementing/00-canonical.md`,
-SHA-256 `9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+Live invocation routes through the existing `ebus_v1_rpc_invoke`. No
+new execution path is introduced.
 
 ## Invariant
 

@@ -579,14 +579,13 @@ per §8.
 
 ## 12. Production dispatcher contract
 
-This section is the `M0b_DOC_DISPATCHER_BRIDGE` deliverable for execution-plans#19
-amendment-1 and is the doc-gate companion for `M6_DISPATCHER_BRIDGE`
-(helianthus-gateway). It mirrors plan decisions AD16 (production raw-frame
-dispatcher contract) and AD18 (capability-signal 8-state truth table +
-stale-epoch discipline) from the archived plan. Those plan
-chunks are archived design traceability. This current public document is the
-normative implementation contract; §12.5 records the cleanup-aware capability
-refinement and its exact checker-backed eight-row parity surface.
+This section is the `M0b_DOC_DISPATCHER_BRIDGE` deliverable and is the
+doc-gate companion for `M6_DISPATCHER_BRIDGE` (helianthus-gateway). It states
+the production raw-frame dispatcher contract (AD16) and the capability-signal
+8-state truth table with its stale-epoch discipline (AD18). This current public
+document is the normative implementation contract; §12.5 records the
+cleanup-aware capability refinement and its exact checker-backed eight-row
+parity surface.
 
 ### 12.1 Dispatcher path overview
 

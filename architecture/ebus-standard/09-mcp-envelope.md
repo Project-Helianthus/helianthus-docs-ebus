@@ -2,24 +2,18 @@
 
 Status: Normative
 Milestone: M4_GATEWAY_MCP
-Plan reference: ebus-standard-l7-services-w16-26.implementing/00-canonical.md
-Canonical SHA-256: 9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305
 
 ## Purpose
 
 This chapter defines the envelope contract for the first-delivery
 `ebus_standard` MCP surfaces in `helianthus-gateway`.
 
-The canonical plan requires the following first-delivery MCP surfaces:
+The following first-delivery MCP surfaces are required:
 
-> `ebus_v1_ebus_standard_services_list`
-> `ebus_v1_ebus_standard_commands_list`
-> `ebus_v1_ebus_standard_command_get`
-> `ebus_v1_ebus_standard_decode`
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.implementing/00-canonical.md`,
-SHA-256 `9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+- `ebus_v1_ebus_standard_services_list`
+- `ebus_v1_ebus_standard_commands_list`
+- `ebus_v1_ebus_standard_command_get`
+- `ebus_v1_ebus_standard_decode`
 
 Live invocation remains outside these read/decode surfaces and routes
 through `ebus_v1_rpc_invoke`; see

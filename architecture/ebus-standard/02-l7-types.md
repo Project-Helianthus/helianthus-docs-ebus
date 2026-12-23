@@ -1,24 +1,16 @@
 # ebus_standard L7 Type Rules
 
 Status: Normative
-Plan reference: ebus-standard-l7-services-w16-26.locked/00-canonical.md
-Canonical SHA-256: 9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305
 
 ## Scope
 
-The locked plan states:
-
-> `BYTE`, `CHAR`, `DATA1c`, variable-length raw, composite BCD, and
-> length-dependent selector each have exact byte handling, signedness,
-> replacement-value sentinels, nibble ordering, invalid-nibble policy,
-> selector length validation, truncated/overlong payload error paths, and
-> validity propagation to decode output.
-> Golden vectors are required for each primitive and cover positive AND
-> negative cases.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+`BYTE`, `CHAR`, `DATA1c`, variable-length raw, composite BCD, and
+length-dependent selector each have exact byte handling, signedness,
+replacement-value sentinels, nibble ordering, invalid-nibble policy,
+selector length validation, truncated/overlong payload error paths, and
+validity propagation to decode output.
+Golden vectors are required for each primitive and cover positive AND
+negative cases.
 
 These rules are the required behavior for `ebus_standard` decode and
 encode implementations.

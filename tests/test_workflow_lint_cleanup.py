@@ -124,8 +124,7 @@ def run_case(tmp_path, mode, inherited_traps=False, mutation=None):
     env = dict(os.environ, BASH_ENV=str(inherited) if inherited_traps else "",
                TMPDIR=str(caller), CALL_LOG=str(log), OWNED_PATH=str(owned_path),
                CLEANUP_CASE=mode,
-               PLATFORM_M625_DOCS_EEBUS_ROOT=str(repo),
-               PLATFORM_M625_EXECUTION_PLANS_ROOT=str(repo))
+               PLATFORM_M625_DOCS_EEBUS_ROOT=str(repo))
     # A background runner can inherit ignored INT; normalize before exec.
     launcher = ("import os, signal, sys; "
                 "signal.signal(signal.SIGINT, signal.SIG_DFL); "

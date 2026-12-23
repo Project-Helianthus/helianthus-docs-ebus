@@ -3,8 +3,7 @@
 This is the documentation preparation slice of FOLLOWUP-01, tracked in
 [docs issue #640](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/640).
 Hardware acceptance stays with
-[docs parent #241](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/241)
-and [plan parent #7](https://github.com/Project-Helianthus/helianthus-execution-plans/issues/7).
+[docs parent #241](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/241).
 This blank worksheet records no capture, qualification, ESERA support claim,
 release result, or completed parent acceptance. Every result starts **Not run**;
 every evidence conclusion starts **Unknown**.
