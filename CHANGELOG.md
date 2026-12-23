@@ -10,6 +10,15 @@
   longer says that it survives a reset, and the conformance table names the
   multiplexer test that proves the case.
 
+- The [Prometheus coverage page](deployment/prometheus-semantic-coverage.md)
+  lists the 19 shared power, voltage, energy, flow and temperature series under
+  names without a unit. Each has the constant label `unit`, and the former names
+  stand only in a `Formerly` column; the gateway serves no alias. The provisional
+  exceptions are the two names that the eBUS engine writes with a unit, and the
+  page check refuses a unit in a name of the shared values. The page also states
+  which values identify a slot series and how the gateway sets up its metric
+  store.
+
 - The architecture pages of the Vaillant heating values say where each value is
   read and published today: the feed of the eBUS driver, the element, unit and
   subject of the registry, what stays native and where a client reads it. The

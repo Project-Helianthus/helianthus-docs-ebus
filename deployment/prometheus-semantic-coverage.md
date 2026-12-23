@@ -53,21 +53,34 @@ domain heading in the semantic tables; it does not form a cross product.
 - The new baud series have no exporter labels: one observation source per
   gateway collector. Never choose one of several physical buses implicitly;
   ambiguous source selection makes observation unavailable.
-- Semantic quantity and status series have `slot` and, where specified below, a constant `unit` label. The slot is from the fixed set
-  `0` through `15`. Each domain admits at most 16 concrete
-  resource/service/dimension tuples. Assignment is explicit, collision-free
-  and durably persisted before publication for the lifetime of the scrape
-  target's `{job, instance}`, including collector restarts. Each binding
-  includes the exact source and resource/service/dimension tuple. Retired
-  slots remain reserved and must never be reassigned under that target,
-  including after source replacement. Admit a replacement only in a never-used
-  slot; exhaustion makes the replacement unavailable. If the binding registry
-  is missing or corrupt after prior publication, omit all semantic values
-  until the original registry is restored and bindings are revalidated.
-  Slots are local bounded selections, never raw identifiers, hashes,
-  fingerprints or encoded locators. Retire a replaced source's slot before
-  publishing replacement values; its availability remains 0. An availability
-  reset alone does not separate historical time series.
+- Every semantic slot series has `slot`. A quantity with a unit also has the
+  constant label `unit`, with the value in the [semantic tables](#semantic-coverage-and-units):
+  a name has one unit and carries no unit itself. A state or a ratio has no
+  `unit` label, and a ratio keeps the `_ratio` name ending. The slot is from
+  the fixed set `0` through `15`. Each domain admits at most 16 concrete
+  resource/fact/dimension tuples; the inspected gateway source rejects only a
+  negative slot and does not enforce this limit. A series is identified by its
+  domain, resource, fact definition and dimension values. Asset, source, source
+  epoch, native binding, driver generation and service instance are provenance
+  recorded at assignment, not identity: a change of one of them keeps the slot.
+  Assignment is explicit, collision-free and durably persisted before
+  publication for the lifetime of the scrape target's `{job, instance}`. A
+  restart reopens the store and validates its assignments again, so a series
+  keeps its slot. A resource that the accepted cut no longer holds retires its
+  slot. Retired slots remain reserved and must never be reassigned under that
+  target. Another resource is a new identity and takes a never-used slot;
+  exhaustion makes it unavailable. Because the source is not identity, a slot
+  series does not separate the history of two sources of one resource. Slots
+  are local bounded selections, never raw identifiers, hashes, fingerprints or
+  encoded locators.
+- The gateway sets up the metric store of these assignments by default, without
+  a switch, in the state directory of its host when the host is open. It creates
+  an absent store and reopens a present one. A store that is corrupt or cannot be read withholds every slot
+  value. A removed store is not detected, because an empty one is created:
+  restore the store to keep the slot series of a target. A scrape never assigns
+  or retires a slot. In the inspected gateway source the running gateway does
+  not call the assignment step, so a new store holds no assignment and no slot
+  series is served from it.
 - `helianthus_semantic_field_available` additionally has `domain` from
   `thermal`, `infrastructure` and `field` from exactly the corresponding
   field column below. Only configured tuples exist. The configured-slot example
@@ -100,7 +113,8 @@ domain heading in the semantic tables; it does not form a cross product.
 
 For every semantic target numeric/status field, emit a value only from the current,
 admitted, qualified, valid and fresh source record, using the same semantic
-revision and evaluation as the public projection. Do not read native devices
+revision and evaluation as the public projection. A scrape serves values that
+were read before it and never starts a read on a bus. Do not read native devices
 from a scrape, reconstruct from UI labels, or use raw MCP as a fallback.
 Preserve eBUS MCP compatibility and GraphQL parity: unavailable public facts
 cannot become current semantic measurements.
@@ -165,26 +179,31 @@ names remain unimplemented in the inspected bus store.
 Every row below is **Target / exact-candidate revalidation required**, owned
 by the named SemReg pack for meaning and the gateway for export. Renderer support is Proven for the names in the emitted table below; qualification remains separate. The field identifiers are a closed allowlist, not
 free-form labels. All rows use the gauge lifecycle and `slot` bound above.
+Label `unit` is the value of the constant label `unit` on the series; `none`
+means the series has no such label. Formerly is documentary and holds the name
+that carried the unit, or `none`: the gateway serves no alias and no second
+series under a former name, and the history of an installation is carried over
+by hand.
 
 ### Thermal/HVAC
 
-| Pack field | Target series | Unit / conversion |
-|---|---|---|
-| `thermal.action.state` | `helianthus_thermal_action_state` | enum: idle=0, heating=1, cooling=2, dhw=3, ventilating=4 |
-| `thermal.demand.level` | `helianthus_thermal_demand_ratio` | ratio; percent / 100 |
-| `thermal.measurement.air_temperature` | `helianthus_thermal_air_temperature` | Kelvin; identity |
-| `thermal.measurement.circuit_flow_temperature` | `helianthus_thermal_circuit_flow_temperature_kelvin` | Kelvin; identity |
-| `thermal.measurement.dhw_temperature` | `helianthus_thermal_dhw_temperature_kelvin` | Kelvin; identity |
-| `thermal.measurement.flow_rate` | `helianthus_thermal_flow_cubic_meters_per_second` | m³/s; litre/minute / 60,000 |
-| `thermal.measurement.heat_generator_flow_temperature` | `helianthus_thermal_heat_generator_flow_temperature_kelvin` | Kelvin; identity |
-| `thermal.measurement.humidity` | `helianthus_thermal_relative_humidity_ratio` | ratio; percent / 100 |
-| `thermal.measurement.thermal_power` | `helianthus_thermal_power_watts` | watts; preserve sign |
-| `thermal.mode.system` | `helianthus_thermal_system_mode` | enum: off=0, auto=1, heat=2, cool=3 |
-| `thermal.mode.zone` | `helianthus_thermal_zone_mode` | enum: off=0, auto=1, comfort=2, eco=3 |
-| `thermal.setpoint.dhw_temperature_setpoint` | `helianthus_thermal_dhw_setpoint_kelvin` | Kelvin; identity; read-only observation |
-| `thermal.setpoint.temperature_setpoint` | `helianthus_thermal_temperature_setpoint` | Kelvin; identity; read-only observation |
-| `thermal.status.fault` | `helianthus_thermal_fault_present` | boolean: clear=0, present=1 |
-| `thermal.status.operation` | `helianthus_thermal_operation_active` | boolean: idle=0, active=1 |
+| Pack field | Target series | Label `unit` | Unit / conversion | Formerly |
+|---|---|---|---|---|
+| `thermal.action.state` | `helianthus_thermal_action_state` | `none` | enum: idle=0, heating=1, cooling=2, dhw=3, ventilating=4 | `none` |
+| `thermal.demand.level` | `helianthus_thermal_demand_ratio` | `none` | ratio; percent / 100 | `none` |
+| `thermal.measurement.air_temperature` | `helianthus_thermal_air_temperature` | `kelvin` | Kelvin; identity | `none` |
+| `thermal.measurement.circuit_flow_temperature` | `helianthus_thermal_circuit_flow_temperature` | `kelvin` | Kelvin; identity | `helianthus_thermal_circuit_flow_temperature_kelvin` |
+| `thermal.measurement.dhw_temperature` | `helianthus_thermal_dhw_temperature` | `kelvin` | Kelvin; identity | `helianthus_thermal_dhw_temperature_kelvin` |
+| `thermal.measurement.flow_rate` | `helianthus_thermal_flow` | `cubic_meters_per_second` | m³/s; litre/minute / 60,000 | `helianthus_thermal_flow_cubic_meters_per_second` |
+| `thermal.measurement.heat_generator_flow_temperature` | `helianthus_thermal_heat_generator_flow_temperature` | `kelvin` | Kelvin; identity | `helianthus_thermal_heat_generator_flow_temperature_kelvin` |
+| `thermal.measurement.humidity` | `helianthus_thermal_relative_humidity_ratio` | `none` | ratio; percent / 100 | `none` |
+| `thermal.measurement.thermal_power` | `helianthus_thermal_power` | `watts` | watts; preserve sign | `helianthus_thermal_power_watts` |
+| `thermal.mode.system` | `helianthus_thermal_system_mode` | `none` | enum: off=0, auto=1, heat=2, cool=3 | `none` |
+| `thermal.mode.zone` | `helianthus_thermal_zone_mode` | `none` | enum: off=0, auto=1, comfort=2, eco=3 | `none` |
+| `thermal.setpoint.dhw_temperature_setpoint` | `helianthus_thermal_dhw_setpoint` | `kelvin` | Kelvin; identity; read-only observation | `helianthus_thermal_dhw_setpoint_kelvin` |
+| `thermal.setpoint.temperature_setpoint` | `helianthus_thermal_temperature_setpoint` | `kelvin` | Kelvin; identity; read-only observation | `none` |
+| `thermal.status.fault` | `helianthus_thermal_fault_present` | `none` | boolean: clear=0, present=1 | `none` |
+| `thermal.status.operation` | `helianthus_thermal_operation_active` | `none` | boolean: idle=0, active=1 | `none` |
 
 The controller's system outdoor and system flow observations map to
 `thermal.measurement.outdoor_air_temperature` and
@@ -203,26 +222,26 @@ Other pack fields have definitions, not native mapping evidence here.
 
 ### Infrastructure
 
-| Pack field | Target series | Unit / conversion |
-|---|---|---|
-| `infrastructure.ac.active_power` | `helianthus_infrastructure_ac_active_power_watts` | watts; preserve sign |
-| `infrastructure.ac.apparent_power` | `helianthus_infrastructure_ac_apparent_power_volt_amperes` | VA; identity |
-| `infrastructure.ac.current` | `helianthus_infrastructure_ac_current_amperes` | amperes; identity |
-| `infrastructure.ac.frequency` | `helianthus_infrastructure_ac_frequency_hertz` | hertz; identity |
-| `infrastructure.ac.power_factor` | `helianthus_infrastructure_ac_power_factor_ratio` | ratio; preserve sign |
-| `infrastructure.ac.reactive_power` | `helianthus_infrastructure_ac_reactive_power_vars` | var; preserve sign |
-| `infrastructure.ac.voltage` | `helianthus_infrastructure_ac_voltage_volts` | volts; identity |
-| `infrastructure.energy.export` | `helianthus_infrastructure_energy_export_joules` | joules; kWh × 3,600,000; gauge |
-| `infrastructure.energy.import` | `helianthus_infrastructure_energy_import_joules` | joules; kWh × 3,600,000; gauge |
-| `infrastructure.power.apparent` | `helianthus_infrastructure_apparent_power_volt_amperes` | VA; identity |
-| `infrastructure.power.export_active` | `helianthus_infrastructure_export_active_power_watts` | watts; nonnegative directional value |
-| `infrastructure.power.export_reactive` | `helianthus_infrastructure_export_reactive_power_vars` | var; nonnegative directional value |
-| `infrastructure.power.import_active` | `helianthus_infrastructure_import_active_power_watts` | watts; nonnegative directional value |
-| `infrastructure.power.import_reactive` | `helianthus_infrastructure_import_reactive_power_vars` | var; nonnegative directional value |
-| `infrastructure.status.breaker` | `helianthus_infrastructure_breaker_open` | boolean: closed=0, open=1 |
-| `infrastructure.status.connection` | `helianthus_infrastructure_connection_connected` | boolean: disconnected=0, connected=1 |
-| `infrastructure.status.fault` | `helianthus_infrastructure_fault_present` | boolean: clear=0, present=1 |
-| `infrastructure.status.readiness` | `helianthus_infrastructure_ready` | boolean: not_ready=0, ready=1 |
+| Pack field | Target series | Label `unit` | Unit / conversion | Formerly |
+|---|---|---|---|---|
+| `infrastructure.ac.active_power` | `helianthus_infrastructure_ac_active_power` | `watts` | watts; preserve sign | `helianthus_infrastructure_ac_active_power_watts` |
+| `infrastructure.ac.apparent_power` | `helianthus_infrastructure_ac_apparent_power` | `volt_amperes` | VA; identity | `helianthus_infrastructure_ac_apparent_power_volt_amperes` |
+| `infrastructure.ac.current` | `helianthus_infrastructure_ac_current` | `amperes` | amperes; identity | `helianthus_infrastructure_ac_current_amperes` |
+| `infrastructure.ac.frequency` | `helianthus_infrastructure_ac_frequency` | `hertz` | hertz; identity | `helianthus_infrastructure_ac_frequency_hertz` |
+| `infrastructure.ac.power_factor` | `helianthus_infrastructure_ac_power_factor_ratio` | `none` | ratio; preserve sign | `none` |
+| `infrastructure.ac.reactive_power` | `helianthus_infrastructure_ac_reactive_power` | `vars` | var; preserve sign | `helianthus_infrastructure_ac_reactive_power_vars` |
+| `infrastructure.ac.voltage` | `helianthus_infrastructure_ac_voltage` | `volts` | volts; identity | `helianthus_infrastructure_ac_voltage_volts` |
+| `infrastructure.energy.export` | `helianthus_infrastructure_energy_export` | `joules` | joules; kWh × 3,600,000; gauge | `helianthus_infrastructure_energy_export_joules` |
+| `infrastructure.energy.import` | `helianthus_infrastructure_energy_import` | `joules` | joules; kWh × 3,600,000; gauge | `helianthus_infrastructure_energy_import_joules` |
+| `infrastructure.power.apparent` | `helianthus_infrastructure_apparent_power` | `volt_amperes` | VA; identity | `helianthus_infrastructure_apparent_power_volt_amperes` |
+| `infrastructure.power.export_active` | `helianthus_infrastructure_export_active_power` | `watts` | watts; nonnegative directional value | `helianthus_infrastructure_export_active_power_watts` |
+| `infrastructure.power.export_reactive` | `helianthus_infrastructure_export_reactive_power` | `vars` | var; nonnegative directional value | `helianthus_infrastructure_export_reactive_power_vars` |
+| `infrastructure.power.import_active` | `helianthus_infrastructure_import_active_power` | `watts` | watts; nonnegative directional value | `helianthus_infrastructure_import_active_power_watts` |
+| `infrastructure.power.import_reactive` | `helianthus_infrastructure_import_reactive_power` | `vars` | var; nonnegative directional value | `helianthus_infrastructure_import_reactive_power_vars` |
+| `infrastructure.status.breaker` | `helianthus_infrastructure_breaker_open` | `none` | boolean: closed=0, open=1 | `none` |
+| `infrastructure.status.connection` | `helianthus_infrastructure_connection_connected` | `none` | boolean: disconnected=0, connected=1 | `none` |
+| `infrastructure.status.fault` | `helianthus_infrastructure_fault_present` | `none` | boolean: clear=0, present=1 | `none` |
+| `infrastructure.status.readiness` | `helianthus_infrastructure_ready` | `none` | boolean: not_ready=0, ready=1 | `none` |
 
 Phase, meter and grid-connection dimensions remain distinct source keys;
 never sum or substitute them to populate a missing field. The pack does not
@@ -321,7 +340,10 @@ values are outside Prometheus exposition. No library-emitted exception is establ
 for these custom families. Constant-unit series are the rows whose Constant unit
 cell is not `none`. Numeric scales, signs and conversions remain unchanged,
 including seconds, kelvin, percent divided by 100, litre/minute divided by 60,000
-and kWh multiplied by 3,600,000. Counter names retain `_total`.
+and kWh multiplied by 3,600,000. Counter names retain `_total`. No name that
+starts with `helianthus_` ends in a unit; the predicate `_ratio` stays. `ebus_bus_busy_seconds_total`, a
+counter of the eBUS engine, also still carries its unit in its name and has no
+`unit` label.
 
 A constant unit admits exactly one value per family, adds no series multiplier,
 and cannot carry arbitrary dimensions. Removing a suffix must preserve unique
@@ -388,23 +410,23 @@ last-known-good state remain required.
 | `feature_flag_enabled` | `gauge` | `flag` | `none` |
 | `feature_flag_normalizations_total` | `counter` | `reason` | `none` |
 | `helianthus_huawei_transport_events_total` | `counter` | `family, function, outcome` | `none` |
-| `helianthus_infrastructure_ac_active_power_watts` | `gauge` | `slot` | `none` |
-| `helianthus_infrastructure_ac_apparent_power_volt_amperes` | `gauge` | `slot` | `none` |
-| `helianthus_infrastructure_ac_current_amperes` | `gauge` | `slot` | `none` |
-| `helianthus_infrastructure_ac_frequency_hertz` | `gauge` | `slot` | `none` |
+| `helianthus_infrastructure_ac_active_power` | `gauge` | `slot, unit` | `watts` |
+| `helianthus_infrastructure_ac_apparent_power` | `gauge` | `slot, unit` | `volt_amperes` |
+| `helianthus_infrastructure_ac_current` | `gauge` | `slot, unit` | `amperes` |
+| `helianthus_infrastructure_ac_frequency` | `gauge` | `slot, unit` | `hertz` |
 | `helianthus_infrastructure_ac_power_factor_ratio` | `gauge` | `slot` | `none` |
-| `helianthus_infrastructure_ac_reactive_power_vars` | `gauge` | `slot` | `none` |
-| `helianthus_infrastructure_ac_voltage_volts` | `gauge` | `slot` | `none` |
-| `helianthus_infrastructure_apparent_power_volt_amperes` | `gauge` | `slot` | `none` |
+| `helianthus_infrastructure_ac_reactive_power` | `gauge` | `slot, unit` | `vars` |
+| `helianthus_infrastructure_ac_voltage` | `gauge` | `slot, unit` | `volts` |
+| `helianthus_infrastructure_apparent_power` | `gauge` | `slot, unit` | `volt_amperes` |
 | `helianthus_infrastructure_breaker_open` | `gauge` | `slot` | `none` |
 | `helianthus_infrastructure_connection_connected` | `gauge` | `slot` | `none` |
-| `helianthus_infrastructure_energy_export_joules` | `gauge` | `slot` | `none` |
-| `helianthus_infrastructure_energy_import_joules` | `gauge` | `slot` | `none` |
-| `helianthus_infrastructure_export_active_power_watts` | `gauge` | `slot` | `none` |
-| `helianthus_infrastructure_export_reactive_power_vars` | `gauge` | `slot` | `none` |
+| `helianthus_infrastructure_energy_export` | `gauge` | `slot, unit` | `joules` |
+| `helianthus_infrastructure_energy_import` | `gauge` | `slot, unit` | `joules` |
+| `helianthus_infrastructure_export_active_power` | `gauge` | `slot, unit` | `watts` |
+| `helianthus_infrastructure_export_reactive_power` | `gauge` | `slot, unit` | `vars` |
 | `helianthus_infrastructure_fault_present` | `gauge` | `slot` | `none` |
-| `helianthus_infrastructure_import_active_power_watts` | `gauge` | `slot` | `none` |
-| `helianthus_infrastructure_import_reactive_power_vars` | `gauge` | `slot` | `none` |
+| `helianthus_infrastructure_import_active_power` | `gauge` | `slot, unit` | `watts` |
+| `helianthus_infrastructure_import_reactive_power` | `gauge` | `slot, unit` | `vars` |
 | `helianthus_infrastructure_ready` | `gauge` | `slot` | `none` |
 | `helianthus_native_temperature` | `gauge` | `protocol, device, index, point, unit, driver_instance` | `kelvin` |
 | `helianthus_native_temperature_difference` | `gauge` | `protocol, device, index, point, unit, driver_instance` | `kelvin` |
@@ -436,15 +458,15 @@ last-known-good state remain required.
 | `helianthus_semantic_render_overflow` | `gauge` | `none` | `none` |
 | `helianthus_thermal_action_state` | `gauge` | `slot` | `none` |
 | `helianthus_thermal_air_temperature` | `gauge` | `slot, unit` | `kelvin` |
-| `helianthus_thermal_circuit_flow_temperature_kelvin` | `gauge` | `slot` | `none` |
+| `helianthus_thermal_circuit_flow_temperature` | `gauge` | `slot, unit` | `kelvin` |
 | `helianthus_thermal_demand_ratio` | `gauge` | `slot` | `none` |
-| `helianthus_thermal_dhw_setpoint_kelvin` | `gauge` | `slot` | `none` |
-| `helianthus_thermal_dhw_temperature_kelvin` | `gauge` | `slot` | `none` |
+| `helianthus_thermal_dhw_setpoint` | `gauge` | `slot, unit` | `kelvin` |
+| `helianthus_thermal_dhw_temperature` | `gauge` | `slot, unit` | `kelvin` |
 | `helianthus_thermal_fault_present` | `gauge` | `slot` | `none` |
-| `helianthus_thermal_flow_cubic_meters_per_second` | `gauge` | `slot` | `none` |
-| `helianthus_thermal_heat_generator_flow_temperature_kelvin` | `gauge` | `slot` | `none` |
+| `helianthus_thermal_flow` | `gauge` | `slot, unit` | `cubic_meters_per_second` |
+| `helianthus_thermal_heat_generator_flow_temperature` | `gauge` | `slot, unit` | `kelvin` |
 | `helianthus_thermal_operation_active` | `gauge` | `slot` | `none` |
-| `helianthus_thermal_power_watts` | `gauge` | `slot` | `none` |
+| `helianthus_thermal_power` | `gauge` | `slot, unit` | `watts` |
 | `helianthus_thermal_relative_humidity_ratio` | `gauge` | `slot` | `none` |
 | `helianthus_thermal_temperature_setpoint` | `gauge` | `slot, unit` | `kelvin` |
 | `helianthus_thermal_system_mode` | `gauge` | `slot` | `none` |
@@ -456,28 +478,14 @@ last-known-good state remain required.
 
 ## Provisional metric exceptions
 
-Each name below remains emitted and provisional, outside the unit-label rule.
-For each, the open question is which bounded unit-label change preserves its
-quantity and every consumer? These are custom exceptions, not proven library
-constraints. Other unchanged names retain their recorded meaning.
+Each name below remains emitted and provisional, outside the unit-label rule:
+its unit is in the name and it has no `unit` label. For each, the open question
+is which bounded unit-label change preserves its quantity and every consumer?
+These are custom exceptions, not proven library constraints. Other unchanged
+names retain their recorded meaning.
 
-- `active_read_saved_seconds`: provisional; unit-label adoption is unresolved.
-- `ebus_passive_warmup_elapsed_seconds`: provisional; unit-label adoption is unresolved.
-- `helianthus_infrastructure_ac_active_power_watts`: provisional; unit-label adoption is unresolved.
-- `helianthus_infrastructure_ac_apparent_power_volt_amperes`: provisional; unit-label adoption is unresolved.
-- `helianthus_infrastructure_ac_current_amperes`: provisional; unit-label adoption is unresolved.
-- `helianthus_infrastructure_ac_frequency_hertz`: provisional; unit-label adoption is unresolved.
-- `helianthus_infrastructure_ac_reactive_power_vars`: provisional; unit-label adoption is unresolved.
-- `helianthus_infrastructure_ac_voltage_volts`: provisional; unit-label adoption is unresolved.
-- `helianthus_infrastructure_apparent_power_volt_amperes`: provisional; unit-label adoption is unresolved.
-- `helianthus_infrastructure_energy_export_joules`: provisional; unit-label adoption is unresolved.
-- `helianthus_infrastructure_energy_import_joules`: provisional; unit-label adoption is unresolved.
-- `helianthus_infrastructure_export_active_power_watts`: provisional; unit-label adoption is unresolved.
-- `helianthus_infrastructure_export_reactive_power_vars`: provisional; unit-label adoption is unresolved.
-- `helianthus_infrastructure_import_active_power_watts`: provisional; unit-label adoption is unresolved.
-- `helianthus_infrastructure_import_reactive_power_vars`: provisional; unit-label adoption is unresolved.
-- `helianthus_thermal_flow_cubic_meters_per_second`: provisional; unit-label adoption is unresolved.
-- `helianthus_thermal_power_watts`: provisional; unit-label adoption is unresolved.
+- `active_read_saved_seconds`: provisional; the renderer of the eBUS engine writes this name with its unit.
+- `ebus_passive_warmup_elapsed_seconds`: provisional; the renderer of the eBUS engine writes this name with its unit.
 
 The frozen comparison records 107 emitted families against 109 existing supported
 families. Those two operands stay outside the live inventory of 123. The frozen
