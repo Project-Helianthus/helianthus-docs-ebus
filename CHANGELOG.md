@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The B509 boiler register map and the config-setter table give the ranges and
+  the factory setting of the heating flow-temperature limit (d.71) and the
+  hot-water charging limit (d.78), as printed in the named device manuals.
+
 - [Vaillant internet gateway on the bus](protocols/vaillant/ebus-vaillant-gateway-endpoint.md)
   collects on one page how the NETX3-family gateway identifies itself, its bus
   addresses, the services it answers, the requests it sends with their observed

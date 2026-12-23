@@ -39,9 +39,9 @@ keep both cells empty. Neither column qualifies a codec on the wire.
 
 | Name | Legacy API path | B509 register | Codec / scale | Notes |
 |------|-----------------|---------------|---------------|-------|
-| `maximum_heating_flow_temperature_setpoint` | `config.flowsetHcMaxC` | `0x0E04` | `DATA2c` | Primary register for max HC flow setpoint |
+| `maximum_heating_flow_temperature_setpoint` | `config.flowsetHcMaxC` | `0x0E04` | `DATA2c` | Primary register for max HC flow setpoint. Display code d.71. Range: 40 to 80 °C in *Installation and maintenance instructions ecoTEC plus*, 0020244997_07; 40 to 80 °C in *Installation and maintenance instructions ecoTEC exclusive*, 0020193968_05; 40 to 80 °C in *Installations- und Wartungsanleitung ecoTEC exclusive*, 0020279445_11. Factory setting 75 °C in all three |
 | `maximum_heating_flow_temperature_setpoint` | `config.flowsetHcMaxC` | `0xA500` | `DATA2c` | Separate selector with the same community name; which devices of the class use which id is unresolved |
-| `maximum_dhw_flow_temperature_setpoint` | `config.flowsetHwcMaxC` | `0x0F04` | `DATA2c` | Max HWC flow setpoint |
+| `maximum_dhw_flow_temperature_setpoint` | `config.flowsetHwcMaxC` | `0x0F04` | `DATA2c` | Max HWC flow setpoint. Display code d.78. Range: 50 to 80 °C in *Installation and maintenance instructions ecoTEC plus*, 0020244997_07; 55 to 80 °C in *Installation and maintenance instructions ecoTEC exclusive*, 0020193968_05. Factory setting 75 °C in both. Both say the d.78 value should be at least 15 K above the set cylinder temperature |
 | `heating_partial_load_power` | `config.partloadHcKW` | `0x0704` | `UCH` | Whole-number; the unit (kW or %) is unresolved |
 | `dhw_partial_load_power` | `config.partloadHwcKW` | `0x0804` | `UCH` | Whole-number; the unit (kW or %) is unresolved |
 | `storage_loading_pump_level` | `state.storageLoadPumpPct` | `0x9E00` | `percent0` | Storage load pump percent |
@@ -53,6 +53,11 @@ keep both cells empty. Neither column qualifies a codec on the wire.
 | `fan_speed_setpoint` | `state.targetFanSpeedRpm` | `0x2400` | `UIN` | Target fan speed in RPM |
 | `flame_ionization_current` | `state.ionisationVoltageUa` | `0xA400` | `SIN / 10` | Ionisation current. The unit µA is a candidate; it is not confirmed on the wire (another reading is a voltage level; see Open questions) |
 | `primary_circuit_flow_rate` | `state.primaryCircuitFlowLpm` | `0xFB00` | `UIN / 100` | Primary circuit flow; the unit (l/min or l/h) is unresolved |
+
+The display codes, ranges and factory settings in the `0x0E04` and `0x0F04` rows
+are what the named device manuals print for the boiler's own settings. The range
+depends on the model. The reply of a boiler to a value outside its own range is
+not documented.
 
 ### Counter candidates
 
