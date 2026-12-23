@@ -1,28 +1,20 @@
 # NM Adopt-and-Extend
 
 Status: Normative
-Plan reference: ebus-standard-l7-services-w16-26.locked/00-canonical.md
-Canonical SHA-256: 9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305
 
 ## Ownership Preface
 
-The locked plan states:
+`ebus_standard` subsumes the locked NM plan via adopt-and-extend
 
-> `ebus_standard` subsumes the locked NM plan via adopt-and-extend
->
-> - `ebus-good-citizen-network-management` is superseded by `ebus_standard`.
-> - Merged normative docs `#251`, `#253`, `#256` in `helianthus-docs-ebus`
->   remain authoritative. `ebus_standard` M0 inventories them, marks the
->   kept-verbatim sections with attribution, adopts them as subchapters
->   under `ebus_standard` ownership, and adds an ownership preface plus
->   migration appendix.
-> - `ebus_standard` M0 does NOT duplicate or rewrite the normative text.
-> - The superseded plan transitions to `.maintenance` only after M6b
->   reconciles cross-links, issue map, and canonical IDs.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+- The locked NM plan is superseded by `ebus_standard`.
+- Merged normative docs `#251`, `#253`, `#256` in `helianthus-docs-ebus`
+  remain authoritative. `ebus_standard` M0 inventories them, marks the
+  kept-verbatim sections with attribution, adopts them as subchapters
+  under `ebus_standard` ownership, and adds an ownership preface plus
+  migration appendix.
+- `ebus_standard` M0 does NOT duplicate or rewrite the normative text.
+- The superseded plan transitions to `.maintenance` only after M6b
+  reconciles cross-links, issue map, and canonical IDs.
 
 This document adopts the merged NM documents in place. It does not
 modify, restate, or supersede their normative content. Where this
@@ -52,20 +44,14 @@ The NM documents remain authoritative for NM runtime semantics:
 
 ## Extension Points Added by ebus_standard
 
-The locked plan states:
-
-> `NMInit/NMReset/NMNormal`, target configuration, cycle-time monitoring,
-> self-monitoring, status chart, net status, and start flag remain owned
-> by the gateway runtime as designed in the locked NM plan.
-> `0xFF 00/01/02/03/04/05/06` and `07 FF` are catalog entries in
-> `ebus_standard`. The gateway NM runtime consumes catalog metadata to
-> emit broadcasts and drive responder replies.
-> After M4c2 merges, no hand-coded `FF` command handler survives in the
-> gateway.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+`NMInit/NMReset/NMNormal`, target configuration, cycle-time monitoring,
+self-monitoring, status chart, net status, and start flag remain owned
+by the gateway runtime as designed in the locked NM plan.
+`0xFF 00/01/02/03/04/05/06` and `07 FF` are catalog entries in
+`ebus_standard`. The gateway NM runtime consumes catalog metadata to
+emit broadcasts and drive responder replies.
+After M4c2 merges, no hand-coded `FF` command handler survives in the
+gateway.
 
 This M0 doc set adds these extension points:
 
@@ -83,8 +69,7 @@ This M0 doc set adds these extension points:
 
 ### Current State
 
-The existing NM docs were produced by the
-`ebus-good-citizen-network-management` plan and merged before this
+The existing NM docs were produced by the NM plan and merged before the
 `ebus_standard` plan. They remain normative and are not rewritten in
 M0_DOC_GATE.
 

@@ -2,8 +2,6 @@
 
 Status: Normative (lock artifact)
 Milestone: M4B_read_decode_lock
-Plan reference: `ebus-standard-l7-services-w16-26.implementing/00-canonical.md`
-Canonical SHA-256: `9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`
 Gateway anchor commit: `92fb98cc` (helianthus-ebusgateway#505, merged 2026-04-19)
 Consult: cruise-consult dual-vendor (Claude + Codex), 2 rounds, joint verdict
 `option_a_prime` / `option_d_decode_scaffold_lock_with_reserved_typed_decode`
@@ -98,7 +96,7 @@ their locked semantics:
 | `meta.contract.minor` | integer | `0` at this lock; MAY increment per §6 |
 | `meta.consistency.mode` | string | `"LIVE"` (enum; see §1.3) |
 | `meta.consistency.catalog_version` | string | SemVer of the `ebus_standard` catalog emitted for this response |
-| `meta.consistency.plan_sha256` | string | Canonical plan SHA-256 (lower-hex, 64 chars) |
+| `meta.consistency.plan_sha256` | string | SHA-256 (lower-hex, 64 chars) anchoring the catalog; see §5 |
 | `meta.data_timestamp` | string | RFC 3339 UTC timestamp at response-assembly time |
 | `meta.data_hash` | string | Canonical-JSON SHA-256 of `data` per §1.4 |
 
@@ -337,8 +335,8 @@ Every response from every covered surface MUST include:
 
 - `meta.consistency.catalog_version` — SemVer of the `ebus_standard`
   catalog used to assemble the response.
-- `meta.consistency.plan_sha256` — SHA-256 of the canonical plan
-  anchoring the catalog.
+- `meta.consistency.plan_sha256` — SHA-256 anchoring the catalog. The
+  golden fixtures of the covered surfaces carry its value.
 
 These fields are locked as mandatory; omission is a contract
 violation. Consumers MAY key cache invalidation off the pair
@@ -474,4 +472,4 @@ not as closed enums, to preserve forward-compat.
   lock document.
 - Supersedes: nothing (first M4B artifact).
 - Amendment policy: any change violating §1–§5 or §7 requires a new
-  locked-plan amendment per the Helianthus execution-plan protocol.
+  locked-plan amendment.

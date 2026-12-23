@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The [`ebus_standard` pages](architecture/ebus-standard/README.md) state their
+  rules as their own text, and these pages and the startup, adapter-direct,
+  proxy, local-target, address-table and B503 routing pages no longer link to
+  the retired plans repository. The checks read it only for the published Modbus
+  contract, and the eeBUS documentation checks are pinned to the revision that
+  no longer needs it. One plan name left the address-taxonomy block, so its
+  pinned hash is recomputed.
+
 - The pages that describe B524 writes agree that the regulator decides about a
   write: its reply and the readback are the result. The attribute byte of a
   reply and the description record of a setting are information and forbid no

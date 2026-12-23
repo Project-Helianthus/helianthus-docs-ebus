@@ -998,30 +998,6 @@
     {
       "source": "docs/platform/modbus-foundation-profile-contract-v1.md",
       "target": "./modbus-multivendor-boundaries.md"
-    },
-    {
-      "source": "architecture/startup-admission-and-discovery.md",
-      "target": "../../helianthus-execution-plans/startup-admission-discovery-w17-26.locked/00-canonical.md"
-    },
-    {
-      "source": "architecture/startup-admission-and-discovery.md",
-      "target": "../../helianthus-execution-plans/startup-admission-discovery-w17-26.locked/10-scope-and-problem.md"
-    },
-    {
-      "source": "architecture/startup-admission-and-discovery.md",
-      "target": "../../helianthus-execution-plans/startup-admission-discovery-w17-26.locked/11-milestones-and-coordination.md"
-    },
-    {
-      "source": "architecture/startup-admission-and-discovery.md",
-      "target": "../../helianthus-execution-plans/startup-admission-discovery-w17-26.locked/12-decision-matrix.md"
-    },
-    {
-      "source": "architecture/startup-admission-and-discovery.md",
-      "target": "../../helianthus-execution-plans/startup-admission-discovery-w17-26.locked/13-configuration-and-acceptance.md"
-    },
-    {
-      "source": "architecture/atr/README.md",
-      "target": "../../../helianthus-execution-plans/address-table-registry-w19-26.locked/00-canonical.md"
     }
   ],
   "reference_link_texts": [

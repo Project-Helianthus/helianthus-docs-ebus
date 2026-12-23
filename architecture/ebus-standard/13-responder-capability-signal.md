@@ -2,16 +2,13 @@
 
 Status: Normative (lock artifact)
 Milestone: M4D_responder_capability_lock
-Plan reference: `ebus-standard-l7-services-w16-26.implementing/00-canonical.md`
-Canonical SHA-256: `9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`
 Gateway anchor commit: `547fd4ed` (helianthus-ebusgateway#509, merged 2026-04-19)
 Depends on: M4B semantic lock — [`11-m4b-semantic-lock.md`](./11-m4b-semantic-lock.md)
             (§6.2 additive `meta.*` policy, §7.3 forward-compat conformance)
 Depends on: M4c2 producer — `helianthus-ebusgateway/mcp/ebus_standard/responder_capability.go`
-Supersedes (shape + invariants only): `helianthus-execution-plans/ebus-standard-l7-services-w16-26.implementing/decisions/m4b2-responder-go-no-go.md`
-§4.2 + §4.3 + §4.4 (execution-plans#17 @ `567a6798`). The M4b2 decision
-doc remains authoritative for rationale, stage gating (§6), residual risks
-(§8), and no-go fallback (§7). This chapter is the authoritative **wire
+Supersedes (shape + invariants only): the M4b2 forward specification of this
+signal (§11). Its rationale, stage gating, residual risks and no-go fallback
+conditions are not part of this contract. This chapter is the authoritative **wire
 contract** from merge of gateway `547fd4ed` onward.
 
 ## Purpose
@@ -21,9 +18,9 @@ This chapter freezes the exact shape, invariants, and consumer rule of the
 four M4B-locked surfaces (`services.list`, `commands.list`, `command.get`,
 `decode`) at `meta.contract.minor = 1`.
 
-The M4b2 decision doc §4 framed this signal as **forward specification**
-— a producer target that would become a wire contract "once the gateway
-actually emits it on the wire." That condition is now satisfied:
+This signal was first framed as a **forward specification**: a producer
+target that would become a wire contract once the gateway actually emits it
+on the wire. That condition is now satisfied:
 helianthus-ebusgateway#509 (squash `547fd4ed`) bumped
 `EnvelopeContractMinor` from `0` to `1` and wired the capability signal
 into `mcp/ebus_standard/envelope.go::NewEnvelope`. This chapter ratifies
@@ -249,7 +246,7 @@ Locked semantics:
   permanently.
 - `timing_unavailable` — reserved for a future runtime determination that
   a viable transport cannot meet the eBUS target-response window under
-  live-bus conditions (M4c1 no-go fallback per M4b2 §7.1.1). No active
+  live-bus conditions (the M4c1 no-go fallback). No active
   production emission at v1.1.
 - `transport_mux_bypass` — emitted at runtime when the canonical protocol
   is `ENH` or `ENS` but the live transport instance does NOT satisfy
@@ -483,23 +480,19 @@ this chapter adds the responder-subtree-specific coverage.
 
 ## §11 — Supersedes
 
-This chapter supersedes, for wire-contract purposes only, the
-forward-specification framing of:
+This chapter supersedes, for wire-contract purposes only, the M4b2 forward
+specification of the signal. Location (§1), shape (§2), invariants (§3) and
+consumer rule (§4) are held by this chapter.
 
-- `helianthus-execution-plans/ebus-standard-l7-services-w16-26.implementing/decisions/m4b2-responder-go-no-go.md`
-  §4.1 (Location), §4.2 (Shape), §4.3 (Consumer rule), §4.4 (Invariants).
+The other subjects of that specification stand as follows:
 
-The M4b2 decision doc remains authoritative for:
-
-- §1 (Verdict) and §2 (Rationale).
-- §3 (Per-transport scope matrix).
-- §5 (Policy-module integration and sentinel separation).
-- §6 (Stage gating: M4c1, M4c2, M4D, M5, M5b).
-- §7 (No-go fallback conditions).
-- §8 (Residual risks).
-- §9 (Decision process audit).
-- §4.5 (v1.minor additive justification — informative since this
-  chapter ratifies the claim).
+- Per-transport scope: §2 and §5.
+- Policy-module integration and sentinel separation: §8.
+- The no-go fallback reason `timing_unavailable`: §5.2.
+- The v1.minor additive justification: §7.
+- Its verdict, rationale, stage gating, further no-go fallback conditions,
+  residual risks and decision-process audit are not part of this contract and
+  are not restated here.
 
 ## §12 — Sign-off
 
@@ -514,5 +507,5 @@ The M4b2 decision doc remains authoritative for:
   invariants only — see §11).
 - Amendment policy: any change violating §§1–5 or §8 invariants, or
   narrowing any of the locked-open enums, requires a new locked-plan
-  amendment per the Helianthus execution-plan protocol. Additive enum
+  amendment. Additive enum
   expansions ship under `contract.minor` bumps per §6.2.

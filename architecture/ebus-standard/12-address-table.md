@@ -15,8 +15,7 @@ Table owner: `helianthus-docs-ebus`
 ## Rename note
 
 This chapter was previously named `12-source-address-table.md` and is renamed
-`12-address-table.md` under Phase C of plan
-`address-table-registry-w19-26.locked`. The v1 source-address table block
+`12-address-table.md` under Phase C. The v1 source-address table block
 below is preserved byte-for-byte; its hash is unchanged. The new sections are
 additive and have their own anchor and hash.
 
@@ -364,7 +363,7 @@ Operator-confirmed and spec-pinned (line cites refer to
   registry types.
 - It is NOT a free-use marker. Free-use lives in the v1 `Free-use` column.
 - It is NOT a verification-state field. Verification state lives in the
-  registry `AddressSlot` (plan `address-table-registry-w19-26.locked`).
+  registry `AddressSlot`.
 
 ### Wire-level vs gateway-side enforcement
 
@@ -643,7 +642,7 @@ this one are frozen for a release). Phase C M-C0 acceptance requires the
 hash recorded here to match the script output bit-for-bit.
 
 Normalized hash:
-`c19124aca8b42c1dcae659c37e7b21b20a4538dc7bc2bd785b5643b3f70503cc`
+`d0855cd7195a014a804d377ddebf26fb9f9a0b5143c19e3bf39d94ec8b2ecdcb`
 
 Computed from this file post-operator-freeze (Phase C M-C0 close;
 hash recomputed under PR #297 thread `PRRT_kwDORGW9z86ATOzD`
@@ -667,9 +666,6 @@ independently against this file.
 
 ## Cross-References
 
-- `helianthus-execution-plans/address-table-registry-w19-26.locked/14-phase-c-frame-type-transport.md`
-  for the milestone breakdown that delivers `AddressClass`, `FrameType`,
-  `RawTransport.Send(ft, ...)`, and `ValidateFrameAddressing`.
 - `helianthus-docs-ebus/architecture/atr/03-ack-nack-insertion-rules.md` for
   the dual-meaning context of `0xFF` (Master at frame start vs NACK in ACK
   position) referenced by AD04.

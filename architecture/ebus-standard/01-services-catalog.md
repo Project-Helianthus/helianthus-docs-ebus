@@ -1,8 +1,6 @@
 # ebus_standard Services Catalog
 
 Status: Normative
-Plan reference: ebus-standard-l7-services-w16-26.locked/00-canonical.md
-Canonical SHA-256: 9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305
 
 ## Scope
 
@@ -15,24 +13,18 @@ See [registry catalog metadata and callable capability](../vaillant-plane-capabi
 for the five-property boundary, synthetic metadata example and separate passive
 and active B516 shapes.
 
-The locked plan states:
+Services in `ebus_standard` first lock baseline:
 
-> Services in `ebus_standard` first lock baseline:
->
-> - `0x03` Service Data
-> - `0x05` Burner Control
-> - `0x07` System Data (includes `0x04` Identification and optional `0x03` /
->   `0x05` capability discovery)
-> - `0x08` Controller-to-Controller
-> - `0x09` Memory Server
-> - `0x0F` Test Commands
-> - `0xFE` General Broadcast
-> - `0xFF` Network Management (including `FF 00`, `FF 01`, `FF 02`, `FF 03`,
->   `FF 04`, `FF 05`, `FF 06`)
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+- `0x03` Service Data
+- `0x05` Burner Control
+- `0x07` System Data (includes `0x04` Identification and optional `0x03` /
+  `0x05` capability discovery)
+- `0x08` Controller-to-Controller
+- `0x09` Memory Server
+- `0x0F` Test Commands
+- `0xFE` General Broadcast
+- `0xFF` Network Management (including `FF 00`, `FF 01`, `FF 02`, `FF 03`,
+  `FF 04`, `FF 05`, `FF 06`)
 
 `safety_class` values are defined in
 [`05-execution-safety.md`](./05-execution-safety.md). These classifications

@@ -8,14 +8,14 @@
 # Hard-fails (exit 1) on mismatch — any edit to those blocks requires
 # recompute + pin update in the same PR.
 #
-# Decision references: AD25, AD26, AD27 of locked plan
-# address-table-registry-w19-26 / Phase C / M-C0_DOC_SPEC.
+# Decision references: AD25, AD26, AD27 of
+# architecture/ebus-standard/12-address-table.md / Phase C / M-C0_DOC_SPEC.
 
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DOC_PATH="${REPO_ROOT}/architecture/ebus-standard/12-address-table.md"
-EXPECTED_HASH="c19124aca8b42c1dcae659c37e7b21b20a4538dc7bc2bd785b5643b3f70503cc"
+EXPECTED_HASH="d0855cd7195a014a804d377ddebf26fb9f9a0b5143c19e3bf39d94ec8b2ecdcb"
 
 if [[ ! -f "${DOC_PATH}" ]]; then
   echo "ERROR: address-table doc not found at ${DOC_PATH}" >&2

@@ -258,7 +258,6 @@ before merge for this workstream. That validation remains tracked as a deferred
 follow-up in:
 
 - `FOLLOWUP-01` docs lane: [Project-Helianthus/helianthus-docs-ebus#241](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/241)
-- execution-plan lane: [Project-Helianthus/helianthus-execution-plans#7](https://github.com/Project-Helianthus/helianthus-execution-plans/issues/7)
 
 ## Privacy and secrets
 

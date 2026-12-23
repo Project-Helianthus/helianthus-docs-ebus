@@ -1,13 +1,14 @@
 # Startup Admission and Discovery Pipeline
 
 Status: Normative; source-selection semantics superseded by SAS-01
-Plan reference:
-[startup-admission-discovery-w17-26.locked/00-canonical.md](../../helianthus-execution-plans/startup-admission-discovery-w17-26.locked/00-canonical.md)
-(`Canonical-SHA256:
-345445f1cedfc21e6c35d6e0f21513979fbf7ff3a520978932f0dd82e65c1b3d`)
 
 SAS-01 update:
-`source-address-selection-admission.locked` supersedes this document wherever
+The current source-selection rule is held by `SourceAddressSelector` in
+`helianthus-ebusgo`,
+[`protocol/source_address_selection.go`](https://github.com/Project-Helianthus/helianthus-ebusgo/blob/main/protocol/source_address_selection.go),
+and the standard source-address table is on
+[eBUS Address Table](./ebus-standard/12-address-table.md).
+Source-address selection admission (SAS-01) supersedes this document wherever
 it describes `JoinBus`, `Joiner`, `JoinConfig`, `JoinResult`,
 `admission_path_selected`, forced selection, or fixed-source override as current
 startup authority. Those terms remain here only as history for the W17-26
@@ -138,9 +139,10 @@ startup burst band.
 ### 1.4 Parent-Plan Relationship
 
 This plan package is the narrow-scope execution of `ISSUE-GW-JOIN-01`
-from the maintenance plan
-`ebus-good-citizen-network-management.maintenance`. The parent remains
-authoritative for the broader NM initiative. This document extracts the
+from the NM maintenance plan. The parent remains authoritative for the
+broader NM initiative, and its pages are [nm-model.md](./nm-model.md),
+[nm-discovery.md](./nm-discovery.md) and
+[nm-participant-policy.md](./nm-participant-policy.md). This document extracts the
 startup-admission and discovery-specific subset needed by this cruise
 run and makes it independently reviewable under the docs gate for issue
 `Project-Helianthus/helianthus-docs-ebus#286`.
@@ -1189,13 +1191,9 @@ transport capability discussion in
 <a id="references"></a>
 ## 11. References
 
-### 11.1 Primary Plan Artifacts
+### 11.1 Owning Issue
 
-- [startup-admission-discovery-w17-26.locked/00-canonical.md](../../helianthus-execution-plans/startup-admission-discovery-w17-26.locked/00-canonical.md)
-- [startup-admission-discovery-w17-26.locked/10-scope-and-problem.md](../../helianthus-execution-plans/startup-admission-discovery-w17-26.locked/10-scope-and-problem.md)
-- [startup-admission-discovery-w17-26.locked/11-milestones-and-coordination.md](../../helianthus-execution-plans/startup-admission-discovery-w17-26.locked/11-milestones-and-coordination.md)
-- [startup-admission-discovery-w17-26.locked/12-decision-matrix.md](../../helianthus-execution-plans/startup-admission-discovery-w17-26.locked/12-decision-matrix.md)
-- [startup-admission-discovery-w17-26.locked/13-configuration-and-acceptance.md](../../helianthus-execution-plans/startup-admission-discovery-w17-26.locked/13-configuration-and-acceptance.md)
+- [Project-Helianthus/helianthus-docs-ebus#286](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/286)
 
 ### 11.2 Existing Normative Docs
 

@@ -5,7 +5,6 @@
 <!-- legacy-role-mapping:end -->
 
 Status: Accepted (v0.4.0)
-Plan package: [gateway-embedded-proxy](https://github.com/Project-Helianthus/helianthus-execution-plans)
 
 This document defines the canonical architecture of the gateway-embedded adapter
 multiplexer introduced in v0.4.0, which replaces the separate proxy for
@@ -481,4 +480,3 @@ verified results:
 
 - Implementation: `helianthus-ebusgateway/internal/adaptermux/`
 - Migration guide: [`../deployment/adapter-direct-migration.md`](../deployment/adapter-direct-migration.md)
-- Execution plan: `helianthus-execution-plans/gateway-embedded-proxy`

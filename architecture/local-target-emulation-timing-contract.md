@@ -1,6 +1,6 @@
 # Local Target Emulation Timing Contract
 
-Status: Accepted (M4 docs lane for [EPIC #5](https://github.com/Project-Helianthus/helianthus-execution-plans/issues/5), issue [#239](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/239))
+Status: Accepted (M4 docs lane, issue [#239](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/239))
 
 This document defines the timing contract for local target emulation in the adapter proxy.
 
@@ -57,13 +57,11 @@ Rationale:
 Strict timing fidelity claims for local target emulation remain conditional.
 
 - current implementation milestones may merge without on-site hardware proof,
-- strict claims remain pending until passive validation is executed in the deferred ESERA follow-up lane ([docs #241](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/241), [plans #7](https://github.com/Project-Helianthus/helianthus-execution-plans/issues/7)).
+- strict claims remain pending until passive validation is executed in the deferred ESERA follow-up lane ([docs #241](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/241)).
 
 Until that passive validation is complete, generic external child-backed local responder behavior is considered experimental and not timing-faithful by default.
 
 ## References
 
 - Proxy wire-semantics decisions: [`./proxy-wire-semantics.md`](./proxy-wire-semantics.md)
-- EPIC: [Project-Helianthus/helianthus-execution-plans#5](https://github.com/Project-Helianthus/helianthus-execution-plans/issues/5)
-- Execution plan package: [Project-Helianthus/helianthus-execution-plans#6](https://github.com/Project-Helianthus/helianthus-execution-plans/issues/6)
 - Deferred passive validation lane: [Project-Helianthus/helianthus-docs-ebus#241](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/241)

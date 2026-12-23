@@ -1,7 +1,6 @@
 # Proxy Wire-Semantics Decisions
 
-Status: Accepted (M0 decision lock for [EPIC #5](https://github.com/Project-Helianthus/helianthus-execution-plans/issues/5))
-Plan package: [PLAN-01 #6](https://github.com/Project-Helianthus/helianthus-execution-plans/issues/6)
+Status: Accepted (M0 decision lock)
 
 This document defines the canonical scheduling and timing semantics for proxy-mediated shared eBUS access.
 
@@ -61,7 +60,5 @@ The detailed local target contract is defined in [`architecture/local-target-emu
 
 ## References
 
-- EPIC: [Project-Helianthus/helianthus-execution-plans#5](https://github.com/Project-Helianthus/helianthus-execution-plans/issues/5)
-- Execution plan package: [Project-Helianthus/helianthus-execution-plans#6](https://github.com/Project-Helianthus/helianthus-execution-plans/issues/6)
 - Local target timing contract: [`./local-target-emulation-timing-contract.md`](./local-target-emulation-timing-contract.md)
 - Matrix runbook: [`../development/smoke-matrix.md`](../development/smoke-matrix.md)

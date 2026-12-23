@@ -2,13 +2,10 @@
 
 Status: Normative
 Milestone: M0_DOC_GATE
-Plan reference: ebus-standard-l7-services-w16-26.locked/00-canonical.md
-Canonical SHA-256: 9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305
 
 ## Completion status
 
-The first-delivery `ebus_standard` L7 namespace plan (cruise-run meta
-`Project-Helianthus/helianthus-execution-plans#14`) completed 2026-04-20
+The first delivery of the `ebus_standard` L7 namespace completed 2026-04-20
 with 17 milestones merged. Transport matrix:
 `helianthus-ebusgateway/matrix/M6a-transport-matrix.md` (anchor commit
 `686dfaf0`, helianthus-ebusgateway#514). BENCH-REPLACE operator
@@ -19,17 +16,11 @@ follow-up: pending (matrix §7 status `PLACEHOLDER`).
 This directory freezes the first normative documentation set for the
 Helianthus `ebus_standard` Layer 7 provider namespace.
 
-The locked plan states:
-
-> `ebus_standard` is a new L7 provider namespace for Helianthus that carries the
-> official eBUS Application Layer standard services. It is a cross-vendor,
-> catalog-driven surface applicable to any eBUS-conformant device. It runs in
-> parallel with the existing Vaillant `0xB5` provider namespace and does not
-> reuse Vaillant-specific logic.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+`ebus_standard` is a new L7 provider namespace for Helianthus that carries the
+official eBUS Application Layer standard services. It is a cross-vendor,
+catalog-driven surface applicable to any eBUS-conformant device. It runs in
+parallel with the existing Vaillant `0xB5` provider namespace and does not
+reuse Vaillant-specific logic.
 
 ## Index
 
