@@ -4,11 +4,11 @@ This page documents the startup behavior for semantic data publication in `helia
 
 Goal: publish deterministic semantic data during startup without pretending cached values are live.
 
-Vocabulary: on this page a plane, or MCP semantic plane, is a gateway data
-family, the payload of one `ebus_v1_semantic_*` tool such as `zones` or `dhw`.
-It is not a plane, a lens or a target projection of the
-[common semantic contract](https://github.com/Project-Helianthus/helianthus-docs-semantic/blob/main/api/v1/graph.md),
-and no tool or field name changes.
+Vocabulary: on this page a plane, or MCP semantic plane, is one data family of
+the eBUS driver, an attribute of the driver namespace `ebusreg` such as
+`query.zones` or `query.dhw`. It is not a plane, a lens or a target projection
+of the
+[common semantic contract](https://github.com/Project-Helianthus/helianthus-docs-semantic/blob/main/api/v1/graph.md).
 
 ## State Machine
 

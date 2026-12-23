@@ -15,9 +15,9 @@ Energy data arrives via two paths:
 
 The merge store, its `climate` usage, the register-over-broadcast precedence
 and the public two-slot form below serve one target: the gateway's
-`EnergyTotals` public form, which GraphQL `energy_totals`, the MCP tool
-`ebus_v1_semantic_energy_totals_get`, the portal and the energy plane of the
-MCP semantic snapshot read through one provider call. They are that target's
+`EnergyTotals` public form, which GraphQL `energy_totals`, the driver record
+`query.energy_totals` (read with `driver_member_get`), the portal and the energy
+plane of the MCP semantic snapshot read through one provider call. They are that target's
 projection and its loss. They are not the form in which energy values reach
 the common model.
 
@@ -200,7 +200,7 @@ Live readers are not served the cached copy. Every live resolver calls the provi
 
 **Proven — merged gateway behavior.** The null publication, its scope and the refresh timing below are taken from the merged gateway changes [gateway #1524](https://github.com/Project-Helianthus/helianthus-gateway/issues/1524), [gateway #1525](https://github.com/Project-Helianthus/helianthus-gateway/issues/1525) and [gateway #1526](https://github.com/Project-Helianthus/helianthus-gateway/issues/1526), and from the gateway run sheet `docs/testing/site-without-controller-run-sheet.md`; the behavior on a physical installation without a controller is **Unknown** beyond that run sheet.
 
-GraphQL `energy_totals`, the MCP energy totals tool (`ebus_v1_semantic_energy_totals_get`) and the energy plane of the MCP semantic snapshot are null until the energy merge store has accepted its first point; no projection of `0` values with provenance `none` is published before it. From the first accepted point on, the per-slot projection, its `0`/`none` placeholders and its freshness metadata apply as described above, also after the store prunes points. Energy is not persisted, so after every gateway restart the plane is null until the first accepted energy point (the first energy refresh comes up to 5 minutes after start with the defaults). On a bus with a heat source and no system controller no B524 register is read; energy broadcasts remain an independent input, so a valid accepted energy broadcast makes the plane non-null without any register read; on such a bus with no accepted energy broadcast no energy point is accepted and the plane stays null. Merge rules, provenance values and retention are unchanged.
+GraphQL `energy_totals`, the MCP read of the energy totals (the driver record `query.energy_totals`) and the energy plane of the MCP semantic snapshot are null until the energy merge store has accepted its first point; no projection of `0` values with provenance `none` is published before it. From the first accepted point on, the per-slot projection, its `0`/`none` placeholders and its freshness metadata apply as described above, also after the store prunes points. Energy is not persisted, so after every gateway restart the plane is null until the first accepted energy point (the first energy refresh comes up to 5 minutes after start with the defaults). On a bus with a heat source and no system controller no B524 register is read; energy broadcasts remain an independent input, so a valid accepted energy broadcast makes the plane non-null without any register read; on such a bus with no accepted energy broadcast no energy point is accepted and the plane stays null. Merge rules, provenance values and retention are unchanged.
 
 ## Thread Safety
 
@@ -265,5 +265,5 @@ An earlier gateway revision attempted B5/16 register reads from the boiler-famil
 - Integration: `graphql/semantic_live.go` (`applyEnergyPoint`)
 - Broadcast date mapping: `graphql/semantic_live.go` (`matchesToday`)
 - Dated keys and slot projection: `graphql/energy_merge.go` (`energyWindowKey`, `energySlotFor`, `energyLifetimeKey`); `graphql/semantic_live.go` (`EnergyWindowKey`, `EnergyLifetimeKey`)
-- Register ingestion: `cmd/gateway/semantic_vaillant.go` (`refreshEnergy`, `readEnergyRegister`)
+- Register ingestion: helianthus-ebusreg [`driver/vaillant/owner/semantic_vaillant_energy.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/owner/semantic_vaillant_energy.go) (`refreshEnergy`, `readEnergyRegister`)
 - Energy register table: `helianthus-ebus-vaillant-productids` (register addresses 0x4E–0x5D)

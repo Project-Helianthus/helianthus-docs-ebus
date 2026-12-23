@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The architecture pages of the Vaillant heating values say where each value is
+  read and published today: the feed of the eBUS driver, the element, unit and
+  subject of the registry, what stays native and where a client reads it. The
+  [B524 semantic mapping](architecture/b524-semantic-mapping.md#semreg-publication)
+  has one row for each published register. Links follow the driver files, the
+  renamed catalog files and the adapter tests to their current repositories, and
+  removed MCP tool names give way to the generic graph reads and the driver
+  namespace.
+
 - The pages that describe B524 writes agree that the regulator decides about a
   write: its reply and the readback are the result. The attribute byte of a
   reply and the description record of a setting are information and forbid no
