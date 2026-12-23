@@ -1,8 +1,6 @@
 # Execution Safety Policy
 
 Status: Normative
-Plan reference: ebus-standard-l7-services-w16-26.locked/00-canonical.md
-Canonical SHA-256: 9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305
 
 ## Safety Classes
 
@@ -22,19 +20,13 @@ invoked.
 
 ## Default-Deny Policy
 
-The locked plan states:
-
-> `rpc.invoke` accepts `read_only_safe` and `read_only_bus_load`.
-> `rpc.invoke` default-denies `mutating`, `destructive`, `broadcast`,
-> `memory_write`.
-> Default-deny applies to any user-facing caller and to every internal
-> caller EXCEPT a single named caller context
-> `caller_context=system_nm_runtime` that carries a compile-time
-> whitelist.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+`rpc.invoke` accepts `read_only_safe` and `read_only_bus_load`.
+`rpc.invoke` default-denies `mutating`, `destructive`, `broadcast`,
+`memory_write`.
+Default-deny applies to any user-facing caller and to every internal
+caller EXCEPT a single named caller context
+`caller_context=system_nm_runtime` that carries a compile-time
+whitelist.
 
 For user-facing `rpc.invoke`, safety-class acceptance is necessary but
 not sufficient. The catalog identity must also be a user-requestable
@@ -43,18 +35,12 @@ user-requestable merely because they are read-only.
 
 ## Single Policy Function
 
-The locked plan states:
-
-> One shared execution-policy module is consulted by `rpc.invoke`,
-> generated provider methods, and the NM runtime.
-> All three call the same policy function with the caller context.
-> Tests prove denial parity: direct provider invocation and MCP
-> `rpc.invoke` deny identical sets by default; the `system_nm_runtime`
-> whitelist is honoured only from the NM runtime call site.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+One shared execution-policy module is consulted by `rpc.invoke`,
+generated provider methods, and the NM runtime.
+All three call the same policy function with the caller context.
+Tests prove denial parity: direct provider invocation and MCP
+`rpc.invoke` deny identical sets by default; the `system_nm_runtime`
+whitelist is honoured only from the NM runtime call site.
 
 ### Policy Module (Single Source)
 
@@ -78,22 +64,17 @@ is implemented.
 
 ## system_nm_runtime Whitelist
 
-The locked plan states:
+The `system_nm_runtime` whitelist is keyed by the full catalog identity
+tuple (see [`00-namespace.md`](./00-namespace.md#catalog-identity-key)).
+The whitelist in first delivery is exactly:
 
-> The `system_nm_runtime` whitelist is keyed by the full catalog identity
-> tuple (see §3). The whitelist in first delivery is exactly:
->
-> - `0xFF 00` broadcast (NM reset status on join/reset)
-> - `0xFF 02` broadcast (NM failure signal)
-> - `0xFF 03` responder (net status)
-> - `0xFF 04` responder (monitored participants)
-> - `0xFF 05` responder (failed nodes)
-> - `0xFF 06` responder (required services)
-> - `0x07 FF` broadcast (sign of life, cadence-floor gated)
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+- `0xFF 00` broadcast (NM reset status on join/reset)
+- `0xFF 02` broadcast (NM failure signal)
+- `0xFF 03` responder (net status)
+- `0xFF 04` responder (monitored participants)
+- `0xFF 05` responder (failed nodes)
+- `0xFF 06` responder (required services)
+- `0x07 FF` broadcast (sign of life, cadence-floor gated)
 
 The whitelist entries below are exact variants. Matching by PB/SB alone
 is forbidden.
@@ -119,14 +100,8 @@ Adjacent variants with the same PB/SB remain denied unless their full
 
 ## Audit Requirement
 
-The locked plan states:
-
-> Audit: every allowed invocation in `system_nm_runtime` is logged with
-> catalog identity, caller, timestamp, and outcome.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+Audit: every allowed invocation in `system_nm_runtime` is logged with
+catalog identity, caller, timestamp, and outcome.
 
 The structured audit log record MUST include at least:
 
@@ -142,15 +117,9 @@ The structured audit log record MUST include at least:
 
 ## No Runtime Widening
 
-The locked plan states:
-
-> Widening the whitelist, adding caller contexts, or exposing
-> mutating/destructive/broadcast/memory-write surfaces via GraphQL is a
-> new locked-plan decision, not a code change.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+Widening the whitelist, adding caller contexts, or exposing
+mutating/destructive/broadcast/memory-write surfaces via GraphQL is a
+new locked-plan decision, not a code change.
 
 The first-delivery whitelist is a compile-time constant. Configuration,
 operator commands, feature flags, environment variables, registry
@@ -158,7 +127,7 @@ records, and portal state MUST NOT widen it at runtime.
 
 ## Runtime Enforcement
 
-Milestone reference: `M3_PROVIDER` (canonical plan, see "Milestone Plan").
+Milestone reference: `M3_PROVIDER`.
 
 The policy described above is realised at runtime by the generic
 `ebus_standard` provider delivered in `helianthus-ebusreg`. Runtime

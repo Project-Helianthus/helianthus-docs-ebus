@@ -97,7 +97,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: Project-Helianthus/helianthus-docs-eebus
-          ref: 0b48b84430d4ff4a5cdf9740dc402af544820f8f
+          ref: 404a10332642819b8f6de4bba9f62ce31181d5d4
           path: checkouts/docs-eebus
           clean: true
           persist-credentials: false
@@ -115,15 +115,6 @@ jobs:
           repository: Project-Helianthus/helianthus-docs-eebus
           ref: cedf238e34f879815ba773e9cd76b2b31c2822a3
           path: checkouts/m625-docs-eebus
-          clean: true
-          persist-credentials: false
-
-      - name: Checkout M6.25 execution-plan source
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          repository: Project-Helianthus/helianthus-execution-plans
-          ref: fb384ab57d79f0020c54d2c66416e8a7666f0ceb
-          path: checkouts/m625-execution-plans
           clean: true
           persist-credentials: false
 
@@ -200,7 +191,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C checkouts/docs rev-parse HEAD)" = "ff8fccc7d5fbcbfe1e156fce302549d04a2f6228"
-          test "$(git -C checkouts/docs-eebus rev-parse HEAD)" = "0b48b84430d4ff4a5cdf9740dc402af544820f8f"
+          test "$(git -C checkouts/docs-eebus rev-parse HEAD)" = "404a10332642819b8f6de4bba9f62ce31181d5d4"
           test "$(git -C checkouts/docs-ebus-pin rev-parse HEAD)" = "977614c944cd685bef75b5b12148e1110ed7653a"
           if [[ "${EVENT_NAME}" == "pull_request" ]]; then
             test "$(git -C checkouts/docs-ebus rev-parse HEAD)" = "${PR_HEAD_SHA}"
@@ -548,7 +539,6 @@ jobs:
           MODBUS_PRIOR_ROOT: ${{ github.event_name == 'pull_request' && format('{0}/checkouts/docs-ebus-base', github.workspace) || '' }}
           M625_TRUSTED_BASE_ROOT: ${{ github.workspace }}/checkouts/m625-trusted-base
           PLATFORM_M625_DOCS_EEBUS_ROOT: ${{ github.workspace }}/checkouts/m625-docs-eebus
-          PLATFORM_M625_EXECUTION_PLANS_ROOT: ${{ github.workspace }}/checkouts/m625-execution-plans
           # Empty unless the classification step above ran for this pull request.
           CI_UNCHANGED_SUITES: ${{ steps.suite_inputs.outputs.unchanged }}
           # A same-repository pull request skips only tests/test_runtime_control_contract.py

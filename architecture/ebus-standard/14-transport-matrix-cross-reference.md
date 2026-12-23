@@ -2,8 +2,6 @@
 
 Status: Normative (pointer chapter)
 Milestone: M6b_docs_publication_and_closeout
-Plan reference: `ebus-standard-l7-services-w16-26.implementing/00-canonical.md`
-Canonical SHA-256: `9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`
 Gateway anchor commit: `686dfaf0` (helianthus-ebusgateway#514, merged 2026-04-19)
 
 ## Purpose

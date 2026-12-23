@@ -2,8 +2,6 @@
 
 Status: Normative
 Milestone: M3_PROVIDER
-Plan reference: ebus-standard-l7-services-w16-26.implementing/00-canonical.md
-Canonical SHA-256: 9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305
 
 ## Purpose
 
@@ -15,18 +13,12 @@ documents (`00-namespace.md`, `05-execution-safety.md`,
 how its shape is protected against drift, and how it can be disabled
 in production without a rebuild.
 
-The canonical plan states:
-
-> `ebus_standard` is a new L7 provider namespace for Helianthus that
-> carries the official eBUS Application Layer standard services. It is
-> a cross-vendor, catalog-driven surface applicable to any
-> eBUS-conformant device. It runs in parallel with the existing
-> Vaillant `0xB5` provider namespace and does not reuse
-> Vaillant-specific logic.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.implementing/00-canonical.md`,
-SHA-256 `9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+`ebus_standard` is a new L7 provider namespace for Helianthus that
+carries the official eBUS Application Layer standard services. It is
+a cross-vendor, catalog-driven surface applicable to any
+eBUS-conformant device. It runs in parallel with the existing
+Vaillant `0xB5` provider namespace and does not reuse
+Vaillant-specific logic.
 
 ## Provider Surface
 

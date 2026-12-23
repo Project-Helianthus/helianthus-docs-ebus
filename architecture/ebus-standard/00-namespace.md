@@ -1,21 +1,13 @@
 # ebus_standard Namespace
 
 Status: Normative
-Plan reference: ebus-standard-l7-services-w16-26.locked/00-canonical.md
-Canonical SHA-256: 9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305
 
 ## Namespace Boundary
 
-The locked plan states:
-
-> `ebus_standard` sits strictly above `protocol.Frame`. Framing, CRC, escaping,
-> and bus-transaction behaviour are unchanged. Device identification
-> (`0x07 0x04`) is a catalog entry in this namespace, not a hand-coded path in
-> scan/identity code.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+`ebus_standard` sits strictly above `protocol.Frame`. Framing, CRC, escaping,
+and bus-transaction behaviour are unchanged. Device identification
+(`0x07 0x04`) is a catalog entry in this namespace, not a hand-coded path in
+scan/identity code.
 
 `ebus_standard` is therefore an L7 semantic provider only. It does not
 alter frame construction, CRC validation, ACK/NACK handling, escaping,
@@ -37,17 +29,11 @@ the sender is unknown, non-Vaillant, or has no confirmed `DeviceInfo`.
 
 ## Provider Separation
 
-The locked plan states:
-
-> `ebus_standard` is cross-vendor and must not contain any
-> Vaillant-specific logic.
-> Vaillant `0xB5` remains a parallel, unchanged namespace.
-> Shared L7 primitives, registry lookup, MCP envelope helpers, and method
-> identifiers are namespace-isolated with explicit tests.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+`ebus_standard` is cross-vendor and must not contain any
+Vaillant-specific logic.
+Vaillant `0xB5` remains a parallel, unchanged namespace.
+Shared L7 primitives, registry lookup, MCP envelope helpers, and method
+identifiers are namespace-isolated with explicit tests.
 
 Normative implications:
 
@@ -62,44 +48,32 @@ Normative implications:
 
 ## Catalog Source of Truth
 
-The locked plan states:
-
-> Every method in `ebus_standard` is generated from a catalog data file.
-> No provider hard-codes per-device behaviour.
-> Catalog is SHA-pinned and version-tagged.
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+Every method in `ebus_standard` is generated from a catalog data file.
+No provider hard-codes per-device behaviour.
+Catalog is SHA-pinned and version-tagged.
 
 The catalog is the normative method source. Runtime providers consume
 catalog entries; they do not invent hidden service variants.
 
 ## Catalog Identity Key
 
-The locked plan states:
+The catalog identity key for each method is the full tuple:
 
-> The catalog identity key for each method is the full tuple:
->
-> - `namespace` (`ebus_standard`)
-> - `PB`
-> - `SB`
-> - `selector_path` (nullable)
-> - `telegram_class` (for example initiator-target,
->   initiator-initiator, broadcast)
-> - `direction` (request / response)
-> - `request_or_response_role`
-> - `broadcast_or_addressed`
-> - `answer_policy` (answer-required / no-answer)
-> - `length_prefix_mode`
-> - `selector_decoder` identifier
-> - `service_variant`
-> - `transport_capability_requirements`
-> - `version`
-
-Attribution: canonical plan
-`ebus-standard-l7-services-w16-26.locked/00-canonical.md`, SHA-256
-`9e0a29bb76d99f551904b05749e322aafd3972621858aa6d1acbe49b9ef37305`.
+- `namespace` (`ebus_standard`)
+- `PB`
+- `SB`
+- `selector_path` (nullable)
+- `telegram_class` (for example initiator-target,
+  initiator-initiator, broadcast)
+- `direction` (request / response)
+- `request_or_response_role`
+- `broadcast_or_addressed`
+- `answer_policy` (answer-required / no-answer)
+- `length_prefix_mode`
+- `selector_decoder` identifier
+- `service_variant`
+- `transport_capability_requirements`
+- `version`
 
 Generation MUST fail when two methods share the same full identity key.
 Generation MUST also fail when a length-dependent selector can resolve
@@ -125,7 +99,7 @@ The per-command catalog is frozen in
 
 ## Cross-Namespace Import Invariant
 
-Milestone reference: `M3_PROVIDER` (canonical plan).
+Milestone reference: `M3_PROVIDER`.
 
 Provider separation, defined above, is a semantic invariant. At the Go
 source level it has a stricter, machine-checkable form:

@@ -1,12 +1,9 @@
 # ATR Architecture Index
 
 Status: Normative
-Plan: address-table-registry-w19-26
-Plan-SHA256: eb2cb53c7d9ad2e05cc384db6b7537067e739f62a8a359f1e89e62aca35b367b
 Decision references: AD13
 
-This directory is the normative architecture set for `M0_DOC_SPEC`. The locked
-plan is [`address-table-registry-w19-26.locked/00-canonical.md`](../../../helianthus-execution-plans/address-table-registry-w19-26.locked/00-canonical.md).
+This directory is the normative architecture set for `M0_DOC_SPEC`.
 
 The documents in this directory canonicalize the address-table decisions from
 AD01 through AD15 without duplicating the existing NM or eBUS standards docs.

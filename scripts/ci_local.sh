@@ -651,15 +651,12 @@ set --
 if [ -n "${PLATFORM_PRIOR_MANIFEST:-}" ]; then
   set -- --prior-manifest "${PLATFORM_PRIOR_MANIFEST}"
 fi
-for required_var in PLATFORM_M625_DOCS_EEBUS_ROOT PLATFORM_M625_EXECUTION_PLANS_ROOT; do
-  if [ -z "${!required_var:-}" ]; then
-    echo "${required_var} is required for fail-closed M6.25 provenance validation." >&2
-    exit 2
-  fi
-done
+if [ -z "${PLATFORM_M625_DOCS_EEBUS_ROOT:-}" ]; then
+  echo "PLATFORM_M625_DOCS_EEBUS_ROOT is required for fail-closed M6.25 provenance validation." >&2
+  exit 2
+fi
 set -- "$@" \
-  --m625-docs-eebus-root "${PLATFORM_M625_DOCS_EEBUS_ROOT}" \
-  --m625-execution-plans-root "${PLATFORM_M625_EXECUTION_PLANS_ROOT}"
+  --m625-docs-eebus-root "${PLATFORM_M625_DOCS_EEBUS_ROOT}"
 (
   cd "${PLATFORM_DOCS_EEBUS_ROOT:-${repo_root}}"
   python3 scripts/validate_platform_contracts.py \
@@ -705,7 +702,6 @@ if [ "${combined_ref_requested}" = true ]; then
       --eebusreg-root "${PLATFORM_EEBUSREG_ROOT}" \
       --eebusreg-ref "${PLATFORM_EEBUSREG_REF}" \
       --m625-docs-eebus-root "${PLATFORM_M625_DOCS_EEBUS_ROOT}" \
-      --m625-execution-plans-root "${PLATFORM_M625_EXECUTION_PLANS_ROOT}" \
       --prior-manifest "${PLATFORM_PRIOR_MANIFEST}" \
       --owner-manifest-root "${PLATFORM_DOCS_EEBUS_ROOT:-${repo_root}}" \
       --enforce-through MSP-DOCS-CLEAN \
