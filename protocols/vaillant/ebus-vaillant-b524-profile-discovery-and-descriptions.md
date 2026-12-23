@@ -43,8 +43,13 @@ The request instance is not echoed. Correlate each reply to the outstanding
 request and interpret it with the parameter's matching codec, never by guessing
 a datatype from reply length alone.
 
-A writable attribute identifies a description candidate. Description bytes do
-not authorize a write or independently prove current writability.
+A set bit 1 of the attribute byte, whose
+[candidate meaning](ebus-vaillant-b524.md#22-common-read-response-header-0x02--0x06)
+is Read/Write, identifies a description candidate. Description bytes do not
+authorize a write or independently prove current writability. Neither the byte
+nor a missing description forbids a write. Without a description reply the range
+is unknown and the setting remains.
+
 **Hypothesis (candidate layouts):** `DATE_DMY_U8X3` (day, month, year offset
 from 2000) and `TIME_HMS_U8X3` (hour, minute, second) each use three plain
 unsigned bytes, not the packed-BCD `HDA:3`/`HTI` types. Under these candidate

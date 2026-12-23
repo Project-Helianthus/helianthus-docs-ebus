@@ -44,8 +44,9 @@ RECEIPT = {
 REVISION = "vaillant-controller-qualification-evidence-gap/v1"
 SCOPE = "native_controller_qualification"
 WRITE_PERMISSION = (
-    "Write operations of these rows follow the access flag the device reports "
-    "for each register. This record grants or withholds none."
+    "Write operations of these rows go to the regulator, whose reply and the readback are "
+    "the result. The access flag of a reply and the description record of a register are "
+    "information and forbid no write. This record grants or withholds none."
 )
 IDENTIFICATION = {
     "primary": "0x07",

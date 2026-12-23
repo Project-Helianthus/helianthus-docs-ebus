@@ -5,9 +5,22 @@ publishes in GraphQL and in MCP. One table covers one setter. A setter and a key
 are read together: a key belongs to the table under its own setter heading.
 
 The setters are served from the ebusreg driver namespace in GraphQL and in MCP.
-Every key the gateway wrote before the port keeps a driver operation. On B524 the
-permission to write is the access bit the device reports; this page grants or
-withholds none.
+Every key the gateway wrote before the port keeps a driver operation. This page
+grants or withholds no permission to write.
+
+## The regulator decides about a write
+
+A write goes to the regulator. Its reply and the readback are the result. What a
+B524 device reports about a setting beforehand is information, and neither of the
+following forbids a write:
+
+- **The attribute byte of a reply.** Bit 1 has only the candidate meaning
+  Read/Write, as [section 2.2 of the B524 page](../protocols/vaillant/ebus-vaillant-b524.md#22-common-read-response-header-0x02--0x06)
+  states it. A clear bit does not remove the setting and does not stop the write.
+  A set bit does not show that the regulator accepts it.
+- **The description record of a setting.** A range the record reports is the
+  admitted range of the value. Where the query exists and returns no reply or no
+  result, the range is unknown. The setting remains and the write is allowed.
 
 ## Reading the columns
 

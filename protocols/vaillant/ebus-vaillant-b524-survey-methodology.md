@@ -14,7 +14,7 @@ Record each request as `value_reply`, `empty_reply`, `transport_error`, `decode_
 4. Use OP01 for eligible writable OP02 values and OP07 for eligible writable OP06 values. Correlate replies by GG/RR, never II: response II is not echoed. Decode a value only with a qualified current-read or static matching codec, never from reply length. A description is metadata acquisition only: it does not write, prove current writability, prove a concrete installed device, or establish the highest valid RR.
 5. Insert positive control requests between batches. Preserve retry accounting and ensure transport escaping for reserved CRC bytes `A9` and `AA` before classifying an outcome as empty. Persist planned/completed jobs, actual attempts, response categories, and terminal transport failures independently. Retries increase attempts, not planned-job coverage.
 
-Record FLAGS classes as `0=read_only_hidden`, `1=read_only_visible`, `2=writable_hidden`, and `3=writable_visible` when the response permits that interpretation. A writable FLAGS class selects a description candidate; it never authorizes a write.
+Record FLAGS classes as `0=read_only_hidden`, `1=read_only_visible`, `2=writable_hidden`, and `3=writable_visible` when the response permits that interpretation. The class names follow the [candidate meanings](ebus-vaillant-b524.md#22-common-read-response-header-0x02--0x06) of the two bits. A writable FLAGS class selects a description candidate; it never authorizes a write, and a read-only class never forbids one.
 
 An explicit class-discovery survey may also issue bounded generic IIFF Describe
 probes where no scalar value has been observed. Record those separately from

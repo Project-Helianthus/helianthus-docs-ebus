@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- The pages that describe B524 writes agree that the regulator decides about a
+  write: its reply and the readback are the result. The attribute byte of a
+  reply and the description record of a setting are information and forbid no
+  write. Bit 1 has only the candidate meaning Read/Write. Without a description
+  reply the range is unknown and the setting remains. The
+  [config-setter page](architecture/config-setter-mutation-surface.md#the-regulator-decides-about-a-write)
+  states this, the thermal write capabilities follow the controller rule instead
+  of the access flag, and the register map rows print `FLAGS` values without
+  access labels.
+
 - [Vaillant internet gateway on the bus](protocols/vaillant/ebus-vaillant-gateway-endpoint.md)
   collects on one page how the NETX3-family gateway identifies itself, its bus
   addresses, the services it answers, the requests it sends with their observed

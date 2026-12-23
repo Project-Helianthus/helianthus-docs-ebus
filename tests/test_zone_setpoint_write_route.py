@@ -24,6 +24,10 @@ STATEMENTS = (
     "thermal.setpoint.temperature_setpoint",
     "thermal.capability.set_temperature",
     "B524 access flag",
+    "do not add or remove the capability",
+    "candidate meaning",
+    "the readback are the result",
+    "the write is allowed",
     "heating-manual selector",
     "zone resource",
     "RR=0x0014",
@@ -46,6 +50,9 @@ DENIALS = (
     "no writable support",
     "write-authority",
     "stable RO computed output",
+    "The permission to write is",
+    "access flag. A zone whose device declares no such writable key",
+    "where the device declares it writable",
 )
 
 

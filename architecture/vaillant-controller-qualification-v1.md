@@ -44,8 +44,12 @@ condition.
 
 ## Writes
 
-Write operations of these rows follow the access flag the device reports for
-each register. This record grants or withholds none.
+Write operations of these rows go to the regulator, whose reply and the readback
+are the result. The access flag of a reply and the description record of a
+register are information and forbid no write: bit 1 of the attribute byte has
+only a [candidate meaning](../protocols/vaillant/ebus-vaillant-b524.md#22-common-read-response-header-0x02--0x06).
+Without a description reply the range is unknown and the setting remains. This
+record grants or withholds none.
 
 ## Transition
 

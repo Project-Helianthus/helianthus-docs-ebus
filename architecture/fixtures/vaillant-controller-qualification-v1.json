@@ -1024,5 +1024,5 @@
     "controller_family_range_qualified": false,
     "live_or_physical_qualification": false
   },
-  "write_permission": "Write operations of these rows follow the access flag the device reports for each register. This record grants or withholds none."
+  "write_permission": "Write operations of these rows go to the regulator, whose reply and the readback are the result. The access flag of a reply and the description record of a register are information and forbid no write. This record grants or withholds none."
 }
