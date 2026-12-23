@@ -559,17 +559,17 @@ def test_every_mapped_row_with_native_evidence_names_its_native_unit() -> None:
     natives = [native for _path, _marker, native, *_rest in CHECKER.PAGE_RULES if native is not None]
     assert natives
     assert all("unit." not in native for native in natives)
-    assert sum(native == "°C" for native in natives) == 8
+    assert sum(native == "°C" for native in natives) == 11
 
 
 def test_heating_manual_row_without_native_celsius_fails() -> None:
-    # unit.celsius alone is the SemReg identifier. Dropping the native °C from
+    # unit.kelvin alone is the SemReg identifier. Dropping the native °C from
     # the row fails even though the SemReg identifier stays.
     pages = handoff_pages()
     path = "architecture/zone-setpoint-semreg-cutover.md"
     row = CHECKER.mapped_row(path, pages[path], "| Heating manual |")
     stripped = row.replace("°C catalog label, ", "catalog label, ")
-    assert "°C" not in stripped and "unit.celsius" in stripped
+    assert "°C" not in stripped and "unit.kelvin" in stripped
     pages[path] = pages[path].replace(row, stripped)
     with pytest.raises(CHECKER.CheckError, match="native unit"):
         CHECKER.check_handoff_pages(pages)
@@ -692,7 +692,6 @@ def test_a_missing_withheld_row_table_fails(path: str, header: str) -> None:
 @pytest.mark.parametrize(
     ("path", "marker"),
     (
-        ("architecture/zone-setpoint-semreg-cutover.md", "| Cooling manual |"),
         ("architecture/zone-setpoint-semreg-cutover.md", "| Cooling computed effective |"),
         ("architecture/zone-setpoint-semreg-cutover.md", "| Quick-veto override |"),
         ("architecture/dhw-measured-temperature-cutover.md", "| `(0x02, 0x01, 0x00, 0x0004)` |"),
@@ -702,8 +701,6 @@ def test_a_missing_withheld_row_table_fails(path: str, header: str) -> None:
         ("architecture/solar-loop-temperature-cutover.md", "| Collector candidate |"),
         ("architecture/humidity-semreg-cutover.md", "| Configuration threshold |"),
         ("architecture/b524-semantic-mapping.md", "`PB=0xB5 SB=0x24 OP=0x02 GG=0x00 II=0x00 RR=0x0095`"),
-        ("architecture/outdoor-temperature-semreg-cutover.md", "state.outdoor_temperature_avg24h"),
-        ("architecture/circuit-temperature-cutover.md", "| `0x0007` |"),
         ("architecture/circuit-temperature-cutover.md", "| `0x0020` |"),
         ("architecture/boiler-temperature-semreg-mapping.md", "| Return: `ReturnTemperatureC`"),
         ("architecture/cylinder-temperature-cutover.md", "| `0x0001` |"),
@@ -775,11 +772,11 @@ def test_unmapped_row_rejects_alternate_si_wording(wording: str) -> None:
 
 
 def test_unmapped_cooling_row_rejects_a_semantic_unit_id() -> None:
-    # Cooling manual keeps the native °C. unit.celsius and unit.percent are
+    # Cooling computed effective keeps the native °C. unit.celsius and unit.percent are
     # SemReg unit ids, so either one on that withheld row fails.
     pages = handoff_pages()
     path = "architecture/zone-setpoint-semreg-cutover.md"
-    rows = [row for row in CHECKER.unmapped_handoff_rows(path, pages[path]) if "| Cooling manual |" in row]
+    rows = [row for row in CHECKER.unmapped_handoff_rows(path, pages[path]) if "| Cooling computed effective |" in row]
     assert len(rows) == 1
     assert "unit." not in rows[0]
     for suffix in (" `unit.celsius`", " `unit.percent`"):
@@ -808,7 +805,7 @@ def test_snapshot_example_keeps_its_pack_unit_and_rejects_another() -> None:
 def test_unmapped_cooling_row_rejects_converted_to_kelvin() -> None:
     pages = handoff_pages()
     path = "architecture/zone-setpoint-semreg-cutover.md"
-    rows = [row for row in CHECKER.unmapped_handoff_rows(path, pages[path]) if "| Cooling manual |" in row]
+    rows = [row for row in CHECKER.unmapped_handoff_rows(path, pages[path]) if "| Cooling computed effective |" in row]
     assert len(rows) == 1
     pages[path] = pages[path].replace(rows[0], rows[0].replace("°C", "°C; converted to kelvin", 1))
     assert pages[path] != handoff_pages()[path]
@@ -825,12 +822,12 @@ def test_unmapped_row_keeps_a_native_candidate_kelvin_difference() -> None:
 
 
 def test_humidity_native_unit_is_percent_not_the_semantic_target() -> None:
-    # unit.percent alone is the SemReg quantity id. It does not satisfy the wire unit.
+    # unit.ratio alone is the SemReg quantity id. It does not satisfy the wire unit.
     pages = handoff_pages()
     path = "architecture/humidity-semreg-cutover.md"
     pages[path] = pages[path].replace(
-        "Native unit percent (`%`). Semantic target `unit.percent`.",
-        "Native unit `unit.percent`.",
+        "Native unit percent (`%`). Semantic target `unit.ratio`.",
+        "Native unit `unit.ratio`.",
     )
     with pytest.raises(CHECKER.CheckError):
         CHECKER.check_handoff_pages(pages)
@@ -840,8 +837,8 @@ def test_humidity_semantic_target_precedes_the_conversion() -> None:
     pages = handoff_pages()
     path = "architecture/humidity-semreg-cutover.md"
     pages[path] = pages[path].replace(
-        "Semantic target `unit.percent`. SI unit a ratio, percent divided by 100.",
-        "SI unit a ratio, percent divided by 100. Semantic target `unit.percent`.",
+        "Semantic target `unit.ratio`. SI unit a ratio, percent divided by 100.",
+        "SI unit a ratio, percent divided by 100. Semantic target `unit.ratio`.",
     )
     with pytest.raises(CHECKER.CheckError):
         CHECKER.check_handoff_pages(pages)
@@ -849,10 +846,10 @@ def test_humidity_semantic_target_precedes_the_conversion() -> None:
 
 def test_humidity_page_keeps_the_wire_unit_apart_from_the_semantic_target() -> None:
     text = (ROOT / "architecture/humidity-semreg-cutover.md").read_text(encoding="utf-8")
-    assert text.count("Native unit percent (`%`). Semantic target `unit.percent`.") == 3
-    assert "The native unit stays percent (`%`). The semantic target is `unit.percent`." in text
-    assert "The native unit stays `unit.percent`" not in text
-    assert "Native unit `unit.percent`" not in text
+    assert text.count("Native unit percent (`%`). Semantic target `unit.ratio`.") == 3
+    assert "The native unit stays percent (`%`). The semantic target is `unit.ratio`." in text
+    assert "The native unit stays `unit.ratio`" not in text
+    assert "Native unit `unit.ratio`" not in text
 
 
 def test_rejects_receipt_evaluation_boundary_or_freshness_drift() -> None:

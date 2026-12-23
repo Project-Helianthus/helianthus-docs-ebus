@@ -152,11 +152,11 @@ confirm the executable selection and schema before using them as actual paths.
 
 | Fixture field | MCP expectation for both routes | GraphQL expectation for both routes |
 |---|---|---|
-| One zone's identity / instance | `ebus_v1_semantic_zones_get`: fixture zone identity and instance `1`, exact member paths required. | `zones`: selected `id` matches that fixture zone, `instance = 1`; match entities before values. |
-| Zone temperature | Same tool: temperature `21.5`, degrees Celsius, correct zone receipt. | `zones.state.zone_room_temperature = 21.5` on the matched zone. |
-| DHW temperature | `ebus_v1_semantic_dhw_get`: temperature `48`, degrees Celsius, DHW receipt. | `dhw.current_temp_c = 48`. |
-| Boiler flow temperature | `ebus_v1_semantic_boiler_status_get`: flow temperature `52`, degrees Celsius, boiler receipt. | `boiler_status.state.flow_temperature_c = 52`. |
-| Known zero / false | Respective semantic tool: present numeric `0` or boolean `false` with successful native lineage. | Selected nullable numeric/boolean field contains `0` / `false`, not `null`. |
+| One zone's identity / instance | `driver_member_get` of `query.zones`: fixture zone identity and instance `1`, exact member paths required. | `zones`: selected `id` matches that fixture zone, `instance = 1`; match entities before values. |
+| Zone temperature | Same record: temperature `21.5`, degrees Celsius, correct zone receipt. | `zones.state.zone_room_temperature = 21.5` on the matched zone. |
+| DHW temperature | `driver_member_get` of `query.dhw`: temperature `48`, degrees Celsius, DHW receipt. | `dhw.current_temp_c = 48`. |
+| Boiler flow temperature | `driver_member_get` of `query.boiler_status`: flow temperature `52`, degrees Celsius, boiler receipt. | `boiler_status.state.flow_temperature_c = 52`. |
+| Known zero / false | Respective driver record: present numeric `0` or boolean `false` with successful native lineage. | Selected nullable numeric/boolean field contains `0` / `false`, not `null`. |
 | No known value / missing field | Preserve the surface's independently specified absent/null/error representation; no zero or false substitution. Exact MCP representation remains a baseline gap. | Requested nullable field is `null`; unselected field is outside comparison, not a missing-value observation. Record any GraphQL error separately. |
 | Discovery origin / verification | Registry tools retain each face's `discovery_source` and independent `verification_state`; omitted for no slot. | Queried face's `discovery_source` / `verification_state` agree; no-slot nullable fields are `null`. Origin cannot be rewritten by verification. |
 | Freshness / retained lineage | Compare sidecar age/receipt and any documented exposed metadata independently of the value. | Merged value plus startup state where available; do not assert a per-field freshness member exists. Require sidecar proof. |

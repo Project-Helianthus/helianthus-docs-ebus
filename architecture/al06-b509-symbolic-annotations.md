@@ -10,9 +10,9 @@ This architecture page specifies annotation representation, not additional wire 
 
 The catalog prerequisite, helianthus-ebusreg PR #342, must merge before this page.
 The supplied dependency snapshot records it as merged. Its
-[catalog implementation](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/ab40_b509_symbolic_annotations.go),
-[catalog tests](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/ab40_b509_symbolic_annotations_test.go)
-and [catalog data](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/data/ab40_b509_symbolic_annotations.json)
+[catalog implementation](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/b509_symbolic_annotations.go),
+[catalog tests](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/b509_symbolic_annotations_test.go)
+and [catalog data](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/data/b509_symbolic_annotations.json)
 are companion evidence for implementation shape. No cross-repository runtime import
 is introduced. Nothing here is stable before Helianthus 1.0.
 

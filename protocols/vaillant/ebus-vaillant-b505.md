@@ -291,7 +291,7 @@ whether the service is available under the PeBUS profile is not established (see
 ## References
 
 - Finite companion declarations (AE03, implementation corroboration, not native
-  wire proof): [candidate catalogue](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/data/ab55_b505_candidates.json),
+  wire proof): [candidate catalogue](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/data/b505_candidates.json),
   merged in [companion review](https://github.com/Project-Helianthus/helianthus-ebusreg/pull/235).
 
 - Public TypeSpec: [timer_inc.tsp](https://github.com/john30/ebusd-configuration/blob/main/src/vaillant/timer_inc.tsp)

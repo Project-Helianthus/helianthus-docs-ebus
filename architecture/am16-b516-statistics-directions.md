@@ -1,7 +1,7 @@
 # B516 statistics directions and index metadata
 
 This architecture contract follows the merged AM15 registry prerequisite
-([companion catalog](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/ab72_b516_statistics_directions.go)).
+([companion catalog](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/catalog/vaillant/b516_statistics_directions.go)).
 Read the public [native framing contract](../protocols/ebus-services/ebus-overview.md)
 first. The existing [passive B516 energy contract](../protocols/vaillant/ebus-vaillant-b516-energy.md)
 keeps its own scope. This candidate does not replace that contract, OP14, time

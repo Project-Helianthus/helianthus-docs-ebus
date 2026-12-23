@@ -17,12 +17,12 @@ CHECKER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CHECKER)
 
 FACT = "thermal.setpoint.dhw_temperature_setpoint"
-PAGE_FACT = "thermal.setpoint.dhw_temperature"
+PAGE_FACT = FACT
+# Not a registry element; a definition drift must be refused.
+UNREGISTERED_FACT = "thermal.setpoint.dhw_temperature"
 NATIVE_KEY = "PB=0xB5 SB=0x24 OP=0x02 GG=0x01 II=0x00 RR=0x0004"
 HOT_WATER_GROUP = "OP=0x02 GG=0x01 II=0x00"
 CLAUSES = (
-    "The current Thermal validator rejects the proposed additional `thermal.dimension.dhw` on this fact.",
-    "Removing the service dimension merely to pass validation would lose identity.",
     "For canonical projection requests, emit exactly one disposition per requested `(kind,item_id)`",
     "per-source absence must not overwrite an already projected shared definition.",
     "Bounds with no canonical definition are described as contextual losses, not fabricated requested items.",
@@ -44,9 +44,8 @@ def validate_page(document):
     visible = " ".join(document.split())
     for token in ("FactKey.PackID = helianthus.pack.thermal", "PackVersion = 1.0.0",
                   f"FactID = {PAGE_FACT}", "thermal.dimension.dhw",
-                  "thermal.dimension.temperature", "temperature:dhw_requested",
-                  "dhw:alpha", "thermal.service.dhw", "thermal.capability.read.dhw",
-                  "unit.celsius"):
+                  "thermal.service.dhw", "thermal.capability.read.dhw",
+                  "unit.kelvin"):
         assert f"`{token}`" in visible
     for clause in CLAUSES:
         assert clause in visible
@@ -124,7 +123,7 @@ def test_dhw_rejects_native_key_drift(field, value):
     (
         (("definition", "pack", "id"), "helianthus.pack.storage"),
         (("definition", "pack", "version"), "1.1.0"),
-        (("definition", "id"), PAGE_FACT),
+        (("definition", "id"), UNREGISTERED_FACT),
         (("definition", "version"), "1.0.1"),
         (("element_kind",), "dimension"),
         (("disposition",), "unknown"),
@@ -237,8 +236,8 @@ def test_dhw_setpoint_rejects_document_invariant_drift(clause):
 
 @pytest.mark.parametrize("token", (
     "FactKey.PackID = helianthus.pack.thermal", "PackVersion = 1.0.0",
-    f"FactID = {PAGE_FACT}", "temperature:dhw_requested", "thermal.dimension.dhw",
-    "thermal.dimension.temperature",
+    f"FactID = {PAGE_FACT}", "thermal.dimension.dhw", "thermal.service.dhw",
+    "thermal.capability.read.dhw", "unit.kelvin",
 ))
 def test_dhw_setpoint_rejects_document_binding_drift(token):
     with pytest.raises(AssertionError):
