@@ -114,7 +114,7 @@ Native values that have no SemReg element yet, and the element each would need:
 
 ## Write route
 
-The B524 register map names no system-mode register. The write route of system mode is an open point: no selector is declared on this page. No documented range is substituted for an unnamed register. The capability is published only where the device declares a system-mode key writable through the B524 access flag. Acknowledgement, when a selector is named, is the target's response to the initiator-to-target telegram. Readback is not established while the register stays unnamed. The operation is EE04's.
+The B524 register map names no system-mode register. The write route of system mode is an open point: no selector is declared on this page. No documented range is substituted for an unnamed register. No system-mode capability is published while no selector is named, because there is nothing to write to. Once one is named, the B524 access flag forbids no write: bit 1 of the attribute byte has only a [candidate meaning](../protocols/vaillant/ebus-vaillant-b524.md#22-common-read-response-header-0x02--0x06), and the regulator's reply and the readback are the result. Acknowledgement, when a selector is named, is the target's response to the initiator-to-target telegram. Readback is not established while the register stays unnamed. The operation is EE04's.
 
 ## SemReg thermal v1 read-only Vaillant mapping
 
@@ -472,8 +472,12 @@ These projections are Helianthus runtime logic and are NOT part of the B524 wire
 - accept an optional finite caller budget for deduplicated observed writable
   candidates, selected by the profile-scoped static `FLAGS & 0x02` inference
   including unknown codecs; no default budget exists
+- bit 1 has only the [candidate meaning](../protocols/vaillant/ebus-vaillant-b524.md#22-common-read-response-header-0x02--0x06)
+  Read/Write; the selection is about which descriptions to request and forbids
+  no write
 - retain raw request/reply and scalar-codec qualification; the inference does
   not prove live writability or authorize a write
+- a missing description leaves the range unknown and does not remove the setting
 - when a caller supplies a finite budget, schedule OP01/OP02 and OP07/OP06
   families fairly: reserve half for each, borrow unused capacity, then
   round-robin `(GG,II)` candidates
@@ -568,20 +572,22 @@ and `unknown_register` as "no bound known", not as a default.
 
 ### FLAGS Corrections
 
-Category corrections applied from VRC Explorer FLAGS analysis and MCP validation:
+Category corrections applied from VRC Explorer FLAGS analysis and MCP validation.
+The `FLAGS` bits have [candidate meanings](../protocols/vaillant/ebus-vaillant-b524.md#22-common-read-response-header-0x02--0x06)
+only, and no value or category in this table forbids a write:
 
 | Group | RR | Name | Old Cat | New Cat | FLAGS | Rationale |
 |-------|-----|------|---------|---------|-------|-----------|
-| 0x02 | 0x0017 | screed_drying_circuit_temperature_setpoint | C | S | 0x01 | Computed setpoint, read-only |
+| 0x02 | 0x0017 | screed_drying_circuit_temperature_setpoint | C | S | 0x01 | Computed setpoint |
 | 0x02 | 0x0018 | dhw_circuit_circulation_pump_active | C | S | 0x00 | Status register, not config |
 | 0x02 | 0x0019 | circuit_external_demand_input | C | S | 0x00 | External demand status |
 | 0x02 | 0x001D | circuit_special_function_mode | P | C | 0x02 | Catalog classification only; writable behavior unconfirmed |
-| 0x03 | 0x000E | zone_special_function_mode | S | C | 0x03 | User-writable (set quickveto/away) |
-| 0x03 | 0x0014 | heating_zone_room_effective_temperature_setpoint | C | S | 0x01 | Computed output, read-only |
-| 0x03 | 0x0015 | cooling_zone_room_effective_temperature_setpoint | C | S | 0x01 | Computed output, read-only |
-| 0x03 | 0x001E | zone_quick_veto_end_clock_time | S | C | 0x03 | Writable (extend/set veto) |
-| 0x03 | 0x0024 | zone_quick_veto_end_date | S | C | 0x03 | Writable (extend/set veto) |
-| 0x00 | 0x0007 | off_enabled | S | C | 0x03 | User-writable on/off switch |
+| 0x03 | 0x000E | zone_special_function_mode | S | C | 0x03 | Written to set quickveto/away |
+| 0x03 | 0x0014 | heating_zone_room_effective_temperature_setpoint | C | S | 0x01 | Computed output |
+| 0x03 | 0x0015 | cooling_zone_room_effective_temperature_setpoint | C | S | 0x01 | Computed output |
+| 0x03 | 0x001E | zone_quick_veto_end_clock_time | S | C | 0x03 | Written to extend or set a veto |
+| 0x03 | 0x0024 | zone_quick_veto_end_date | S | C | 0x03 | Written to extend or set a veto |
+| 0x00 | 0x0007 | off_enabled | S | C | 0x03 | On/off switch set by the user |
 
 Wire type corrections from MCP validation (2026-03-05):
 

@@ -93,9 +93,10 @@ Key structural properties:
 ## FLAGS Reply Attribute
 
 The leading byte in an OP=02h/06h read response is retained as raw `FLAGS`.
-The profile-scoped attribute interpretation uses bit 0 as a visibility/category discriminator and
-bit 1 marks writable capability. This is profile-scoped inference, not a
+Its two bits have the [candidate meanings](../protocols/vaillant/ebus-vaillant-b524.md#22-common-read-response-header-0x02--0x06)
+Visible (bit 0) and Read/Write (bit 1). This is profile-scoped inference, not a
 universal wire meaning, live writability proof, or volatile/stable classification.
+The byte is information: it forbids no write.
 Scanner artifacts may expose a numeric `reply_kind` for compatibility, but they
 must preserve the raw byte and must not derive semantic labels from it alone.
 
@@ -216,9 +217,10 @@ performs no implicit descriptions; `full` and `research` acquire eligible
 writable descriptions; an unknown profile/type or explicit per-class override
 also acquires them. Read-only rows never request descriptions. A generic IIFF
 description is class metadata only and never validates a concrete writable row.
-Missing known descriptions remain missing. Eligibility can include an unknown
-codec, which remains raw and unqualified. Description scheduling does not prove
-live writability or authorize a write.
+Missing known descriptions remain missing. A missing description leaves the
+range unknown; it does not remove the setting or forbid a write. Eligibility can
+include an unknown codec, which remains raw and unqualified. Description
+scheduling does not prove live writability or authorize a write.
 
 ## Historical Context
 

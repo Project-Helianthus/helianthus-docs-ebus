@@ -233,11 +233,11 @@ The hot-water setpoint write uses `GG=0x01` `II=0x00` `RR=0x0004`, `PB=0xB5 SB=0
 
 The argument is kelvin. The native value is the register's documented degrees Celsius encoding, equal to kelvin minus 273.15.
 
-The admitted range is the MIN and MAX the device reports for that register in its B524 description record where that query exists and the device answers it. The range the B524 register-map page documents for that row applies only where no query exists. Where the query exists but the device returns no reply or no result, the limits stay unknown and the documented range is not substituted.
+The admitted range is the MIN and MAX the device reports for that register in its B524 description record where that query exists and the device answers it. The range the B524 register-map page documents for that row applies only where no query exists. Where the query exists but the device returns no reply or no result, the limits stay unknown and the documented range is not substituted. Unknown limits do not remove the setting and refuse no value for its range: the write is allowed.
 
-Acknowledgement is the target's response to the initiator-to-target telegram (eBUS data link layer V1.3.1). Readback is one read of `RR=0x0004` in the same lifecycle generation after the response, published as `thermal.setpoint.dhw_temperature_setpoint`.
+The regulator decides about the write: its reply and the readback are the result. Acknowledgement is the target's response to the initiator-to-target telegram (eBUS data link layer V1.3.1). Readback is one read of `RR=0x0004` in the same lifecycle generation after the response, published as `thermal.setpoint.dhw_temperature_setpoint`.
 
-The capability is published where the device declares `RR=0x0004` writable through the B524 access flag. A device that declares no such writable key has no capability for this key, and its service states that it has none. The operation is EE04's inventory entry for this selector.
+The capability is published where the controller rule declares `RR=0x0004` for the device. The B524 access flag of a reply and the description record do not add or remove it: both are information, and bit 1 of the attribute byte has only a [candidate meaning](../protocols/vaillant/ebus-vaillant-b524.md#22-common-read-response-header-0x02--0x06). A device without a declared `RR=0x0004` has no capability for this key, and its service states that it has none. The operation is EE04's inventory entry for this selector.
 
 ## Acceptance boundary
 

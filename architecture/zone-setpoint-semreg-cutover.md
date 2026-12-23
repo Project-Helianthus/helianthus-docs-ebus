@@ -56,13 +56,15 @@ claim that helper already provides the proposed role history below. Cooling
 manual/effective selectors are not read by this slow-config function.
 
 **Hypothesis / Unknown (native evidence):** the catalog identifies manual and
-effective roles below, including RO effective values. Correlated behavior for
+effective roles below, including the effective values. Correlated behavior for
 a target family/installation is still required for admission. The catalog's
 Open questions explicitly leave quick-veto and holiday units and date codecs
 unestablished, despite °C/time labels in rows. Family mode-code conflicts and
-special-function interpretation remain open. The permission to write is the
-B524 access bit the device reports. These open points stay visible alongside
-each candidate, rather than becoming Proven through code.
+special-function interpretation remain open. The attribute byte of a B524 reply
+does not decide about a write: bit 1 has only the
+[candidate meaning](../protocols/vaillant/ebus-vaillant-b524.md#22-common-read-response-header-0x02--0x06)
+Read/Write. These open points stay visible alongside each candidate, rather than
+becoming Proven through code.
 
 ## Native selectors and retained provenance
 
@@ -77,9 +79,9 @@ reference. OP=0x06 and other groups/instances never substitute implicitly.
 | Role | RR and catalog interpretation | Current legacy behavior | Proposed disposition |
 | --- | --- | --- | --- |
 | Heating manual | 0x0022, f32, °C catalog label, `unit.celsius` (SI unit kelvin, degrees Celsius plus 273.15) | Primary `TargetTempC`; catalog gives 15..30 step 0.5 per ebusd | Declared by the controller rule for the device-id and product-number pairs whose register matrix lists RR=0x0022. Grade Hypothesis. Hardware test level `declared`. Written by `thermal.operation.set_temperature`. |
-| Heating computed effective | 0x0014, f32, °C, `unit.celsius` (SI unit kelvin, degrees Celsius plus 273.15), access is the B524 access bit the device reports for RR=0x0014 | Fallback `TargetTempC`, despite constant name | Separate value; never relabel the manual role. The RR=0x0022 route does not advertise `set_temperature` for this selector. This selector gets a write operation where the device declares it writable. |
+| Heating computed effective | 0x0014, f32, °C, `unit.celsius` (SI unit kelvin, degrees Celsius plus 273.15), the B524 access flag reported for RR=0x0014 is information and forbids no write | Fallback `TargetTempC`, despite constant name | Separate value; never relabel the manual role. The RR=0x0022 route does not advertise `set_temperature` for this selector. This selector has its own write operation, and the regulator decides about each write. |
 | Cooling manual | 0x0023, f32, °C; cooling applicability | Not read by the reviewed function | Withheld until independently qualified and role representable; 0x0002 cooling setpoint is another selector, not an alias |
-| Cooling computed effective | 0x0015, f32, °C, stable RO; cooling applicability | Not read by the reviewed function | Separate read-only candidate, withheld pending qualification/representation |
+| Cooling computed effective | 0x0015, f32, °C; cooling applicability | Not read by the reviewed function | Separate candidate value, withheld pending qualification/representation |
 | Quick-veto override | 0x0008, f32; unit unresolved | Separate `QuickVetoTempC`, with duration 0x0026 and end time/date 0x001E/0x0024 | Withheld: unit, applicability/expiry semantics and role representation need owner evidence |
 | Holiday target | 0x0005, f32; °C candidate, unresolved | Separate `HolidaySetpointC`; dates 0x0003/0x0004 and times 0x0021/0x0020 | Withheld: unit, interval semantics and role representation need owner evidence |
 
@@ -235,15 +237,15 @@ loses thermal role. Those losses block equivalence, not native evidence retentio
 
 The argument is kelvin. The native value is f32 little-endian degrees Celsius, equal to kelvin minus 273.15.
 
-The admitted range is the MIN and MAX the device reports for that register in its B524 description record where that query exists and the device answers it. The range the B524 register-map page documents for that row applies only where no query exists for the register. Where the query exists but the device returns no reply or no result, the limits stay unknown and the documented range is not substituted. No range comes from anywhere else. A value outside the published range is refused and nothing is sent on the bus.
+The admitted range is the MIN and MAX the device reports for that register in its B524 description record where that query exists and the device answers it. The range the B524 register-map page documents for that row applies only where no query exists for the register. Where the query exists but the device returns no reply or no result, the limits stay unknown and the documented range is not substituted. No range comes from anywhere else. A value outside the published range is refused and nothing is sent on the bus. Unknown limits do not remove the operation and refuse no value for its range: the write is allowed.
 
 One write per operation. The route adds no retry of its own. eBUS link-layer behaviour is unchanged.
 
-Acknowledgement is the target's response to the initiator-to-target telegram (eBUS data link layer V1.3.1). Readback is one read of `RR=0x0022` in the same lifecycle generation after the response, published as the zone's `thermal.setpoint.temperature_setpoint`. It confirms or contradicts the expected effect.
+The regulator decides about the write: its reply and the readback are the result. Acknowledgement is the target's response to the initiator-to-target telegram (eBUS data link layer V1.3.1). Readback is one read of `RR=0x0022` in the same lifecycle generation after the response, published as the zone's `thermal.setpoint.temperature_setpoint`. It confirms or contradicts the expected effect.
 
-`thermal.capability.set_temperature` is published on the service of every zone whose controller declares that zone's `RR=0x0022` writable through the B524 access flag. A zone whose device declares no such writable key has nothing to write, so it has no `set_temperature` capability and its service states that it has none. The write goes to the owner of the setting, the heating-manual selector. The effect key is the zone resource.
+`thermal.capability.set_temperature` is published on the service of every zone for which the controller rule declares `RR=0x0022`. The B524 access flag of a reply and the description record do not add or remove the capability: both are information, and bit 1 of the attribute byte has only a [candidate meaning](../protocols/vaillant/ebus-vaillant-b524.md#22-common-read-response-header-0x02--0x06). A zone without a declared `RR=0x0022` has no such setting to write, so it has no `set_temperature` capability and its service states that it has none. The write goes to the owner of the setting, the heating-manual selector. The effect key is the zone resource.
 
-`RR=0x0014` (heating computed effective) is a separate value. It gets a write operation where the device declares it writable, and the write of `RR=0x0014` that the existing zone write path in `development/ha-integration.md` performs keeps an operation in the driver.
+`RR=0x0014` (heating computed effective) is a separate value with its own write operation: the write of `RR=0x0014` that the existing zone write path in `development/ha-integration.md` performs keeps an operation in the driver. The regulator decides about that write too.
 
 This section is the contract of the write route of `thermal.operation.set_temperature`.
 
@@ -253,10 +255,11 @@ Manual source/claim, transition, loss, synthetic-case and link-path review is
 the contract gate. Readability is not semantic validation, runtime proof or
 hardware acceptance. Downstream work must resolve owner representation choices,
 qualify family-specific native semantics and units, and demonstrate compatibility
-and MCP/GraphQL parity before replacing legacy projections. The permission to
-write is the B524 access bit the device reports. `RR=0x0022` is written by the
-route above and `RR=0x0014` by its separate operation where the device declares
-it writable. The `RR=0x0022` route alone carries `set_temperature`.
+and MCP/GraphQL parity before replacing legacy projections. A write goes to the
+regulator, whose reply and the readback are the result. The attribute byte and
+the description record are information and forbid no write. `RR=0x0022` is
+written by the route above and `RR=0x0014` by its separate operation. The
+`RR=0x0022` route alone carries `set_temperature`.
 Independent review, committed-head gates and hardware acceptance remain separate.
 
 The emitted `target_temp_c` is provisional and non-compliant with the value grammar: which manual or effective heating or cooling role does the selected value represent?

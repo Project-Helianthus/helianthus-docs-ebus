@@ -192,11 +192,11 @@ The hot-water mode write uses `GG=0x01` `II=0x00` `RR=0x0003`, `PB=0xB5 SB=0x24 
 
 The native value is the register's documented enumeration. No temperature conversion applies.
 
-The admitted range is the enumeration the device reports for that register in its B524 description record where that query exists and the device answers it. The register-map values apply only where no query exists. Where the query exists but the device returns no reply or no result, the limits stay unknown and the documented values are not substituted.
+The admitted range is the enumeration the device reports for that register in its B524 description record where that query exists and the device answers it. The register-map values apply only where no query exists. Where the query exists but the device returns no reply or no result, the limits stay unknown and the documented values are not substituted. Unknown limits do not remove the setting and refuse no value for its range: the write is allowed.
 
-Acknowledgement is the target's response to the initiator-to-target telegram (eBUS data link layer V1.3.1). Readback is one read of `RR=0x0003` in the same lifecycle generation after the response.
+The regulator decides about the write: its reply and the readback are the result. Acknowledgement is the target's response to the initiator-to-target telegram (eBUS data link layer V1.3.1). Readback is one read of `RR=0x0003` in the same lifecycle generation after the response.
 
-The capability is published where the device declares `RR=0x0003` writable through the B524 access flag. A device that declares no such writable key has no capability for this key, and its service states that it has none. The operation is EE04's inventory entry for this selector.
+The capability is published where the controller rule declares `RR=0x0003` for the device. The B524 access flag of a reply and the description record do not add or remove it: both are information, and bit 1 of the attribute byte has only a [candidate meaning](../protocols/vaillant/ebus-vaillant-b524.md#22-common-read-response-header-0x02--0x06). A device without a declared `RR=0x0003` has no capability for this key, and its service states that it has none. The operation is EE04's inventory entry for this selector.
 
 ## Acceptance boundary and remaining evidence
 

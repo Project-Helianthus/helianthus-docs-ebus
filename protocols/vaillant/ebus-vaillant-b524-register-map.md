@@ -43,11 +43,12 @@ Their meaning is explained in the
 - `†` = CSV value-matched only, not independently confirmed (false-positive risk)
 - `ebusd: "..."` = ebusd community note about this register (e.g., special value meanings)
 
-Historic row notes may contain labels such as `stable RO`, `volatile RO`,
-`technical RW`, or `user RW`. Those labels are withdrawn as public B524
-semantics: retain the printed `FLAGS` value as an observation, but treat the
-labels as family-specific static interpretation until corroborated by public,
-correlated evidence. They do not establish writability or authorize a write.
+Row notes print the `FLAGS` value of a reply as an observation. Its two bits have
+the [candidate meanings](./ebus-vaillant-b524.md#22-common-read-response-header-0x02--0x06)
+Visible (bit 0) and Read/Write (bit 1) only. Neither the value nor a `Read-only`
+or `Writable` note establishes writability, authorizes a write or forbids one: a
+write goes to the regulator, whose reply and the readback are the result. Where a
+setting has no description reply, its range is unknown and the setting remains.
 
 ---
 
@@ -302,9 +303,9 @@ the instance domain remains unconfirmed. The notation
 | 0x0003 | frost_protection_delay_time | C | u16 | hrs | FrostOverRideTime | 0..12 step 1 | — | — | FLAGS=0x03 |
 | 0x0004 | preheating_time_maximum | C | u16 | min | — | 0..300 step 10 | — | — | FLAGS=0x03. † |
 | 0x0006 | manual_cooling_time | C | u16 | days | — | — | — | cooling_enabled? | **Dormant** when cooling not configured. Two-byte register where present. Vaillant name observed for the VRC700 family only; hardware confirmation pending. Candidate, unconfirmed on the wire: on the VRC700 family the count is written as `02 01 00 00 06 00 Vlo Vhi` (cancel `00 00`); the unit of the count is not established. † |
-| 0x0007 | off_enabled | C | u8 | bool | — | — | `0=system on 1=system off` | — | FLAGS=0x03 (user RW). System on/off switch, not a sensor reading. The observed Vaillant definition ("System mode off") gives 1 = the system is switched off, as does the candidate write (01 sets the switch-off, 00 cancels it); the name is final, and wire confirmation is not required for it |
+| 0x0007 | off_enabled | C | u8 | bool | — | — | `0=system on 1=system off` | — | FLAGS=0x03. System on/off switch, not a sensor reading. The observed Vaillant definition ("System mode off") gives 1 = the system is switched off, as does the candidate write (01 sets the switch-off, 00 cancels it); the name is final, and wire confirmation is not required for it |
 | 0x0008 | cooling_enabled_at_holiday | C | u8 | bool | — | — | — | — | † |
-| 0x0009 | automatic_cooling_enabled | C | u8 | bool | — | — | `0=off 1=on` | — | FLAGS=0x02 (technical RW). Scan: 1 byte. † |
+| 0x0009 | automatic_cooling_enabled | C | u8 | bool | — | — | `0=off 1=on` | — | FLAGS=0x02. Scan: 1 byte. † |
 | 0x000A | cylinder_parallel_loading_enabled | C | u16 | bool | HwcParallelLoading | — | →onoff | — | ebusd confirmed at `@ext(0xa,0)` |
 | 0x000B | solar_circuit_bleeding_time | — | u16 | — | — | — | — | — | Scan value: 0. Near boolean cluster |
 | 0x000D | solar_frost_protection_limit | — | unknown | — | — | — | — | — | **Hypothesis:** operator-provided semantic name; representation and applicability require independent qualification. |
@@ -314,7 +315,7 @@ the instance domain remains unconfirmed. The notation
 | 0x0011 | electricity_price_at_low_tariff | — | u16 | — | — | — | — | — | Scan value: 16. Possible temp threshold |
 | 0x0012 | electricity_price_at_high_tariff | C | u16 | °C | — | — | — | — | Confirmed exact, value=20 |
 | 0x0013 | backup_heater_type | — | unknown | — | — | — | — | — | **Hypothesis:** operator-provided semantic name; representation and applicability require independent qualification. Candidate, unconfirmed on the wire: the requester matrix gives, for both families, a two-byte `uint16 LE` value with the enumeration `0=Condensing; 1=NonCondensing; 2=Electrical`. |
-| 0x0014 | adaptive_heating_curve_enabled | C | u8 | bool | AdaptHeatCurve | — | →yesno | — | FLAGS=0x03 (user RW). Scan validated 1-byte |
+| 0x0014 | adaptive_heating_curve_enabled | C | u8 | bool | AdaptHeatCurve | — | →yesno | — | FLAGS=0x03. Scan validated 1-byte |
 | 0x0015 | automatic_daylight_saving_time | — | u16 | — | — | — | — | — | False positive in CSV (was `parallel_tank_loading`; actual is at 0x000A) |
 | 0x0016 | ventilation_operating_mode | S | u16 | enum | — | — | `1=AUTO 2=DAY 3=SET_BACK` | — | Candidate VRC700 uint16 interpretation: `1=Auto 2=Day 3=Setback`, unconfirmed on the wire. The VRC720-family ventilation-mode selector is OP02/GG09/RR0002; the VRC700 selector does not replace it. Other codes remain raw. This is distinct from OP02 GG09 RR0002. Behaviour without an active quick mode and the proposed GG09/RR0002 write correspondence remain open; see [Open questions](#open-questions--family-specific-register-interpretation). The write selector and the write encoding are not established. Candidate: present on the VRC700 family only. |
 | 0x0017 | dhw_loading_time_maximum | C | u16 | min | MaxCylinderChargeTime | — | — | hwc_enabled | |
@@ -332,7 +333,7 @@ the instance domain remains unconfirmed. The notation
 | 0x0029 | cylinder_loading_offset | C | f32 | K | CylinderChargeOffset | — | — | hwc_enabled | 0..40 per TSP |
 | 0x002A | dhw_legionella_protection_start_clock_time | C | time | time | — | — | — | hwc_enabled | HH:MM |
 | 0x002B | dhw_legionella_protection_start_weekday | C | u16 | enum | — | — | `0=off 1=Mon 2=Tue 3=Wed 4=Thu 5=Fri 6=Sat 7=Sun` | hwc_enabled | Day-of-week selector. 0=disabled. Candidate, unconfirmed on the wire: the requester matrix gives, for both families, the additional code `8=Daily`, outside the enumeration of this row. |
-| 0x002C | maintenance_date | C | date | date | MaintenanceDate | — | — | — | FLAGS=0x03 (user-facing RW). HDA:3 encoding [DD,MM,YY]. Sentinel 2015-01-01 = factory default. Writable via B524 OT=0x01 |
+| 0x002C | maintenance_date | C | date | date | MaintenanceDate | — | — | — | FLAGS=0x03. HDA:3 encoding [DD,MM,YY]. Sentinel 2015-01-01 = factory default. Writable via B524 OT=0x01 |
 | 0x002D | outdoor_temperature_offset | C | f32 | K | — | — | — | — | -3..3 step 0.5 per TSP |
 | 0x002F | functional_module_configuration_code | P | u16 | count | — | — | — | — | 1..11 |
 | 0x0031 | language | — | u16 | — | — | — | — | — | Scan value: 0 |
@@ -386,16 +387,16 @@ the instance domain remains unconfirmed. The notation
 | 0x0068 | cylinder_top_temperature | S | f32 | — | — | — | — | — | FLAGS=0x00. NaN = no VR70 module. ebusd TSP: "VR70 Konfig 2" |
 | 0x0069 | unknown_1 | — | unknown | — | — | — | — | — | **Hypothesis:** operator-provided semantic name; representation and applicability require independent qualification. Candidate, unconfirmed on the wire: the requester matrix gives, for the VRC700 family, a two-byte `uint16 LE` value with the candidate labels `0=regulator; 1=Zone_1; 2=Zone_2; 3=Zone_3`. |
 | 0x006A | multifunction_input_mode | C | u16 | — | — | — | — | — | FLAGS=0x02. Scan value: 1 |
-| 0x006C | installer_name_prefix | C | string | text | Installer1 | — | — | — | FLAGS=0x03 (user-facing RW). CString, maxLength 6. Writable via B524 OT=0x01 |
-| 0x006D | installer_name_suffix | C | string | text | Installer2 | — | — | — | FLAGS=0x03 (user-facing RW). CString, maxLength 6. Writable via B524 OT=0x01 |
-| 0x006F | installer_phone_number_prefix | C | string | text | PhoneNumber1 | — | — | — | FLAGS=0x03 (user-facing RW). CString, maxLength 6. Writable via B524 OT=0x01 |
-| 0x0070 | installer_phone_number_suffix | C | string | text | PhoneNumber2 | — | — | — | FLAGS=0x03 (user-facing RW). CString, maxLength 6. Writable via B524 OT=0x01 |
+| 0x006C | installer_name_prefix | C | string | text | Installer1 | — | — | — | FLAGS=0x03. CString, maxLength 6. Writable via B524 OT=0x01 |
+| 0x006D | installer_name_suffix | C | string | text | Installer2 | — | — | — | FLAGS=0x03. CString, maxLength 6. Writable via B524 OT=0x01 |
+| 0x006F | installer_phone_number_prefix | C | string | text | PhoneNumber1 | — | — | — | FLAGS=0x03. CString, maxLength 6. Writable via B524 OT=0x01 |
+| 0x0070 | installer_phone_number_suffix | C | string | text | PhoneNumber2 | — | — | — | FLAGS=0x03. CString, maxLength 6. Writable via B524 OT=0x01 |
 | 0x0071 | holiday_start_date | — | unknown | — | — | — | — | — | **Hypothesis:** operator-provided semantic name; representation and applicability require independent qualification. Candidate, unconfirmed on the wire: on the VRC700 family it is a three-byte date triple written in the system holiday sequence (set: after `RR=0x0082`; cancel: first step, `01 01 0F`); see [protocol section 4.8](./ebus-vaillant-b524.md#48-system-holiday-zone-holiday-and-cooling-for-days). |
 | 0x0072 | holiday_end_date | — | unknown | — | — | — | — | — | **Hypothesis:** operator-provided semantic name; representation and applicability require independent qualification. Candidate, unconfirmed on the wire: read and written like `RR=0x0071` on the VRC700 family (last step; cancel `01 01 0F`). |
 | 0x0073 | outdoor_temperature | S | f32 | °C | DisplayedOutsideTemp | — | — | — | Read-only |
 | 0x0074 | special_function_mode | S | u8 | enum | — | — | — | — | **Dormant** when no system quick mode active. Mode enumeration and write path `OP=0x02, GG=0x09, RR=0x0001` remain hypotheses. See [Asymmetric Read/Write Paths](#asymmetric-readwrite-paths). Candidate, unconfirmed on the wire: on the VRC700 family this register is also written as a ventilation boost (`02 01 00 00 74 00 val`, 01 or 00); the relation of that write to the GG09 write path stays open. |
 | 0x0075 | (unknown) | C | u8 | — | — | — | — | — | FLAGS=0x03. Scan value: 0. Near installer_access_code cluster |
-| 0x0076 | installer_access_code | C | u16 | count | KeyCodeforConfigMenu | — | — | — | FLAGS=0x02 (technical RW). Range 0..999. Writable via B524 OT=0x01 |
+| 0x0076 | installer_access_code | C | u16 | count | KeyCodeforConfigMenu | — | — | — | FLAGS=0x02. Range 0..999. Writable via B524 OT=0x01 |
 | 0x0077 | installation_assistant_ready | C | u8 | bool | — | — | — | — | FLAGS=0x03. Scan value: 1 |
 | 0x0078 | home_screen_special_function | — | unknown | — | — | — | — | — | **Hypothesis:** operator-provided semantic name; representation and applicability require independent qualification. |
 | 0x0079 | heating_zone_time_program_active | — | unknown | — | — | — | — | — | **Hypothesis:** operator-provided semantic name; representation and applicability require independent qualification. |
@@ -427,7 +428,7 @@ the instance domain remains unconfirmed. The notation
 | 0x0093 | encoder_active | — | unknown | — | — | — | — | — | **Hypothesis:** operator-provided semantic name; representation and applicability require independent qualification. |
 | 0x0094 | external_crystal_status | — | unknown | — | — | — | — | — | **Hypothesis:** operator-provided semantic name; representation and applicability require independent qualification. |
 | 0x0095 | outdoor_temperature_daily_average | S | f32 | °C | OutsideTempAvg | — | — | — | Rounded avg updated every 3h |
-| 0x0096 | maintenance_active | S | u8 | bool | MaintenanceDue | — | →yesno | — | FLAGS=0x01 (stable RO). Scan validated 1-byte |
+| 0x0096 | maintenance_active | S | u8 | bool | MaintenanceDue | — | →yesno | — | FLAGS=0x01. Scan validated 1-byte |
 | 0x0097 | eeprom_update_active | P | u8 | — | — | — | — | — | FLAGS=0x01. Scan value: 0. Near maintenance cluster |
 | 0x0098 | boiler_reset_command | C | u8 | — | — | — | — | — | FLAGS=0x03. Scan value: 0 |
 | 0x0099 | rtc_crystal_ok | — | unknown | — | — | — | — | — | **Hypothesis:** operator-provided semantic name; representation and applicability require independent qualification. |
@@ -555,7 +556,7 @@ independent of OP01 descriptions for RR0000..0013. All registers except
 | 0x000A | dhw_holiday_end_date | C | date | date | HwcHolidayEndPeriod | — | — | hwc_enabled | |
 | 0x000B | dhw_bank_holiday_start_date | C | date | date | HwcBankHolidayStartPeriod | — | — | hwc_enabled | ebusd confirmed |
 | 0x000C | dhw_bank_holiday_end_date | C | date | date | HwcBankHolidayEndPeriod | — | — | hwc_enabled | ebusd confirmed |
-| 0x000D | dhw_special_function_mode | C | u8 | enum | HwcSFMode | — | →sfmode | hwc_enabled | FLAGS=0x03 (user RW). Scan validated 1-byte. Candidate, unconfirmed on the wire: written as `OP=0x02, OT=0x01, GG=0x01, II=0xFF, RR=0x000D` with one value byte, 6 = start a one-time DHW load and 0 = cancel it (bodies `02 01 01 FF 0D 00 06` and `02 01 01 FF 0D 00 00`), identical on both families. Reflected in (candidate): `GG=0x01, II=0x00, RR=0x000F`, where 9 denotes one-time tank loading (candidate). Not established: the controller's reaction to the write. |
+| 0x000D | dhw_special_function_mode | C | u8 | enum | HwcSFMode | — | →sfmode | hwc_enabled | FLAGS=0x03. Scan validated 1-byte. Candidate, unconfirmed on the wire: written as `OP=0x02, OT=0x01, GG=0x01, II=0xFF, RR=0x000D` with one value byte, 6 = start a one-time DHW load and 0 = cancel it (bodies `02 01 01 FF 0D 00 06` and `02 01 01 FF 0D 00 00`), identical on both families. Reflected in (candidate): `GG=0x01, II=0x00, RR=0x000F`, where 9 denotes one-time tank loading (candidate). Not established: the controller's reaction to the write. |
 | 0x000E | dhw_central_control_active | P | u8 | bool | — | — | — | — | FLAGS=0x01. Scan value: 1. Near hwc_status, possibly active flag |
 | 0x000F | dhw_special_function_state | S | u16 | state | — | — | — | — | Not gated |
 | 0x0010 | dhw_holiday_start_clock_time | C | time | time | — | — | — | hwc_enabled | |
@@ -616,9 +617,9 @@ observations, but do not extend the current profile's II00..09 coverage.
 | 0x0014 | heating_circuit_outdoor_temperature_limit_maximum | C | f32 | °C | Hc{hc}SummerTempLimit | — | — | — | Installer-field candidate; the summer-cutoff interpretation requires physical corroboration. |
 | 0x0015 | circuit_room_temperature_influence_mode | C | u16 | enum | Hc{hc}RoomTempSwitchOn | — | →rcmode | — | Gate for dew point |
 | 0x0016 | circuit_screed_drying_time | C | u16 | count | Hc{hc}ScreedDryingDay | — | — | — | Screed drying program |
-| 0x0017 | screed_drying_circuit_temperature_setpoint | S | f32 | °C | Hc{hc}ScreedDryingTempDesired | — | — | — | FLAGS=0x01 (stable RO) — computed setpoint, not user-configurable |
-| 0x0018 | dhw_circuit_circulation_pump_active | S | u16 | bool | Hc{hc}ExternalHWCActive | — | — | — | Gate register for ext HWC. FLAGS=0x00 (volatile RO) — status, not config |
-| 0x0019 | circuit_external_demand_input | S | u16 | state | Hc{hc}ExternalHeatDemand | — | — | — | External heat source. FLAGS=0x00 (volatile RO) — status, not config |
+| 0x0017 | screed_drying_circuit_temperature_setpoint | S | f32 | °C | Hc{hc}ScreedDryingTempDesired | — | — | — | FLAGS=0x01 — computed setpoint |
+| 0x0018 | dhw_circuit_circulation_pump_active | S | u16 | bool | Hc{hc}ExternalHWCActive | — | — | — | Gate register for ext HWC. FLAGS=0x00 — status, not config |
+| 0x0019 | circuit_external_demand_input | S | u16 | state | Hc{hc}ExternalHeatDemand | — | — | — | External heat source. FLAGS=0x00 — status, not config |
 | 0x001A | circuit_mixer_movement | S | f32 | % | Hc{hc}MixerMovement | — | — | — | Signed float: `<0`=closing, `>0`=opening. Scan verified: -100.0 when fully closing. Read-only |
 | 0x001B | circuit_pump_unknown_8 | S | u16 | raw | Hc{hc}Status | — | — | — | Pump status per observed Vaillant naming ("Status Pump"). Earlier documented here as carrying the circuit state enumeration (STANDBY/HEATING/COOLING/DHW), on the strength of a single 2026-03-08 idle observation and a name correlation; that observation is equally consistent with a pump status and does not discriminate between the two readings. See [Circuit State Enum](#circuit-state-enum) |
 | 0x001C | circuit_adaptive_heating_curve_offset | S | f32 | — | Hc{hc}HeatCurveAdaption | — | — | — | Heat curve adaption factor. Dimensionless. Read-only |
@@ -667,14 +668,14 @@ profile-scoped observations, not a universal zone/circuit contract.
 | 0x000B | cooling_zone_operating_mode_at_teleswitch | — | unknown | — | — | — | — | — | **Hypothesis:** operator-provided semantic name; representation and applicability require independent qualification. |
 | 0x000C | zone_bank_holiday_start_date | C | date | date | Zone{z}BankHolidayStartPeriod | — | — | — | ebusd confirmed |
 | 0x000D | zone_bank_holiday_end_date | C | date | date | Zone{z}BankHolidayEndPeriod | — | — | — | ebusd confirmed |
-| 0x000E | zone_special_function_mode | C | u8 | enum | Zone{z}SFMode | — | →sfmode | — | FLAGS=0x03 (user RW). Scan validated 1-byte. Writable to set quickveto/away. Candidate, unconfirmed on the wire: the values written are 03 to set a quick veto on the VRC700 family, 00 to cancel a quick veto or to switch back to time control, and 01 for a zone ventilation boost (`02 01 03 II 0E 00 xx`). |
-| 0x000F | zone_room_temperature | S | f32 | °C | Zone{z}RoomTemp | — | — | — | FLAGS=0x01 (stable RO). From room sensor |
-| 0x0010 | zone_time_program_reset_command | C | u16 | — | — | — | — | — | FLAGS=0x03 (user RW). Observed in a register survey, not in earlier catalogs |
-| 0x0011 | zone_enabled | C | u16 | — | — | — | — | — | FLAGS=0x03 (user RW). Observed in a register survey, not in earlier catalogs |
-| 0x0012 | zone_valve_position | S | u16 | bool | Zone{z}ValveStatus | — | `0=closed 1=open` | — | FLAGS=0x01 (stable RO). Used for hvac_action derivation |
+| 0x000E | zone_special_function_mode | C | u8 | enum | Zone{z}SFMode | — | →sfmode | — | FLAGS=0x03. Scan validated 1-byte. Writable to set quickveto/away. Candidate, unconfirmed on the wire: the values written are 03 to set a quick veto on the VRC700 family, 00 to cancel a quick veto or to switch back to time control, and 01 for a zone ventilation boost (`02 01 03 II 0E 00 xx`). |
+| 0x000F | zone_room_temperature | S | f32 | °C | Zone{z}RoomTemp | — | — | — | FLAGS=0x01. From room sensor |
+| 0x0010 | zone_time_program_reset_command | C | u16 | — | — | — | — | — | FLAGS=0x03. Observed in a register survey, not in earlier catalogs |
+| 0x0011 | zone_enabled | C | u16 | — | — | — | — | — | FLAGS=0x03. Observed in a register survey, not in earlier catalogs |
+| 0x0012 | zone_valve_position | S | u16 | bool | Zone{z}ValveStatus | — | `0=closed 1=open` | — | FLAGS=0x01. Used for hvac_action derivation |
 | 0x0013 | zone_room_sensor_binding_mode | C | u16 | enum | Zone{z}RoomZoneMapping | — | →zmapping | — | Maps zone to room temperature sensor source. The raw numeric B524 enum (`0`, `1`, `2`, ...) is the authoritative value. Candidate, unconfirmed on the wire: the reply is two bytes (uint16 little-endian). Candidate labels beyond the `zmapping` table: VRC720 family 2..5 REMOTE_CONTROL1..4; VRC700 family 1 CENTRAL_CONTROL and 2..9 REMOTE_CONTROL1..8. |
-| 0x0014 | heating_zone_room_effective_temperature_setpoint | S | f32 | °C | Zone{z}ActualRoomTempDesired | — | — | — | FLAGS=0x01 (stable RO) — computed output, not user-settable. Current setpoint considering all conditions |
-| 0x0015 | cooling_zone_room_effective_temperature_setpoint | S | f32 | °C | — | — | — | cooling_enabled | FLAGS=0x01 (stable RO) — computed output, not user-settable |
+| 0x0014 | heating_zone_room_effective_temperature_setpoint | S | f32 | °C | Zone{z}ActualRoomTempDesired | — | — | — | FLAGS=0x01 — computed output. Current setpoint considering all conditions |
+| 0x0015 | cooling_zone_room_effective_temperature_setpoint | S | f32 | °C | — | — | — | cooling_enabled | FLAGS=0x01 — computed output |
 | 0x0016 | zone_name | C | string | text | Zone{z}Shortname | — | — | — | maxLength 6 |
 | 0x0017 | zone_name_prefix | C | string | text | Zone{z}Name1 | — | — | — | maxLength 5. Part 1 |
 | 0x0018 | zone_name_suffix | C | string | text | Zone{z}Name2 | — | — | — | maxLength 5. Part 2 |
@@ -683,22 +684,22 @@ profile-scoped observations, not a universal zone/circuit contract.
 | 0x001B | zone_special_function_state | S | u16 | state | — | — | — | — | Raw zone status code. See the [unresolved response width](ebus-vaillant-b524.md#zone-special-function-response-width); retain this u16 catalog entry separately from the one-byte candidate format. |
 | 0x001C | zone_circuit_assignment | P | bytes | raw | Zone{z}Index | — | — | — | Example VRC720 replies: II00=`00`, II01=`01`, II02+=`FF`; preserve raw index, no +1 remap. The signed int8 interpretation with `-1=notBound` remains unconfirmed; see [numeric formats](ebus-vaillant-b524.md#vaillant-numeric-formats) for profile ranges and the limit of that interpretation. Candidate, unconfirmed on the wire: the reply is one byte, a signed 8-bit value; it is not renumbered. |
 | 0x001D | heating_zone_event_end_clock_time | — | unknown | — | — | — | — | — | **Hypothesis:** operator-provided semantic name; representation and applicability require independent qualification. |
-| 0x001E | zone_quick_veto_end_clock_time | C | time | time | Zone{z}QuickVetoEndTime | — | — | — | FLAGS=0x03 (user RW) — writable, can extend/set veto end time |
+| 0x001E | zone_quick_veto_end_clock_time | C | time | time | Zone{z}QuickVetoEndTime | — | — | — | FLAGS=0x03 — can extend/set veto end time |
 | 0x0020 | zone_holiday_end_clock_time | C | time | time | — | — | — | — | |
 | 0x0021 | zone_holiday_start_clock_time | C | time | time | — | — | — | — | |
 | 0x0022 | heating_zone_room_manual_temperature_setpoint | C | f32 | °C | Zone{z}DayTemp | — | — | — | 15..30 step 0.5 per ebusd. Candidate, unconfirmed on the wire: the VRC720-family room-control set point write is `02 01 03 II 22 00 V0 V1 V2 V3` (float32 little-endian). |
 | 0x0023 | cooling_zone_room_manual_temperature_setpoint | C | f32 | °C | — | — | — | cooling_enabled | |
-| 0x0024 | zone_quick_veto_end_date | C | date | date | Zone{z}QuickVetoEndDate | — | — | — | FLAGS=0x03 (user RW) — writable, can extend/set veto end date |
+| 0x0024 | zone_quick_veto_end_date | C | date | date | Zone{z}QuickVetoEndDate | — | — | — | FLAGS=0x03 — can extend/set veto end date |
 | 0x0025 | zone_holiday_abort_command | — | unknown | — | — | — | — | — | **Hypothesis:** operator-provided semantic name; representation and applicability require independent qualification. |
 | 0x0026 | zone_quick_veto_time | C | f32 | hrs | Zone{z}QuickVetoDuration | — | — | — | 0.5..12 step 0.5. Writing enables quick veto mode. Candidate, unconfirmed on the wire: on the VRC720 family it is written as `02 01 03 II 26 00 <float32>` after the set point; the unit is not established. |
-| 0x0027 | zone_manual_cooling_active | S | u16 | — | — | — | — | — | FLAGS=0x00 (volatile RO). Observed in a register survey |
-| 0x0028 | zone_room_humidity | S | f32 | % | — | — | — | — | FLAGS=0x01 (stable RO). From room sensor |
-| 0x0029 | zone_cooling_enabled | S | u16 | — | — | — | — | — | FLAGS=0x01 (stable RO). Observed in a register survey |
-| 0x002A | zone_summer_cutoff_active | S | u16 | — | — | — | — | — | FLAGS=0x01 (stable RO). Observed in a register survey |
-| 0x002B | zone_continuous_heating_active | S | u16 | — | — | — | — | — | FLAGS=0x01 (stable RO). Observed in a register survey |
-| 0x002C | zone_frost_protection_active | S | u16 | — | — | — | — | — | FLAGS=0x01 (stable RO). Observed in a register survey |
-| 0x002D | heating_zone_thermostat_cutoff_active | S | u16 | — | — | — | — | — | FLAGS=0x01 (stable RO). Observed in a register survey |
-| 0x002E | cooling_zone_thermostat_cutoff_active | S | u16 | — | — | — | — | — | FLAGS=0x01 (stable RO). Observed in a register survey |
+| 0x0027 | zone_manual_cooling_active | S | u16 | — | — | — | — | — | FLAGS=0x00. Observed in a register survey |
+| 0x0028 | zone_room_humidity | S | f32 | % | — | — | — | — | FLAGS=0x01. From room sensor |
+| 0x0029 | zone_cooling_enabled | S | u16 | — | — | — | — | — | FLAGS=0x01. Observed in a register survey |
+| 0x002A | zone_summer_cutoff_active | S | u16 | — | — | — | — | — | FLAGS=0x01. Observed in a register survey |
+| 0x002B | zone_continuous_heating_active | S | u16 | — | — | — | — | — | FLAGS=0x01. Observed in a register survey |
+| 0x002C | zone_frost_protection_active | S | u16 | — | — | — | — | — | FLAGS=0x01. Observed in a register survey |
+| 0x002D | heating_zone_thermostat_cutoff_active | S | u16 | — | — | — | — | — | FLAGS=0x01. Observed in a register survey |
+| 0x002E | cooling_zone_thermostat_cutoff_active | S | u16 | — | — | — | — | — | FLAGS=0x01. Observed in a register survey |
 
 #### Zone Mode Derivation
 
@@ -990,7 +991,7 @@ NaN/0xFF/0x8000.
 | 0x000B | (unknown) | S | u8 | — | — | — | — | — | FLAGS=0x00. Empty: 0xFF, II=1: 0 |
 | 0x000C | (unknown) | S | f32 | — | — | — | — | — | FLAGS=0x00 |
 | 0x000D | (unknown) | C | u16 | — | — | — | — | — | FLAGS=0x03. All: 1 |
-| 0x000E | room_temperature_offset | C | f32 | °C | — | — | — | — | FLAGS=0x03 (user RW). II=1: 0.0. Calibration offset for measured temperature |
+| 0x000E | room_temperature_offset | C | f32 | °C | — | — | — | — | FLAGS=0x03. II=1: 0.0. Calibration offset for measured temperature |
 | 0x000F | room_temperature | S | f32 | °C | — | — | — | — | FLAGS=0x01. II=1: 12.5°C. VR92f/3 manual: "Current room temperature in the zone". NaN if no sensor |
 | 0x0010 | (unknown) | S | f32 | — | — | — | — | — | FLAGS=0x00 |
 | 0x0011 | (unknown) | S | f32 | — | — | — | — | — | FLAGS=0x00 |
@@ -1034,7 +1035,7 @@ devices are identified by non-default values.** Empty slots have NaN/0xFF.
 | 0x0007 | room_humidity | S | f32 | % | RoomHumidity | — | — | — | FLAGS=0x01. II=1: 39.0%. VR92f/3 manual: "Current room air humidity, measured using the installed humidity sensor". ebusd confirmed. NaN if no sensor |
 | 0x000B | (unknown) | S | u8 | — | — | — | — | — | FLAGS=0x00. II=empty: 0xFF, II=1: 0 |
 | 0x000D | (unknown) | C | u16 | — | — | — | — | — | FLAGS=0x03. All: 1 |
-| 0x000E | room_temperature_offset | C | f32 | °C | — | — | — | — | FLAGS=0x03 (user RW). II=1: 0.0, empty: NaN. Calibration offset for measured temperature |
+| 0x000E | room_temperature_offset | C | f32 | °C | — | — | — | — | FLAGS=0x03. II=1: 0.0, empty: NaN. Calibration offset for measured temperature |
 | 0x000F | room_temperature | S | f32 | °C | RoomTemp | — | — | — | FLAGS=0x01. II=1: 13.625°C. VR92f/3 manual: "Current room temperature in the zone". ebusd confirmed. NaN if no sensor |
 | 0x0012 | device_status | S | u8 | — | — | — | — | — | FLAGS=0x01. II=empty: 0xFF, II=1: 0 (OK) |
 | 0x0017 | (unknown) | S | u8 | — | — | — | — | — | FLAGS=0x01. II=empty: 0xFF, II=1: 0 |
@@ -1046,7 +1047,7 @@ devices are identified by non-default values.** Empty slots have NaN/0xFF.
 | 0x0023 | hardware_identifier | S | u16 | raw | — | — | — | — | FLAGS=0x01. II=1: 0x8201. Byte 0 = 0x82 (purpose unclear, does NOT match device_class_address 0x35) |
 | 0x0025 | zone_assignment | S | u8 | count | — | — | — | — | FLAGS=0x01. II=1: 2 |
 | 0x0026 | (unknown) | C | u8 | — | — | — | — | — | FLAGS=0x03. II=1: 10. May be reception strength ceiling (constant) |
-| 0x0028-0x002E | (unknown, 7 regs) | C | u8 | — | — | — | — | — | FLAGS=0x03. All: 0. User RW config block |
+| 0x0028-0x002E | (unknown, 7 regs) | C | u8 | — | — | — | — | — | FLAGS=0x03. All: 0. Config block |
 | 0x002F | (unknown) | S | u8 | — | — | — | — | — | FLAGS=0x01. All: 5 |
 | 0x0030 | time_program_day_period_count_maximum | S | u8 | count | — | — | — | — | FLAGS=0x01. All: 12 (constant). VR92f/3 manual: "Up to 12 time periods can be set per day". Schema capability constant |
 | 0x0032 | (unknown) | S | u8 | — | — | — | — | — | FLAGS=0x01. II=empty: 0xFF, II=1: 0 |

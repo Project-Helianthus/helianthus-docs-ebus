@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- The pages that describe B524 writes agree that the regulator decides about a
+  write: its reply and the readback are the result. The attribute byte of a
+  reply and the description record of a setting are information and forbid no
+  write. Bit 1 has only the candidate meaning Read/Write. Without a description
+  reply the range is unknown and the setting remains. The
+  [config-setter page](architecture/config-setter-mutation-surface.md#the-regulator-decides-about-a-write)
+  states this, the thermal write capabilities follow the controller rule instead
+  of the access flag, and the register map rows print `FLAGS` values without
+  access labels.
+
 - The B509 boiler register map and the config-setter table give the ranges and
   the factory setting of the heating flow-temperature limit (d.71) and the
   hot-water charging limit (d.78), as printed in the named device manuals.
