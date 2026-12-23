@@ -6,6 +6,11 @@
   the factory setting of the heating flow-temperature limit (d.71) and the
   hot-water charging limit (d.78), as printed in the named device manuals.
 
+- [Vaillant internet gateway on the bus](protocols/vaillant/ebus-vaillant-gateway-endpoint.md)
+  collects on one page how the NETX3-family gateway identifies itself, its bus
+  addresses, the services it answers, the requests it sends with their observed
+  intervals, what it writes, and what is still open.
+
 - The B509, B510, B511, B512, B513, B514, B516, B51A and service `07` pages
   state the units, value formats and reply forms that observed HMU readings
   show, and keep open what they do not settle. The

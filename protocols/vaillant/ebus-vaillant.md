@@ -407,7 +407,7 @@ before reversing bytes.
 | Boiler | 0x03 | 0x08 | Vaillant boiler (gas appliance) |
 | VRC720-family controller | 0x10 | 0x15 | Vaillant VRC720-family controller |
 | Functional module | 0x21 | 0x26 | Vaillant functional module |
-| NETX3 | 0xF1 | 0xF6 | Vaillant sensoNET VR 921 (internet gateway) |
+| NETX3 | 0xF1 | 0xF6 | Vaillant sensoNET VR 921 ([internet gateway](ebus-vaillant-gateway-endpoint.md)) |
 
 The rows above describe one installation; other installations of these device
 classes and families were not observed, and the observations below do not
