@@ -178,8 +178,28 @@ Payload (`NN=0x0A`): Same fields as the response above, carried in the initiator
 
 > **Vaillant variant:** no Vaillant broadcast form of `0x07 0x04` is known.
 
-**Observed polling of unused addresses:** a Vaillant controller asks unused
-addresses with `07 04` every 15 minutes, three requests each, without a reply.
+**Earlier observation on an HMU system.** The contributed HMU readings
+describe a controller polling unused addresses with `07 04` every 15 minutes,
+with three requests per address and no reply.
+
+**Proven on one calorMATIC 470.** A separate
+[observation on SW 0348, HW 9502](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/1273#issuecomment-8030081128)
+found a median interval of 615.853 s between starts of unanswered groups
+of three at each of `35` and `75`. The two observations do not establish a
+fixed polling period. In a separate trial an emulated target at `35`
+answered once (request / target ACK / response / initiator ACK).
+
+```text
+10 35 07 04 00 A2 / 00 / 0A B5 56 38 31 30 30 02 02 25 02 E6 / 00
+```
+
+The emulator advertised `B5`, ASCII `V8100`, SW `0202`, HW `2502`.
+[Direct register reads](../vaillant/ebus-vaillant-b509.md#observation-status)
+then indicated HC1 association. No physical VR 81/2 participated and
+the emulator offered no identity at `75`.
+
+**Unknown.** Which circuit an identity at `75` would select and whether
+a physical VR 81/2 would perform additional exchanges remain open.
 
 ---
 

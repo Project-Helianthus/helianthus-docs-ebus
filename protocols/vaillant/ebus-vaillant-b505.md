@@ -45,7 +45,10 @@ This is the same rule used by the existing B509 boiler config write path.
 ## Candidate op catalogue
 
 The candidate layouts of B505 cover the ops `B5 05 01` to `B5 05 62`
-(no candidate layout is known for `1F`, `50` and `52`), unconfirmed on the wire.
+(no candidate layout is known for `1F`, `50` and `52`). The
+[470 observation](#observation-status) covers one `3C` payload and its
+empty response. The full layouts remain candidates.
+This observation provides no wire confirmation for other operations.
 Outside the bounded sentinel and override slice below, each op is a candidate
 write: the request carries the value, and the positive reply carries no response
 data (candidate) except for the ops described under "Feedback-style writes".
@@ -265,14 +268,38 @@ No op of this service is known to be available only on PeBUS (candidate);
 whether the service is available under the PeBUS profile is not established (see
 [EBUS and PeBUS protocol profiles](ebus-vaillant.md#ebus-and-pebus-protocol-profiles)).
 
+## Observation status
+
+**Reconstructed source.** In a [calorMATIC 470 trial](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/1273#issuecomment-8030081128)
+(SW `0348`, HW `9502`), the adapter omitted the emulated remote's source
+address. Restoring `30` from the transmitter log gives request CRC `F0`.
+Slashes separate the request, target ACK, response and initiator ACK.
+
+```text
+30 26 B5 05 05 3C 25 01 25 01 F0 / 00 / 00 00 / 00
+```
+
+**Proven for this exchange.** The reply contains length zero and CRC
+`00`. The word `25 01` at both candidate offsets 3 and 5 also appeared
+in the next [B504 26 reply](ebus-vaillant-b504.md#observation-status)
+and a direct [B509 read](ebus-vaillant-b509.md#observation-status).
+
+**Proven in a later run.** A direct read of `0D 80 00` at `15` about
+3,630 s after the last recorded measurement still returned 18.31 °C.
+The same value was present when that run began.
+
+**Unknown.** Equal words cannot distinguish measured from corrected
+temperature. Possible capture gaps leave intervening traffic uncertain.
+The later read cannot establish continuous validity, expiry time or
+use for heating control.
+
 ## Open questions
 
 - Complete write selector namespace.
 - Which selectors require user, installer, or service authentication state.
 - Whether some controllers silently clamp values while still ACKing the frame.
-- The candidate ops are known only as candidate layouts; no exchange was
-  observed beyond the examples on this page, and whether any device implements
-  them is not established.
+- Whether unequal words in `3C` produce different readbacks and which
+  targets implement the other candidate layouts.
 - The packed-BCD nibble order, invalid-nibble handling and overflow for the flow
   rate (`21`) and the solar yield (`4E`) are unresolved.
 - Whether the archived quick commands `05`, `06` and `07` are the candidate

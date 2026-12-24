@@ -51,7 +51,10 @@ Do not hard-code a single DateTime length without validating the target.
 
 The candidate layouts of B504 cover the program-period form `B5 04 <block>`
 and the ops `B5 04 00`, `B5 04 01` and `B5 04 09` to `B5 04 37` except `1A` to
-`1F`, unconfirmed on the wire; `02` to `08` are the block numbers of the
+`1F`. The [470 observation](#observation-status) covers the length and
+last two reply data bytes for `26`. The full layouts remain candidates.
+This observation provides no wire confirmation for other operations.
+`02` to `08` are the block numbers of the
 program-period form, not ops, and no candidate op layout is known for `1A` to
 `1F`. All of them are
 candidate reads. The request of the program-period form carries the weekday
@@ -235,16 +238,33 @@ whether the service is available under the PeBUS profile is not established (see
 
 ## Observation status
 
-No publishable capture is included in this reference.
+**Reconstructed source.** In a [calorMATIC 470 trial](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/1273#issuecomment-8030081128)
+(SW `0348`, HW `9502`), the adapter omitted the local source address.
+Restoring `30` from the transmitter log gives `30 26 B5 04 01 26 B5`,
+including the recorded request CRC, for both status queries.
+
+**Proven on this 470.** The queries bracketed a
+[B505 3C measurement](ebus-vaillant-b505.md#observation-status).
+The two replies each carried seven data bytes. The first five
+were unchanged. Bytes 5–6 (zero-based after length) changed from `40 01`
+to `25 01`. A separate [B509 read](ebus-vaillant-b509.md#observation-status)
+at `15` returned the same final word.
+
+**Hypothesis.** These bytes fit candidate offset 8 with the three-byte
+logical prefix removed. Signed little-endian raw/16 gives 20 °C then
+18.3125 °C.
+
+**Unknown.** Equal input words cannot distinguish their individual roles.
+The trial did not exercise an unavailable reading, so the proposed encoding
+for that state remains unverified.
 
 ## Open questions
 
 - Complete selector namespace per target class.
 - Whether some `B504` selectors require service or installer state.
 - Which selectors are safe to probe actively on production systems.
-- The candidate ops are known only as candidate layouts; no exchange was
-  observed beyond the examples on this page, and whether any device implements
-  them is not established.
+- Which other targets or firmware versions return the same `26` layout,
+  and whether the remaining candidates are implemented.
 - Candidate lengths of `09` (11 reply bytes) and `0D` (5 reply bytes) versus the
   5-byte and 1-byte examples in [`ebus-vaillant.md`](ebus-vaillant.md): the
   relation is unresolved.

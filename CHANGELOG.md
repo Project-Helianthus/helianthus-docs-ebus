@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- [Readings from a calorMATIC 470 with an emulated VR 81/2](development/ebus-vaillant-470-vr81-contributed-readings.md)
+  document an identification reply at `35` and the subsequent HC1 flags.
+  The B504, B505 and B509 pages distinguish reconstructed measurement
+  traffic from direct register reads. The two measurement words were
+  equal, so their individual roles remain open.
+
 - The [adapter multiplexer page](architecture/adapter-direct-multiplexer.md#ad04-info-cache),
   the [conformance catalog](architecture/enh-ens-conformance-tests.md#xr_info_resetted_cachepolicy_explicit)
   and the [AD01–AD12 evidence index](development/ad01-ad12-evidence-index.md)
