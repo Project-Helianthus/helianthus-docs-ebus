@@ -54,9 +54,37 @@ high byte) is not excluded.
 
 ## Observation status
 
-No publishable capture is included here; register semantics remain target-specific.
+Register semantics remain target-specific.
 Reply forms and values observed for the data-point read `54` on HMU are in the
 [heat pump register map](ebus-vaillant-b509-heatpump-register-map.md#observed-readings).
+
+**Proven on one calorMATIC 470** (`47000`, SW `0348`, HW `9502`).
+The [direct reads from `31` to `15`](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/1273#issuecomment-8030081128)
+come from two separate trials. The tables give extracted register values.
+Reply framing and write behaviour remain **Unknown** for these observations.
+
+**Identification trial.** The first checks after the
+[emulated identification reply at `35`](../ebus-services/ebus-service-07h.md#service-0x07-0x04--identification)
+followed about 7–9 s later. Initiator `30` sent no room temperature
+during identification. The before and after bytes are observations.
+The linked TypeSpec register names support the interpretations below.
+
+| Request data | Before | After | Interpretation on this controller |
+|---|---|---|---|
+| `0D 74 00` | `00` | `01` | Remote detected ([VR81Detected](https://github.com/john30/ebusd-configuration/blob/9c3ed3a0d487dc5898c611ab18f8313792659020/src/vaillant/15.470.tsp#L373-L375)) |
+| `0D 5C 00` | `00` | `01` | Remote associated with HC1 ([VR81ActiveForHc1](https://github.com/john30/ebusd-configuration/blob/9c3ed3a0d487dc5898c611ab18f8313792659020/src/vaillant/15.470.tsp#L503-L505)) |
+| `0D A7 00` | `00` | `00` | No HC2 association indicated ([VR81ActiveForHc2](https://github.com/john30/ebusd-configuration/blob/9c3ed3a0d487dc5898c611ab18f8313792659020/src/vaillant/15.470.tsp#L507-L509)) |
+
+**Hypothesis.** Identification alone may have sufficed for the first two
+changes.
+
+**Measurement trial.** The responder at `35` was silent. A separate read
+after a [B505 3C measurement](ebus-vaillant-b505.md#observation-status)
+gave the same final word as the [B504 26 reply](ebus-vaillant-b504.md#observation-status).
+
+| Request data | Before measurement | After measurement |
+|---|---|---|
+| `0D 80 00` | `40 01` | `25 01` |
 
 ## Device-Type Gate (Register Address Collision)
 
@@ -115,8 +143,10 @@ the boiler and heat-pump maps give the full register lists.
 `B509` selects its function with the first payload byte (`DB1`). The table
 lists the subcommands detailed below before the bounded alternatives section,
 with the Vaillant name of each.
-Presence on a given target is target-specific and unconfirmed on the wire for
-every row, and a byte pattern needs the target product before it can be decoded.
+Presence is target-specific. The [observations above](#observation-status)
+cover selected `0D` reads on the 470 and `54` reads on HMU. They provide no
+wire confirmation for the other subcommands or for other targets.
+A byte pattern needs the target product before it can be decoded.
 Every subcommand in this table is available on both the eBUS and the PeBUS profile
 (candidate availability, unconfirmed on the wire; PeBUS denotes the second
 Vaillant protocol profile).
@@ -149,7 +179,9 @@ availability, wire adaptation and installed support remain **Unknown**.
 
 ### Symbolic-address reads and writes: 0D, 0E, 0F, 10 and 29
 
-Candidate request shapes and behaviour, unconfirmed on the wire.
+The [470 observations](#observation-status) cover four `0D` requests.
+The other shapes and behaviours below remain candidates, unconfirmed
+by these reads.
 `a1 a2` is the symbolic address in wire order (see
 [Address byte order](#address-byte-order)). `NN` is the payload length byte.
 

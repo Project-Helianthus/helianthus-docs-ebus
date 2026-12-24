@@ -19,6 +19,7 @@ page. Other pages keep the status statements in their own text.
 - [contributing.md](contributing.md)
 - [conventions.md](conventions.md)
 - [device-dump.md](device-dump.md)
+- [ebus-vaillant-470-vr81-contributed-readings.md](ebus-vaillant-470-vr81-contributed-readings.md)
 - [ebus-vaillant-b524-basv0-profile-reuse.md](ebus-vaillant-b524-basv0-profile-reuse.md)
 - [ebus-vaillant-b524-browser-writes.md](ebus-vaillant-b524-browser-writes.md)
 - [ebus-vaillant-b524-description-acquisition.md](ebus-vaillant-b524-description-acquisition.md)
