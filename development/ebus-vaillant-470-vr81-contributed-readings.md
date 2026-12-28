@@ -3,8 +3,9 @@
 **Proven** here means observed on one controller. The
 [contributor's report and telegrams](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/1273#issuecomment-8030081128)
 describe separate identification and measurement trials. No physical VR 81/2
-participated. Recording and direct reads used ebusd 26.1.11 with an
-enhanced C6 adapter.
+participated. The original trials used ebusd 26.1.11 with an enhanced
+C6 adapter. The follow-up observations below come from separate records
+contributed with this note.
 Addresses and byte strings are hexadecimal. Times are relative.
 
 The contributor [reports room influence off](https://github.com/Project-Helianthus/helianthus-ebus-vdev/issues/24)
@@ -125,10 +126,108 @@ freshness. A direct read about 3,630 s after that measurement
 still reported 18.31 °C. At that point the local sensor showed 25.25 °C.
 The external source corresponded to 18.25 °C in D2C. The contributor
 reported that this new value had not been sent. The capture showed no
-further `3C` transmission.
+further `3C` transmission through that read.
 
-**Unknown.** Logger restarts may have left gaps. This last observation
+**Proven at later checks.** The contributor's follow-up extract from
+the SQLite recorder covers later checks and the start of a new trial.
+The contributor reports the ebusd add-on version as 26.1.11 on this
+installation with an enhanced C6 adapter. The extract itself omits the
+adapter identity and daemon build. About 24 h 04 min after the last of
+the 11 measurements, five successive reads indicated room influence
+off, detection, HC1 association, no VR81 association with HC2 and
+a reading of 18.31 °C.
+The HC2 flag describes the remote's association only. The profile maps
+[`0D 34 00`](https://github.com/john30/ebusd-configuration/blob/9c3ed3a0d487dc5898c611ab18f8313792659020/src/vaillant/15.470.tsp#L234-L239)
+to `Hc1RoomTempSwitchOn` and [`00` to off](https://github.com/john30/ebusd-configuration/blob/9c3ed3a0d487dc5898c611ab18f8313792659020/src/vaillant/15.470.tsp#L696-L700).
+
+The last direct read before the next recorded measurement came at
+24 h 25 min 07 s. Times below are rounded to the nearest second from
+the last of the 11 repeated measurements. The final row is the first
+measurement of the next trial. Both measurement rows give request data
+and recorded CRCs. For the last row, restoring source
+`30` reproduces the CRC but the recorder omitted that byte.
+
+| Elapsed | Request | Evidence |
+|---|---|---|
+| 0 s | `30 → 26 B5 05`, source reconstructed | Data `3C 25 01 25 01`, CRC `F0` |
+| 86,664 s | `31 → 15 B5 09`, data `0D 34 00` | Reply data `00` |
+| 86,665 s | `31 → 15 B5 09`, data `0D 74 00` | Reply data `01` |
+| 86,666 s | `31 → 15 B5 09`, data `0D 5C 00` | Reply data `01` |
+| 86,667 s | `31 → 15 B5 09`, data `0D A7 00` | Reply data `00` |
+| 86,668 s | `31 → 15 B5 09`, data `0D 80 00` | Reply data `25 01` |
+| 87,907 s | `31 → 15 B5 09`, data `0D 80 00` | Reply data `25 01` |
+| 87,948 s | `B5 05` to `26`, source missing | Data `3C 17 01 17 01`, CRC `E2` |
+
+**Unknown.** Logger restarts may have left gaps. The read at 24 h 25 min
 establishes neither continuous validity nor an expiry interval. A continuous
 trace with direct reads would help distinguish retention from a missed
 update. The physical display and use of the value for heating control were
 outside these trials.
+
+## Follow-up with periodic measurements
+
+The contributor supplied two overlapping records from a later run on
+the same 470 with emulator software 0.2.0 and room influence off.
+The first is a directional ebusd log (version string `26.1.26.1`,
+enhanced adapter). It includes locally sent bytes, including source `30`.
+It has some fragmented lines and provides no independent bus capture.
+The second is the emulator's session log. The extracts and counts below
+are the evidence for this run, separate from the original issue comment.
+
+### Exchanges in the directional log
+
+**Proven in this log.** Four [identification exchanges](#identification-and-circuit-association)
+at `35` matched all 20 bytes above, including both ACKs. The successive
+intervals were 615.249, 617.106 and 615.044 s. Twelve requests to `75`
+had no recorded reply. The 13 reads each of `0D 5C 00` and `0D A7 00`
+returned `01` and `00` respectively. These spot checks do not show
+a new association at each poll.
+
+There were 65 complete [B505 3C exchanges](../protocols/vaillant/ebus-vaillant-b505.md#observation-status)
+from `30` to `26`. The first 59 carried `0A 01` twice, the next six
+`09 01` twice. Under the candidate D2C interpretation these are
+16.625 °C and 16.5625 °C. No `30 → 26 B5 04` status request with
+data `26` appears in this window. This does not rule out missed traffic
+or establish when a physical remote needs status.
+
+**Proven for measurement 60.** The table shows selected rows. Offsets
+are relative to the measurement log entry. Slashes separate request,
+target ACK, response and initiator ACK. Both frames include their CRC.
+
+| Offset | Exchange | Observation |
+|---|---|---|
+| −188 ms | `31 15 B5 09 03 0D 34 00 94 / 00 / 01 00 9B / 00` | HC1 room influence off |
+| 0 ms | `30 26 B5 05 05 3C 09 01 09 01 1D / 00 / 00 00 / 00` | Empty reply |
+| +134 ms | `31 15 B5 09 03 0D 80 00 08 / 00 / 02 0A 01 99 / 00` | Previous word |
+| +2,142 ms | `31 15 B5 09 03 0D 80 00 08 / 00 / 02 09 01 AF / 00` | New word |
+| +2,271 ms | `31 15 B5 09 03 0D 74 00 5C / 00 / 01 01 9A / 00` | Detection flag set |
+
+There was no intervening `B505 3C` in the log. For each of the other
+64 measurements the first subsequent `0D 80 00` read already matched.
+Of those 64, 63 repeated the preceding measurement. The register also
+held `0A 01` before the first measurement in this window. These matches
+give no evidence of how quickly a changed value becomes visible.
+An empty reply with both ACKs therefore does not establish that the
+next read will return the new word.
+
+### Observations in the session log
+
+**Proven in the application record.** The session log contains 950
+distinct measurement attempts, all confirmed. Two earlier waiting
+entries in the same session have no attempt ID or ACK. The 950 include
+the 65 above, matched by order, word and ACK time within 2 ms.
+A confirmation records a matching temperature readback. It does not imply
+a change. The first sample has no predecessor in the session. Of the
+remaining samples, 938 repeated the preceding word and 11 differed.
+Of those 11 changes, two matched on the first recorded read. Each of the
+other nine attempts has exactly two recorded temperature reads. The
+first showed the previous value at 132–145 ms and the second showed the
+new value at 2,142–2,177 ms within the same attempt. These offsets start
+at the application's ACK timestamp. The application derives the
+readback word from a decoded temperature. The session log alone cannot
+establish how many transmissions occurred outside the directional log.
+
+**Unknown.** The samples do not locate the instant of change, define
+a waiting period or establish a retry policy. Both words in each captured
+measurement were equal. Their individual roles, measurement expiry and
+the controller's use of the value with room influence enabled remain open.

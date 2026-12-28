@@ -46,9 +46,9 @@ This is the same rule used by the existing B509 boiler config write path.
 
 The candidate layouts of B505 cover the ops `B5 05 01` to `B5 05 62`
 (no candidate layout is known for `1F`, `50` and `52`). The
-[470 observation](#observation-status) covers one `3C` payload and its
-empty response. The full layouts remain candidates.
-This observation provides no wire confirmation for other operations.
+[470 observations](#observation-status) cover `3C` payloads with equal
+words and empty responses. The full layouts remain candidates.
+These observations provide no wire confirmation for other operations.
 Outside the bounded sentinel and override slice below, each op is a candidate
 write: the request carries the value, and the positive reply carries no response
 data (candidate) except for the ops described under "Feedback-style writes".
@@ -286,7 +286,29 @@ and a direct [B509 read](ebus-vaillant-b509.md#observation-status).
 
 **Proven in a later run.** A direct read of `0D 80 00` at `15` about
 3,630 s after the last recorded measurement still returned 18.31 °C.
-The same value was present when that run began.
+The same value was present when that run began. The contributor's
+follow-up register log still shows `25 01` after 24 h 25 min 07 s,
+before the next recorded measurement.
+
+Source for the later check — `development/ebus-vaillant-470-vr81-contributed-readings.md`,
+“Retention”.
+
+**Proven in a separate directional log.** The same contributor recorded
+the following exchanges on this 470 with room influence off. The source
+byte is present. The first exchange occurred 59 times, followed by six
+instances of the second.
+
+```text
+30 26 B5 05 05 3C 0A 01 0A 01 C9 / 00 / 00 00 / 00
+30 26 B5 05 05 3C 09 01 09 01 1D / 00 / 00 00 / 00
+```
+
+The [first register read after the change](ebus-vaillant-b509.md#observation-status)
+still returned the previous word. An ACK alone cannot establish that the
+new word is already visible in the register.
+
+Source for this sample — `development/ebus-vaillant-470-vr81-contributed-readings.md`,
+“Exchanges in the directional log”.
 
 **Unknown.** Equal words cannot distinguish measured from corrected
 temperature. Possible capture gaps leave intervening traffic uncertain.

@@ -198,6 +198,15 @@ The emulator advertised `B5`, ASCII `V8100`, SW `0202`, HW `2502`.
 then indicated HC1 association. No physical VR 81/2 participated and
 the emulator offered no identity at `75`.
 
+**Proven in a later directional log from the same contributor.** The
+20 bytes above recurred four times during periodic measurements on
+the same 470. Successive log entries for these exchanges were 615.249,
+617.106 and 615.044 s apart. Twelve requests to `75` had no recorded
+reply. These intervals describe one sample.
+
+Source for this sample — `development/ebus-vaillant-470-vr81-contributed-readings.md`,
+“Exchanges in the directional log”.
+
 **Unknown.** Which circuit an identity at `75` would select and whether
 a physical VR 81/2 would perform additional exchanges remain open.
 

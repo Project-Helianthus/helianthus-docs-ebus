@@ -254,6 +254,15 @@ at `15` returned the same final word.
 logical prefix removed. Signed little-endian raw/16 gives 20 °C then
 18.3125 °C.
 
+**Proven in a separate sample.** The contributor's later directional
+log contains [65 measurements](ebus-vaillant-b505.md#observation-status)
+and direct register reads with no recorded `30 → 26 B5 04` request
+carrying `26`. Some log lines are fragmented. Whether a physical
+remote requires a status exchange remains **Unknown**.
+
+Source for this sample — `development/ebus-vaillant-470-vr81-contributed-readings.md`,
+“Exchanges in the directional log”.
+
 **Unknown.** Equal input words cannot distinguish their individual roles.
 The trial did not exercise an unavailable reading, so the proposed encoding
 for that state remains unverified.

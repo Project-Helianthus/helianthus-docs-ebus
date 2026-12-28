@@ -4,9 +4,10 @@
 
 - [Readings from a calorMATIC 470 with an emulated VR 81/2](development/ebus-vaillant-470-vr81-contributed-readings.md)
   document an identification reply at `35` and the subsequent HC1 flags.
-  The B504, B505 and B509 pages distinguish reconstructed measurement
-  traffic from direct register reads. The two measurement words were
-  equal, so their individual roles remain open.
+  During periodic measurements, identification recurred and a B509
+  read still returned `0A 01` just after a B505 measurement of `09 01`.
+  In a separate run, `25 01` was still readable more than 24 hours
+  after the last recorded measurement. The expiry interval remains unknown.
 
 - The [adapter multiplexer page](architecture/adapter-direct-multiplexer.md#ad04-info-cache),
   the [conformance catalog](architecture/enh-ens-conformance-tests.md#xr_info_resetted_cachepolicy_explicit)

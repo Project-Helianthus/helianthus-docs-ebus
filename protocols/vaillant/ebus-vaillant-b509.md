@@ -60,8 +60,9 @@ Reply forms and values observed for the data-point read `54` on HMU are in the
 
 **Proven on one calorMATIC 470** (`47000`, SW `0348`, HW `9502`).
 The [direct reads from `31` to `15`](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/1273#issuecomment-8030081128)
-come from two separate trials. The tables give extracted register values.
-Reply framing and write behaviour remain **Unknown** for these observations.
+in the first two tables come from two separate trials in the original
+report. The tables give extracted register values. Reply framing and
+write behaviour remain **Unknown** for those trials.
 
 **Identification trial.** The first checks after the
 [emulated identification reply at `35`](../ebus-services/ebus-service-07h.md#service-0x07-0x04--identification)
@@ -85,6 +86,24 @@ gave the same final word as the [B504 26 reply](ebus-vaillant-b504.md#observatio
 | Request data | Before measurement | After measurement |
 |---|---|---|
 | `0D 80 00` | `40 01` | `25 01` |
+
+**Proven in a later directional log from the same contributor.** After
+the [first measurement containing `09 01` twice](ebus-vaillant-b505.md#observation-status)
+on this 470 with room influence off, two reads of `0D 80 00` returned
+different words. Offsets start at the measurement log entry.
+Each line gives request, target ACK,
+response and initiator ACK, including both frame CRCs.
+
+```text
+ +134 ms  31 15 B5 09 03 0D 80 00 08 / 00 / 02 0A 01 99 / 00
++2142 ms  31 15 B5 09 03 0D 80 00 08 / 00 / 02 09 01 AF / 00
+```
+
+No intervening `B505 3C` was recorded. The exact update time and any
+general delay bound remain **Unknown**.
+
+Source for this sample — `development/ebus-vaillant-470-vr81-contributed-readings.md`,
+“Exchanges in the directional log”.
 
 ## Device-Type Gate (Register Address Collision)
 
@@ -179,7 +198,7 @@ availability, wire adaptation and installed support remain **Unknown**.
 
 ### Symbolic-address reads and writes: 0D, 0E, 0F, 10 and 29
 
-The [470 observations](#observation-status) cover four `0D` requests.
+The [470 observations on this page](#observation-status) cover four `0D` requests.
 The other shapes and behaviours below remain candidates, unconfirmed
 by these reads.
 `a1 a2` is the symbolic address in wire order (see
