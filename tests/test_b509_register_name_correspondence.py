@@ -479,20 +479,30 @@ def test_protocol_page_carries_no_poll_behaviour() -> None:
         assert forbidden not in section, f"the protocol page states gateway behaviour: {forbidden}"
 
 
-def test_poll_page_states_its_bounds_and_the_owner_decision() -> None:
+def test_poll_page_states_the_implemented_schedule() -> None:
     text = " ".join(POLL_PAGE.read_text(encoding="utf-8").split())
     assert "(../protocols/vaillant/ebus-vaillant-b509-heatpump-register-map.md)" in text
-    for statement in (
-        "at most one read of each listed selector",
-        "at least 60 seconds",
-        "off by default",
-        "never starts, schedules or hastens a poll read",
-        "stays withheld",
-        "no other selector fills it, even one with the same name",
-        "Enabling the poll on an installation is the owner's decision at live testing.",
-        "Nothing in this page authorizes a read on any installation or field bus.",
-    ):
-        assert statement in text, f"the poll page does not state: {statement}"
+    assert "Status: implemented." in text
+    assert "60-second intervals" in text
+    assert "at most one scheduled read per selector in a cycle" in text
+    assert "does not trigger a poll" in text
+
+    scheduled = {
+        row.split("|")[1].strip().strip("`"): tuple(row.split("|")[2].strip().split(", "))
+        for row in POLL_PAGE.read_text(encoding="utf-8").splitlines()
+        if row.startswith("| `heat_pump")
+    }
+    assert scheduled == {
+        "heat_pump": (
+            "`0D 8D 00`", "`0D 8E 00`", "`0D 14 00`", "`0D 15 00`",
+            "`0D A8 00`", "`0D B4 00`",
+        ),
+        "heat_pump_interface_unit": (
+            "`54 02 00 0D 0A`", "`54 02 00 6A 09`", "`54 02 00 98 08`",
+            "`54 02 00 A2 08`", "`54 02 00 A7 0E`", "`54 02 00 C2 0B`",
+            "`54 02 00 C3 0B`",
+        ),
+    }
 
 
 def test_poll_page_is_listed_in_the_architecture_index() -> None:

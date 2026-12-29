@@ -19,6 +19,11 @@
   which values identify a slot series and how the gateway sets up its metric
   store.
 
+- The [eBUS driver namespace](api/ebus-driver-namespace.md) lists the retained
+  query members and methods, with their units, raw values, evidence grades and
+  MCP and GraphQL access. The [heat-pump poll](architecture/b509-heatpump-refrigerant-poll.md)
+  records the scheduled selectors and the refrigerant and compressor feeds.
+
 - The architecture pages of the Vaillant heating values say where each value is
   read and published today: the feed of the eBUS driver, the element, unit and
   subject of the registry, what stays native and where a client reads it. The
