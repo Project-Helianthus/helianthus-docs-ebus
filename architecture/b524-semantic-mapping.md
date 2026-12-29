@@ -124,10 +124,23 @@ The [feed tables](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/
 | `thermal.measurement.heat_generator_flow_temperature` | boiler flow, B509 `OP=0x0D` selector `18 00` `DATA2c` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | no row in `heat/`: [`thermal_boiler_publication.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/owner/thermal_boiler_publication.go) |
 | `thermal.limit.heat_generator_heating_flow_temperature_maximum` | heat generator, B509 register `0x0E04` | kelvin = degrees Celsius plus 273.15 | Proven | `ebusreg` | [`boiler_settings.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/boiler_settings.go) |
 | `thermal.limit.heat_generator_dhw_charging_flow_temperature_maximum` | heat generator, B509 register `0x0F04` | kelvin = degrees Celsius plus 273.15 | Proven | `ebusreg` | [`boiler_settings.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/boiler_settings.go) |
+| `thermal.measurement.refrigerant_high_side_pressure` | interface unit refrigerant circuit, gauge, B509 `54 02 00 6A 09` | pascal = bar times 100000 | Hypothesis | `ebusreg` | [`feeds_heatpump.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_heatpump.go) |
+| `thermal.measurement.refrigerant_evaporating_temperature` | interface unit refrigerant circuit, B509 `54 02 00 A7 0E` | kelvin = degrees Celsius plus 273.15 | Hypothesis | `ebusreg` | [`feeds_heatpump.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_heatpump.go) |
+| `thermal.measurement.compressor_speed` | interface unit compressor, B509 `54 02 00 0D 0A` | per second = revolutions per second | Hypothesis | `ebusreg` | [`feeds_heatpump.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_heatpump.go) |
+| `thermal.measurement.refrigerant_condensing_temperature` | interface unit refrigerant circuit, B509 `54 02 00 A6 0E` | kelvin = degrees Celsius plus 273.15 when released | Unknown, held | `ebusreg` | [`feeds_heatpump.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/feeds_heatpump.go) |
 
 The publisher also stages the relations `thermal.relation.system_member`, `thermal.relation.pump_member` and `thermal.relation.fluid_supply` ([`relations.go`](https://github.com/Project-Helianthus/helianthus-ebusreg/blob/main/driver/vaillant/heat/relations.go)). A zone assignment of `0x00FF`, a value above `0xFF` or an inactive circuit yields no `fluid_supply`.
 
 Kept native, and why:
+
+- B509 `0D 14 00` and `0D 15 00`: the pressure reference is unresolved.
+- B509 `54 02 00 A6 0E`: the condensing-temperature name is provisional,
+  so the declared element is held from publication.
+- B509 `0D E4 00`: the compressor state table is unresolved, so this value
+  supplies no heat-generator operating fact.
+- The other scheduled refrigerant and compressor readings have no element
+  binding in the heat-pump feed. Heat output and thermal power have no
+  documented register bound to their respective elements.
 
 - `GG=0x00 RR=0x0007` system switch: the system switch is not a mode fact.
 - `GG=0x00 RR=0x0047` emergency operation: not a documented fault symbol.

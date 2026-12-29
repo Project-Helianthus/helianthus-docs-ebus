@@ -12,6 +12,7 @@ page. Other pages keep the status statements in their own text.
 ## `api/`
 
 - [driver-runtime-v1.md](https://github.com/Project-Helianthus/helianthus-docs/blob/main/api/driver-runtime-v1.md)
+- [ebus-driver-namespace.md](ebus-driver-namespace.md)
 - [ebus-local-responder.md](ebus-local-responder.md)
 - [eebus-northbound-integrator-reference.md](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/eebus-northbound-integrator-reference.md)
 - [eebus-operator-admin.md](https://github.com/Project-Helianthus/helianthus-docs-eebus/blob/main/api/eebus-operator-admin.md)
