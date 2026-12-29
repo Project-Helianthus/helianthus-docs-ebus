@@ -1,143 +1,77 @@
-# 88-Topology Smoke Matrix Runner
+# AdapterMux v2 Smoke Matrix Runner
 
-This runbook documents the matrix runner from `helianthus-gateway` (`cmd/matrix-runner`) used to plan/execute the full 88 topology combinations.
+The [matrix runner in `helianthus-ebusgo`](https://github.com/Project-Helianthus/helianthus-ebusgo/tree/main/cmd/matrix-runner)
+plans and runs the `adaptermux-v2` transport conformance matrix on a host
+system. It supports the `local` and `ha-addon` targets. The add-on target uses
+services started by the add-on supervisor.
 
 ## Matrix coverage
 
-The matrix is generated as cases `T01..T88` with transport set:
+Inventory version 4 contains **173 cells**. The grid crosses seven southbound
+transport rows (`ENS`, `ENH`, `UDP`, `TCP`, `UARTENS`, `UARTENH`, `UARTRAW`)
+with 24 invariants per row (`AD01`–`AD10`, `AD12`, `PX01`–`PX12`, `CX01`).
+Grid IDs use `<TRANSPORT>-<INVARIANT>`. Five compatibility cells sit outside
+the grid.
 
-- `ENS`
-- `ENH`
-- `UDP-plain`
-- `TCP-plain`
+| Category | Cells | Count | Outcome and reason |
+| --- | --- | ---: | --- |
+| Executable grid | ENS and ENH × AD01–AD10, AD12, PX01–PX04, PX09–PX12, CX01 | 40 | Commands run in execute mode |
+| Executable compatibility | `ENS-DS01`, `ENH-DS01`, `UDP-DS01`, `TCP-DS01`, `EBUSD-ES01` | 5 | Commands run in execute mode |
+| BI-02 | All UART grid cells | 72 | `blocked-infra`, `uart_direct_hardware_absent` |
+| PL-01 | All UDP and TCP grid cells | 48 | `planned`, `mux_southbound_plain_not_implemented` |
+| PL-04 | ENS and ENH × PX05–PX08 | 8 | `planned`, `fifo_order_superseded_by_address_priority` |
 
-Case families:
+The runner can execute **45 cells**. It records the other **128 cells**
+without running commands. Category precedence is BI-02, PL-01, then PL-04.
+No cell uses the defined re-specification category `RS`. The fixed
+expected-failure inventory contains only `XF-01` for `TCP-CX01`, a grid cell
+reserved under PL-01. The four `DS01` cells exercise direct adapter access.
+`EBUSD-ES01` exercises the ebusd-tcp composition on the ENH setup.
 
-- `T01..T04`: direct gateway access to adapter (`4` transports).
-- `T05..T08`: gateway via `ebusd-tcp`, where `ebusd` southbound uses `4` transports.
-- `T09..T24`: gateway via proxy (single client), with `gateway->proxy` x `proxy->adapter` (`4 x 4 = 16`).
-- `T25..T88`: gateway + `ebusd` simultaneously through proxy (`gateway->proxy` x `proxy->adapter` x `ebusd->proxy` = `4 x 4 x 4 = 64`).
+### Local responder and client workloads
 
-Total: `4 + 4 + 16 + 64 = 88`.
+On both ENS and ENH southbound rows, PX09–PX11 open a separate mux target session
+at an unused responder-only address chosen with `--local-target-addr`.
 
-## Artifacts
+- `PX09` verifies that the local target receives the echoed identification
+  request and that the contender receives the synthetic reply.
+- `PX10` verifies the reply within the responder window and records client
+  elapsed time from the final request symbol to ACK.
+- `PX11` delays the answer until the request has ended. The target reports a
+  late error, the contender sees SYN without a reply, and the late responder
+  counter rises.
 
-Each case writes artifacts under:
+The runner also executes `AD05` (listen-only broadcast receipt in ebusd),
+`AD08` (per-session echo isolation for two synthetic ENH clients), and `AD12`
+(escape-pair echo and response CRC checks for guarded register reads) on both
+rows. These are runner workloads and pass criteria. Hardware results come from
+the verdicts of a specific setup and session.
 
-```text
-results/Txx/
-  configs/
-    helianthus.json
-    proxy.json      # only for proxy topologies
-    ebusd.json      # only when ebusd is part of topology
-  logs/
-    runner.log
-  verdict.json
+## Plan and run
+
+From a `helianthus-ebusgo` checkout, create an offline plan:
+
+```sh
+go run ./cmd/matrix-runner --output-dir results-plan
 ```
 
-The runner also writes an aggregated `results/index.json`.
+For host execution, use the [runner flags and setup instructions](https://github.com/Project-Helianthus/helianthus-ebusgo/tree/main/cmd/matrix-runner).
+Run one invocation per hardware setup with a shared session, candidate, target
+and output directory. With `--execute`, the runner uses the supplied lifecycle
+commands and smoke command. Cells with an adapter-side action require
+confirmation at the setup. The runner writes each case's `configs/`,
+`logs/runner.log` and `verdict.json`, plus the aggregate `index.json` in the
+output directory. Client workloads also record their result in
+`logs/client.json`.
 
-## CLI usage
-
-Dry-run planning (no service commands executed):
-
-```bash
-go run ./cmd/matrix-runner --output-dir results --target local
-```
-
-Execute a subset with explicit commands:
-
-```bash
-go run ./cmd/matrix-runner \
-  --target ha-addon \
-  --cases T16,T17,T18 \
-  --execute \
-  --start-gateway "<start gateway command>" \
-  --stop-gateway "<stop gateway command>" \
-  --start-proxy "<start proxy command>" \
-  --stop-proxy "<stop proxy command>" \
-  --start-ebusd "<start ebusd command>" \
-  --stop-ebusd "<stop ebusd command>" \
-  --smoke-command "<smoke validation command>"
-```
-
-Optional expected-failure inputs:
-
-- `--expected-failures T07,T08` with a shared reason from `--expected-failure-reason`.
-- `--expected-failures-file expected_failures.json` where JSON format is:
-
-```json
-{
-  "T07": "gentle-join not verifiable via ebusd-tcp",
-  "T33": "known udp southbound limitation"
-}
-```
-
-### Full run recommendation
-
-This command describes the consolidated candidate session's last full `T01..T88` run, which kept `results/index.json` as its artifact and still needs the archived proxy for `T09..T88`.
-It is not a merge gate for new changes: transport/protocol merges use the applicable cells of the gateway [`adaptermux-v2` matrix](https://github.com/Project-Helianthus/helianthus-gateway/tree/main/matrix).
-The last run used:
-
-```bash
-go run ./cmd/matrix-runner \
-  --target ha-addon \
-  --execute \
-  --start-gateway "<start gateway command>" \
-  --stop-gateway "<stop gateway command>" \
-  --start-proxy "<start proxy command>" \
-  --stop-proxy "<stop proxy command>" \
-  --start-ebusd "<start ebusd command>" \
-  --stop-ebusd "<stop ebusd command>" \
-  --smoke-command "<smoke validation command>"
-```
-
-`smoke` should include the Home Assistant inventory verifier (`helianthus-ha-integration/scripts/ha_inventory_verifier.py`) so each case validates both transport behavior and HA-visible inventory consistency.
-
-### Current expected-fail categories
-
-`matrix-runner` currently marks these families as expected failures by default:
-
-- `T06..T08` (`via-ebusd-tcp`, excluding T05): gentle-join cannot be verified when Helianthus uses `ebusd-tcp`. Note: T05 is NOT a default expected failure per `runner_test.go` assertions.
-- `proxy-dual-client` with `ebusd->proxy = udp`: bus-traffic visibility is not reliable for the current proxy behavior.
-- `proxy-dual-client` with `proxy->adapter = udp` or `proxy->adapter = tcp`: dual-client cohabitation is currently unstable across these southbound modes.
-
-The total number of default expected failures is 42 cases (per `runner_test.go`).
-
-When running the gate, treat `xfail` as known limitations only if the reason is explicitly listed in the attached expected-failure inventory.
-
-### Infrastructure-blocked outcome
-
-When a case cannot run due adapter infrastructure state (for example adapter preflight reports `eBUS signal is not acquired`), matrix verdict uses:
-
-- `outcome = blocked-infra`
-- `infra_reason = adapter_no_signal`
-
-Transport gate accepts `blocked-infra` only with `infra_reason=adapter_no_signal`.
-
-## Verdict semantics
-
-`verdict.json` status values:
-
-- `planned`: dry-run mode.
-- `passed`: execute mode and all configured commands succeeded.
-- `failed`: at least one configured command failed.
-
-Each command step is logged with command string, timestamps, status, and exit code (when available).
-
-`verdict.json` outcome values:
-
-- `pass`: expected pass and case passed.
-- `fail`: expected pass and case failed.
-- `xfail`: expected fail and case failed.
-- `xpass`: expected fail but case passed.
-- `blocked-infra`: run blocked by infrastructure precondition (see `infra_reason`).
-- `planned`: dry-run outcome.
+The [ebusgo transport check](https://github.com/Project-Helianthus/helianthus-ebusgo/blob/main/scripts/transport_gate.sh)
+reports matrix evidence from the session index. It runs in report-only mode.
 
 ## Observe-First Proof Note
 
-This runbook documents the consolidated candidate session's last `T01..T88` run and the bounded
-observe-first proof shape used by `P03` on the passive suite.
+This historical note records the consolidated candidate session's last
+`T01..T88` run and the bounded observe-first proof used by `P03` on the
+passive suite.
 
 Canonical `P03` bounded proof contract:
 
@@ -196,11 +130,11 @@ Current factual references:
 
 This section is historical. The adapter proxy repository is archived, and its
 `PX01..PX12` case set and runner are no longer a required merge gate. The
-gateway [`adaptermux-v2` matrix](https://github.com/Project-Helianthus/helianthus-gateway/tree/main/matrix)
-carries these cases as the cells `<transport>-PX01` to `<transport>-PX12` on
-every southbound transport; `PX09` to `PX11` are planned until the multiplexer
-has a local responder. The list below, the policy and the artifact shape
-describe the last proxy-backed run of the consolidated candidate session.
+[`adaptermux-v2` matrix](https://github.com/Project-Helianthus/helianthus-ebusgo/tree/main/cmd/matrix-runner)
+retains these IDs in its transport grid, with the executable and reserved
+cells listed under [Matrix coverage](#matrix-coverage). The list below, the
+policy and the artifact shape describe the last proxy-backed run of the
+consolidated candidate session.
 
 For proxy transport/protocol merges, that run evaluated an adjunct proof subset
 in addition to `T01..T88`:
@@ -253,9 +187,7 @@ failure annotations used for that run.
 
 ### Deferred ESERA passive validation note
 
-The current matrix gate does not require hardware-backed ESERA passive proof
-before merge for this workstream. That validation remains tracked as a deferred
-follow-up in:
+Hardware-backed ESERA passive validation remains a deferred follow-up:
 
 - `FOLLOWUP-01` docs lane: [Project-Helianthus/helianthus-docs-ebus#241](https://github.com/Project-Helianthus/helianthus-docs-ebus/issues/241)
 
