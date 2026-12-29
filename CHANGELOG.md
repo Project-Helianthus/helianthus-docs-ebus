@@ -10,6 +10,11 @@
   longer says that it survives a reset, and the conformance table names the
   multiplexer test that proves the case.
 
+- The [smoke matrix](development/smoke-matrix.md), ESERA passive worksheet and
+  live validation P6 now point to the `adaptermux-v2` runner in
+  `helianthus-ebusgo`. The smoke matrix lists the executable and reserved
+  cells, including the ENS and ENH local responder workloads.
+
 - The [Prometheus coverage page](deployment/prometheus-semantic-coverage.md)
   lists the 19 shared power, voltage, energy, flow and temperature series under
   names without a unit. Each has the constant label `unit`, and the former names

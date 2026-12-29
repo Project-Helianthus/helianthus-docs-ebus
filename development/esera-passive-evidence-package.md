@@ -144,21 +144,18 @@ new XR rows or native wire claims. Host-to-adapter command rejection,
 arbitration, transmission/echo, fairness and ownership tests are outside this
 passive worksheet; do not imply that passive receipt covers them.
 
-Select actual case IDs from the existing manifest, without inventing a mapping.
-For the consolidated candidate session's last `T01..T88` run these are
-`T01..T04` direct, `T05..T08` via ebusd-tcp, `T09..T24` proxy single-client,
-and `T25..T88` proxy dual-client. The
-[P03 proof](smoke-matrix.md#observe-first-proof-note) applies only to its stated
-proxy-backed ENS family; this worksheet does not execute its canary phases.
-The `PX01..PX12` case set and runner of the proxy are historical; the
-[proxy adjunct](smoke-matrix.md#proxy-semantics-adjunct-gate-px01px12) (historical)
-lists them. Each PX case is now carried by the gateway
-[`adaptermux-v2` matrix](https://github.com/Project-Helianthus/helianthus-gateway/tree/main/matrix)
-as the cells `<transport>-PX01` to `<transport>-PX12` on every southbound
-transport; `PX09` to `PX11` are planned until the multiplexer has a local
-responder. No XR implementation status,
-synthetic result, P03 artifact shape, or worksheet entry substitutes for the
-required hardware matrix or changes its expected-failure inventory.
+Select applicable case IDs from the `adaptermux-v2` manifest produced by the
+[matrix runner in `helianthus-ebusgo`](https://github.com/Project-Helianthus/helianthus-ebusgo/tree/main/cmd/matrix-runner).
+The [smoke matrix coverage](smoke-matrix.md#matrix-coverage) lists the executable
+and reserved cells. The runner executes PX09–PX11 with the local responder on
+ENS and ENH. Treat those workloads and XR implementation status as separate
+from ESERA passive receipt evidence.
+
+The `T01..T88` topology run and the archived proxy's `PX01..PX12` adjunct are
+historical. The [P03 proof](smoke-matrix.md#observe-first-proof-note) applies only to
+its stated proxy-backed ENS family. Its canary phases are outside this
+worksheet. The [proxy adjunct](smoke-matrix.md#proxy-semantics-adjunct-gate-px01px12)
+records the historical PX cases.
 
 ## Handoff disposition
 
@@ -172,8 +169,6 @@ required hardware matrix or changes its expected-failure inventory.
 The [deferred FOLLOWUP-01 ownership](smoke-matrix.md#deferred-esera-passive-validation-note)
 and [transport runtime gate](contributing.md#transport-runtime-gate-merge-blocking)
 remain unchanged. Documentation preparation closes no hardware acceptance.
-Any required production transport change is HELD for a separately owned patch
-and the applicable gateway `adaptermux-v2` matrix cells, including
-`<transport>-PX01` to `<transport>-PX12` when in scope (the proxy's
-`PX01..PX12` case set is historical). Ordinary
-CI, documentation review and any failing result still gate this docs slice.
+Any required production transport change belongs in a separately owned patch
+with evidence from the applicable `adaptermux-v2` cells. Ordinary CI,
+documentation review and any failing result still gate this docs slice.

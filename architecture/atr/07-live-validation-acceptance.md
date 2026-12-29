@@ -51,8 +51,15 @@ Expected: `state=active outcome=active_probe_passed selected_source=127 (0x7F) c
 
 ### P6 — Transport matrix parity
 
-Procedure: re-run T01..T88 transport matrix (M9). Diff against M0A baseline.
-Expected: zero unexpected `fail` deltas; zero unexpected `xpass` deltas. Any infra-blocked cases must use the documented `adapter_no_signal` reason.
+Procedure: run the applicable [`adaptermux-v2` matrix](../../development/smoke-matrix.md#matrix-coverage)
+cells (M9) with the runner in `helianthus-ebusgo`. Compare verdicts for matching
+cells against a baseline from the same matrix inventory and setup.
+
+Expected: zero unexpected `fail` deltas and zero unexpected `xpass` deltas.
+Record reserved outcomes with their declared category reasons. A
+`blocked-infra` outcome uses `adapter_no_signal` for an executable cell
+blocked by signal availability or `uart_direct_hardware_absent` for a BI-02
+reservation. Where a comparable baseline is unavailable, parity remains Unknown.
 
 ## Negative Assertions (N1..N5)
 
