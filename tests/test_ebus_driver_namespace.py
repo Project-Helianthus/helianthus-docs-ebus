@@ -101,3 +101,18 @@ def test_namespace_page_is_indexed_and_local_links_resolve() -> None:
     for target in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", PAGE.read_text(encoding="utf-8")):
         if "://" not in target:
             assert (PAGE.parent / target).is_file(), target
+
+
+def test_partial_load_settings_keep_their_unit_unresolved() -> None:
+    names = ("`heating_partial_load_power`", "`dhw_partial_load_power`")
+    methods = {row[0]: row[1] for row in table_rows("Device methods")}
+    for name in names:
+        assert "unresolved (kW or %)" in methods[name], name
+    records = [
+        row for row in table_rows("Query and result record fields")
+        if any(name in row[2] for name in names)
+    ]
+    assert records and all(row[1].startswith("unresolved (kW or %)") for row in records)
+    text = " ".join(PAGE.read_text(encoding="utf-8").split())
+    assert "partial-load settings (`0x0704` and `0x0804`) is unresolved" in text
+    assert "partial-load power in kW" not in text

@@ -105,8 +105,10 @@ refresh, so check freshness before using it as a current measurement.
   [scalar shapes](../protocols/vaillant/ebus-b524-scalar-shapes.md) and
   [qualification contract](vaillant-regulator-capability-v1.md).
 - **Boiler.** `query.boiler_status` includes decoded values and settings such as
-  flow temperature and temperature ceilings in °C and partial-load power in
-  kW. Other B509 dictionary entries stay on the boiler's retained device
+  flow temperature and temperature ceilings in °C. The native unit of the two
+  partial-load settings (`0x0704` and `0x0804`) is unresolved between kW and
+  percent. The driver's view descriptor labels them kW; that label does not
+  establish the unit. Other B509 dictionary entries stay on the boiler's retained device
   surface. Use the [boiler register map](../protocols/vaillant/ebus-vaillant-b509-boiler-register-map.md)
   for per-register units, representations and applicability.
 - **Heat pump and interface unit.** Use the device inventory to locate the
@@ -228,8 +230,8 @@ returns passive frame events. Subscribing sends no bus request.
 | `set_installer_phone_number` | JSON string | Normalized text after verified readback. | Yes. |
 | `maximum_heating_flow_temperature_setpoint` | JSON number, °C | Readback-confirmed normalized temperature. | Yes. |
 | `maximum_dhw_flow_temperature_setpoint` | JSON number, °C | Readback-confirmed normalized temperature. | Yes. |
-| `heating_partial_load_power` | JSON integer, kW | Readback-confirmed power setting. | Yes. |
-| `dhw_partial_load_power` | JSON integer, kW | Readback-confirmed power setting. | Yes. |
+| `heating_partial_load_power` | JSON integer, 0–40, native unit unresolved (kW or %) | Readback-confirmed register value. | Yes. |
+| `dhw_partial_load_power` | JSON integer, 0–40, native unit unresolved (kW or %) | Readback-confirmed register value. | Yes. |
 | `set_circulation_pump` | One command byte, percentage | Raw reply bytes, if any. | Yes. |
 | `set_diverter_valve` | One position byte, including defined special values | Raw reply bytes, if any. | Yes. |
 | `set_heating_pump` | One pump command byte | Raw positive feedback. | Yes. |
@@ -378,7 +380,7 @@ remain in their linked protocol pages.
 | `boiler_config` | — | `central_heating_pump_mode`, `dhw_operating_mode`, `installer_phone_number` |
 | `boiler_config` | celsius | `maximum_dhw_flow_temperature_setpoint`, `maximum_heating_flow_temperature_setpoint` |
 | `boiler_config` | hours | `service_time_remaining` |
-| `boiler_config` | kW | `dhw_partial_load_power`, `heating_partial_load_power` |
+| `boiler_config` | unresolved (kW or %); descriptor label kW | `dhw_partial_load_power`, `heating_partial_load_power` |
 | `boiler_diagnostics` | — | `central_heating_start_count`, `dhw_start_count`, `dhw_status_raw`, `fire_control_deactivation_count`, `heating_status_raw`, `temperature_limiter_deactivation_count` |
 | `boiler_diagnostics` | hours | `central_heating_operating_time`, `dhw_operating_time`, `fan_operating_time`, `pump_operating_time` |
 | `boiler_state` | — | `boiler_state_code`, `central_heating_pump_active`, `circulation_pump_active`, `dhw_demand_active`, `external_pump_active`, `flame_active`, `gas_valve_active`, `heating_switch_active` |
