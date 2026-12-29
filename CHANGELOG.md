@@ -33,6 +33,13 @@
   removed MCP tool names give way to the generic graph reads and the driver
   namespace.
 
+- The [Prometheus coverage page](deployment/prometheus-semantic-coverage.md#slot-assignment-by-the-running-gateway)
+  describes how the running gateway assigns, keeps and retires a slot, and that
+  every asset that the driver host serves takes part. It states that the gateway
+  applies no conversion to a slot value and does not enforce the bound of 16
+  slots, and that photovoltaic, storage and charger facts have per-fact series
+  and no slot series.
+
 - The [`ebus_standard` pages](architecture/ebus-standard/README.md) state their
   rules as their own text, and these pages and the startup, adapter-direct,
   proxy, local-target, address-table and B503 routing pages no longer link to

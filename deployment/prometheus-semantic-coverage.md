@@ -56,31 +56,18 @@ domain heading in the semantic tables; it does not form a cross product.
 - Every semantic slot series has `slot`. A quantity with a unit also has the
   constant label `unit`, with the value in the [semantic tables](#semantic-coverage-and-units):
   a name has one unit and carries no unit itself. A state or a ratio has no
-  `unit` label, and a ratio keeps the `_ratio` name ending. The slot is from
-  the fixed set `0` through `15`. Each domain admits at most 16 concrete
-  resource/fact/dimension tuples; the inspected gateway source rejects only a
-  negative slot and does not enforce this limit. A series is identified by its
-  domain, resource, fact definition and dimension values. Asset, source, source
-  epoch, native binding, driver generation and service instance are provenance
-  recorded at assignment, not identity: a change of one of them keeps the slot.
-  Assignment is explicit, collision-free and durably persisted before
-  publication for the lifetime of the scrape target's `{job, instance}`. A
-  restart reopens the store and validates its assignments again, so a series
-  keeps its slot. A resource that the accepted cut no longer holds retires its
-  slot. Retired slots remain reserved and must never be reassigned under that
-  target. Another resource is a new identity and takes a never-used slot;
-  exhaustion makes it unavailable. Because the source is not identity, a slot
-  series does not separate the history of two sources of one resource. Slots
-  are local bounded selections, never raw identifiers, hashes, fingerprints or
-  encoded locators.
-- The gateway sets up the metric store of these assignments by default, without
-  a switch, in the state directory of its host when the host is open. It creates
-  an absent store and reopens a present one. A store that is corrupt or cannot be read withholds every slot
-  value. A removed store is not detected, because an empty one is created:
-  restore the store to keep the slot series of a target. A scrape never assigns
-  or retires a slot. In the inspected gateway source the running gateway does
-  not call the assignment step, so a new store holds no assignment and no slot
-  series is served from it.
+  `unit` label, and a ratio keeps the `_ratio` name ending.
+- The fixed set `0` through `15`, at most 16 concrete resource/fact/dimension
+  tuples in each domain, is the capacity bound of this contract. The gateway
+  does not enforce it: it rejects only a negative slot, and a slot that it
+  [assigns](#slot-assignment-by-the-running-gateway) has no upper bound.
+- A slot series is identified by its domain, resource, fact definition and
+  dimension values. Asset, source, source epoch, native binding, driver
+  generation and service instance are provenance recorded at assignment, not
+  identity: a change of one of them keeps the slot. Because the source is not
+  identity, a slot series does not separate the history of two sources of one
+  resource. Slots are local bounded selections, never raw identifiers, hashes,
+  fingerprints or encoded locators.
 - `helianthus_semantic_field_available` additionally has `domain` from
   `thermal`, `infrastructure` and `field` from exactly the corresponding
   field column below. Only configured tuples exist. The configured-slot example
@@ -108,6 +95,67 @@ domain heading in the semantic tables; it does not form a cross product.
 - Overflow, ambiguous selection, unknown symbols, invalid units or conflicting
   contributions fail closed for the affected selection. Retain valid siblings
   and their last-known-good provenance; do not evict them to admit new series.
+
+### Slot assignment by the running gateway
+
+This part describes the [assignment step][slot-cut], the
+[slot numbering][slot-assign] and the [slot store][slot-file] of the gateway.
+
+**Which devices take part.** Every asset that the driver host serves takes
+part, whichever driver publishes it, without a configured asset list or a
+switch. A fact gets a slot when all of the following hold:
+
+- its asset has a current source, only public or metadata-only evidence, and
+  can be evaluated;
+- it is one of the thermal or infrastructure fields of the
+  [semantic tables](#semantic-coverage-and-units);
+- it has one text qualifier, which names its resource, and that resource is
+  current where the publication lists resources;
+- one of its candidates has a current binding, a source epoch, a driver
+  generation and a service of the pack of its domain.
+
+Freshness and qualification of the value are not conditions of the assignment:
+an assigned field without an admitted value has availability `0`.
+
+**When a slot is assigned.** The gateway compares the assignments with the
+complete cut of the driver host when it starts, after every accepted
+publication event and at least every 5 seconds. A new tuple takes the lowest
+number that no assignment of its domain has, retired ones included. Each tuple
+has its own slot, so two fields of one resource can have different numbers, and
+the two domains number independently. A scrape never assigns or retires a slot.
+
+**Where it is kept.** The store is in the directory of the runtime state file
+of the gateway. The gateway creates an absent store, reopens a present one and
+holds its lock until shutdown. An assignment is persisted before a scrape reads
+it. Without an open driver host there is no store and no slot series. A store
+that is corrupt or cannot be read, and a failed assignment step, a failed write
+included, withhold every slot series, availability included, until a restart
+that opens the store.
+
+**What happens at a restart.** The stored assignments are validated again and
+a scrape uses them at once, so a series keeps its slot number. A stored
+assignment whose resource the process has not read yet is kept, unless the cut
+lists that resource as not current. A removed store is not detected, because an
+empty one is created and the numbers are assigned anew: restore the store to
+keep the slot series of a target, and keep one store for each scrape target
+`{job, instance}`.
+
+**When a slot is retired.** A slot is retired when the cut lists its resource
+as not current, or when a resource that the process has read is no longer in
+the cut. A fact that is missing, or has lost its binding or service, while its
+resource is current keeps its slot, and its value is withheld. A cut that
+cannot be read completely changes no slot, in either direction: an asset is
+omitted because it has no current source or its publication is withheld, or the
+host marks the cut partial. While this lasts, new resources get no slot either.
+The one exception is an omitted asset that the process has never read and that
+holds no slot; it does not stop the assignment of the others.
+
+**A number is never given to another resource.** A retired slot stays in the
+store. Its availability series stays at `0` and it has no value sample. The
+number is not reused, and the retired tuple itself is not assigned again: a
+resource that returns under the same identity after retirement gets no new
+value series for that field. Another resource is a new identity and takes a
+never-used number.
 
 ## Missing values, lifecycle and resets
 
@@ -205,6 +253,44 @@ by hand.
 | `thermal.status.fault` | `helianthus_thermal_fault_present` | `none` | boolean: clear=0, present=1 | `none` |
 | `thermal.status.operation` | `helianthus_thermal_operation_active` | `none` | boolean: idle=0, active=1 | `none` |
 
+The gateway's [slot metric table][slot-table] applies no factor to a quantity:
+it exports the registry value in the pack's canonical unit, and withholds a
+value published in another unit, a percent included. A division or
+multiplication in the column Unit / conversion brings a customary native unit
+into the canonical unit before publication to the registry. It is not a step of
+the gateway's slot export. An enum or boolean row exports the number of the
+pack symbol.
+
+### Photovoltaic, storage and charger
+
+These three packs have no slot series and no row in the slot metric table. The
+[per-fact series][fact-series] carry their facts, as they also carry the thermal
+and infrastructure facts, without a switch: `helianthus_semantic_fact_state`
+for a fact's state, `helianthus_semantic_fact_value` for a numeric or boolean
+value that is qualified, promoted, good, available, fresh and without an open
+conflict, `helianthus_semantic_evidence_age` and
+`helianthus_semantic_open_conflicts`. The labels `pack`, `fact`, `resource`,
+`resource_kind` and, where they apply, `dimension` and `connector` select a
+series, not `slot`. The label `unit` of a value holds the registry unit
+identifier, such as `unit.watt`, or `boolean`; a percent on a ratio fact is
+divided by 100 and labelled `ratio`. A symbol fact has a state series and no
+value series.
+
+The gateway names these facts and units for the three packs:
+
+- photovoltaic: `pv.ac.current` (`unit.ampere`) and `pv.ac.voltage`
+  (`unit.volt`) by phase; `pv.ac.aggregate_active_power` (`unit.watt`),
+  `pv.ac.frequency` (`unit.hertz`), `pv.energy.generated` (`unit.joule`),
+  `pv.temperature.inverter` (`unit.kelvin`) and the symbol fact
+  `pv.status.operating`;
+- storage: `storage.capacity.charge` and `storage.capacity.discharge`
+  (`unit.ampere_hour`), `storage.pack.current` (`unit.ampere`),
+  `storage.pack.voltage` (`unit.volt`), `storage.state.soc` (`unit.ratio`),
+  `storage.temperature.pack` (`unit.kelvin`) and the symbol fact
+  `storage.status.operating`;
+- charger: `evse.limit.configured_current` and
+  `evse.limit.allocated_current` (`unit.ampere`).
+
 The controller's system outdoor and system flow observations map to
 `thermal.measurement.outdoor_air_temperature` and
 `thermal.measurement.system_flow_temperature` in SemReg. The frozen renderer
@@ -214,9 +300,11 @@ them as zone air or heat-generator flow to claim Prometheus output.
 Enum numbers encode exactly the pack symbols with the corresponding field
 prefix; they are categories, never ordinal severity or unknown sentinels.
 No unlisted symbol maps to 0. Setpoint visibility supplies no write authority.
-Only the air-temperature and water-temperature rows have exact candidate
-links in the local thermal mapping fixture, and both still require qualified
-binding and export revalidation. The rolling-average candidate remains
+The two exact candidate links of the local thermal mapping fixture are the
+system outdoor and system flow temperatures named above, which have no series
+here; no row of these tables has an exact link in that fixture. Both links
+still require qualified binding and export revalidation.
+The rolling-average candidate remains
 withheld: its time-window loss cannot become an instantaneous temperature.
 Other pack fields have definitions, not native mapping evidence here.
 
@@ -331,6 +419,11 @@ evidence are separate acceptance work. Existing
 [thermal-map]: ../architecture/b524-semantic-mapping.md
 [thermal-fixture]: ../architecture/fixtures/vaillant-semreg-thermal-map-v1.json
 [qualification]: ../architecture/vaillant-controller-qualification-v1.md
+[slot-cut]: https://github.com/Project-Helianthus/helianthus-gateway/blob/main/cmd/gateway/semantic_metrics_runtime_cut.go
+[slot-assign]: https://github.com/Project-Helianthus/helianthus-gateway/blob/main/internal/semanticmetrics/assign.go
+[slot-file]: https://github.com/Project-Helianthus/helianthus-gateway/blob/main/internal/semanticmetrics/slot_file_store_unix.go
+[slot-table]: https://github.com/Project-Helianthus/helianthus-gateway/blob/main/internal/semanticmetrics/metrics.go
+[fact-series]: https://github.com/Project-Helianthus/helianthus-gateway/blob/main/semantic_prometheus.go
 
 ## Emitted metric names
 
@@ -489,10 +582,8 @@ names retain their recorded meaning.
 
 The frozen comparison records 107 emitted families against 109 existing supported
 families. Those two operands stay outside the live inventory of 123. The frozen
-public table recorded `helianthus_thermal_dhw_setpoint_celsius` with labels
-`slot` and constant unit `none`, and `helianthus_thermal_water_temperature_celsius`
-with labels `slot` and constant unit `none`. Those two names are not members of
-the live emitted table.
+public table also recorded two temperature names with a former unit suffix
+and the constant unit `none`. Neither is a member of the live emitted table.
 
 ## Native point coverage
 
@@ -533,14 +624,14 @@ semantic resource, a qualified binding or a write path.
 
 Each value family and the age family has exactly one constant `unit` label
 value, and it is SI. `helianthus_native_render_overflow` has no labels and no
-unit. A temperature is in kelvin (Celsius + 273.15); a temperature difference is in
-kelvin with the Celsius difference unchanged; a pressure is in pascals
+unit. A temperature is in kelvin, an absolute temperature; a temperature
+difference is in kelvin, without an offset; a pressure is in pascals
 (bar × 100,000); a volume flow is in cubic meters per second (litre/minute /
 60,000); an energy is in joules (kWh × 3,600,000); a power is in watts; a time
 is in seconds; a ratio is a plain number (percent / 100); a count is a plain
 number; a rotational speed is in revolutions per second, with the unit
 `hertz` (revolutions per minute / 60); a frequency is in hertz; a current is
-in amperes and a voltage in volts. Conversion to customary units, such as Celsius, bar, litre per minute,
+in amperes and a voltage in volts. Conversion to customary units, such as bar, litre per minute,
 kWh, percent or revolutions per minute, happens only at display. A family name
 carries no unit suffix, and the count family carries no `_total`: it is a
 gauge reading of the native register, not an exporter counter. Energy and
