@@ -6,12 +6,12 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 MATRIX_LINK = "https://github.com/Project-Helianthus/helianthus-gateway/tree/main/matrix"
+RUNNER_LINK = "https://github.com/Project-Helianthus/helianthus-ebusgo/tree/main/cmd/matrix-runner"
+ESERA = "development/esera-passive-evidence-package.md"
 PAGES = (
     "architecture/proxy-wire-semantics.md",
     "development/contributing.md",
     "architecture/adaptermux/first-byte-arbitration-revalidation.md",
-    "development/esera-passive-evidence-package.md",
-    "development/smoke-matrix.md",
 )
 RUNBOOK = "development/smoke-matrix.md"
 CONTRIBUTING = "development/contributing.md"
@@ -79,10 +79,20 @@ def test_page_presents_proxy_case_set_as_history(page):
     check_no_current_gate(text)
 
 
+@pytest.mark.parametrize("page", (RUNBOOK, ESERA))
+def test_current_matrix_uses_ebusgo_runner(page):
+    text = read(page)
+    assert RUNNER_LINK in text
+    assert "historical" in text
+    assert not re.search(r"PX09.{0,30}PX11.{0,12}are planned", flat(text))
+    check_no_current_gate(text)
+
+
 def test_runbook_proxy_section_is_historical():
     section = runbook_section(read(RUNBOOK))
     assert flat(section).startswith("This section is historical.")
-    check_names_gateway_cells(section)
+    assert RUNNER_LINK in section
+    assert "[Matrix coverage](#matrix-coverage)" in section
     check_no_current_gate(section)
     assert "describe the last proxy-backed run of the consolidated candidate session" in flat(section)
 
@@ -121,15 +131,14 @@ def section(text, heading):
     return re.split(rf"\n#{{2,{len(level)}}} ", body, maxsplit=1)[0]
 
 
-def test_runbook_full_run_describes_the_last_run_not_a_current_gate():
+def test_runbook_current_plan_excludes_retired_cases():
     text = read(RUNBOOK)
-    full_run = flat(section(text, "### Full run recommendation"))
-    assert "For transport/protocol merges, run the complete set" not in full_run
-    assert "consolidated candidate session's last full `T01..T88` run" in full_run
-    assert "not a merge gate for new changes" in full_run
-    assert MATRIX_LINK in full_run
+    current = text.split("\n## Observe-First Proof Note", 1)[0]
+    assert "T01..T88" not in current
+    assert "--start-proxy" not in current
+    assert RUNNER_LINK in current
     observe_first = flat(section(text, "## Observe-First Proof Note"))
-    assert "the current `T01..T88` transport gate" not in observe_first
+    assert observe_first.startswith("This historical note")
     assert "consolidated candidate session's last `T01..T88` run" in observe_first
 
 
