@@ -23,7 +23,7 @@ keep both cells empty. Neither column qualifies a codec on the wire.
 
 | Name | Legacy API path | B509 register | Codec / scale | Notes |
 |------|-----------------|---------------|---------------|-------|
-| `flow_temperature` | `state.flowTemperatureC` | `0x1800` | `DATA2c` | Live boiler flow temperature |
+| `flow_temperature` | `state.flowTemperatureC` | `0x1800` | `DATA2c` | Live boiler flow temperature. One product is reported with a third data byte; see [Product evidence for `0x1800`](#product-evidence-for-0x1800) |
 | `central_heating_pump_active` | `state.centralHeatingPumpActive` | `0x4400` | `on/off` | CH pump state |
 | `water_pressure` | `state.waterPressureBar` | `0x0200` | `DATA2b` | Boiler water pressure |
 | `flame_active` | `state.flameActive` | `0x0500` | `UCH (0x0F=on, 0xF0=off)` | Burner flame status. Wire encoding uses UCH sentinel, not simple 0/1 boolean |
@@ -168,5 +168,58 @@ only.
 - `0xAB00`: the meaning of the individual state codes is not established.
 - `0x3900`: whether the set point is the flow or, with return regulation set,
   the return temperature is unresolved.
+- `0x1800`: two facts are missing for the
+  [reported product](#product-evidence-for-0x1800). The first is a manufacturer
+  definition of selector `18 00` with its width, codec and status byte, or
+  complete exchanges at several temperatures beside independent d.40 readings that
+  differ from d.41 and the set point. The second is a bus read that identifies the
+  product. The reply form, the meaning of a status other than `00`, and the layout
+  on other boilers are also unresolved.
 
 For the separate controller-mediated OP06 namespace, see the [B524 register map](ebus-vaillant-b524-register-map.md#op0x06--controller-mediated-device-parameters).
+
+## Product evidence for `0x1800`
+
+The published evidence for a product concerns one gas boiler: AWB ThermoMaster
+C-XV 30-A (L-NL), article number 0010015667. The three sources state different
+things. Only the community profile ties d.40 to the selector and a codec; no
+manufacturer source found does.
+
+| Source | States | Does not state |
+|--------|--------|----------------|
+| Manufacturer: installation and service manual 0020177780_04, [page 8](https://www.awb.nl/downloads/handleidingen/installatiehandleidingen-1/0020177780-04-installatie-en-onderhoudshandleiding-thermomaster-c-xv-883061.pdf#page=8) and [page 38](https://www.awb.nl/downloads/handleidingen/installatiehandleidingen-1/0020177780-04-installatie-en-onderhoudshandleiding-thermomaster-c-xv-883061.pdf#page=38) | Page 8 gives the article number of the product. Page 38 gives display code d.40 as the actual supply temperature of the central heating in °C, and d.41 as the return temperature, a separate value | A bus service, a selector, a reply width or a codec |
+| Field report: [public report of this product](https://github.com/john30/ebusd-configuration/issues/722#issuecomment-6859880540) | The boiler identifies as `BAI00`, SW 0707, HW 1303. The register list shows the data bytes `E6 02 00` for `0D 18 00` | The complete exchange, the reply form, or a d.40 reading taken at the same time |
+| Community profile: [`bai.0010021901_inc.tsp`](https://github.com/john30/ebusd-configuration/blob/HEAD/src/vaillant/bai.0010021901_inc.tsp) with the [Vaillant templates](https://github.com/john30/ebusd-configuration/blob/HEAD/src/vaillant/_templates.tsp) and the [common templates](https://github.com/john30/ebusd-configuration/blob/HEAD/src/_templates.tsp) | d.40 is selector `18 00`: a `DATA2c` temperature followed by one sensor status byte | A manufacturer definition. The profile carries another article number, 0010021901; the field report applies it to this product |
+
+**Hypothesis**, for this product only: the reply data is three bytes. Bytes 0
+and 1 are the temperature as [`DATA2c`](../../types/primitives.md#data2c-d2c) in
+°C, and byte 2 is a sensor status. The status is not part of the number. Only the
+first row below is reported; the synthetic rows show the same reading rule.
+
+| Data bytes | Origin | Temperature | Status byte |
+|------------|--------|-------------|-------------|
+| `E6 02 00` | reported | 46.375 °C | `00` |
+| `00 00 00` | synthetic | 0 °C | `00` |
+| `F0 FF 00` | synthetic | -1 °C | `00` |
+| `00 80 00` | synthetic | none, replacement value | `00` |
+| `E6 02 01` | synthetic | not established, status is not zero | `01` |
+| `E6 02` | synthetic | not established, status is absent | absent |
+
+One sample does not prove this layout. With a last byte of `00`, a three-byte
+little-endian number has the same value. The sample shows neither a negative value
+nor the replacement value, and it does not separate the flow temperature from the
+set point or the return temperature.
+
+Scope of the evidence:
+
+- **Other boilers are not covered.** `BAI00` names the boiler class, not a
+  product, and the SW and HW numbers are not shown to select a layout. The article
+  number may be readable from the
+  [serial-number windows](ebus-vaillant-b509.md#serial-number-windows-24-to-27);
+  that position is a candidate too.
+- **Heat pumps are excluded** (`EHP00`, `HMU`) by the
+  [Device-Type Gate](ebus-vaillant-b509.md#device-type-gate-register-address-collision).
+  What `0x1800` returns on them is not established.
+- **`0x3900` is a set point**, not this measured value.
+- **The return temperature has no selector.** Display code d.41 gives its meaning
+  on the display only, so this map has no return row.
