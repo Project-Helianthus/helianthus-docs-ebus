@@ -88,9 +88,33 @@ response forms. The element publisher takes exactly two value bytes after the
 reply envelope of the bound form; the native view takes the first two bytes of a
 longer payload.
 
-A failed read supplies no new value and does not restamp the receipt of a
-retained one. No numeric freshness or retention interval for this value is
-published here.
+## Published flow receipt lifetime
+
+For the admitted, addressed B509 `0D 18 00` flow observation, the
+[thermal pack receipt policy](https://github.com/Project-Helianthus/helianthus-docs-semantic/blob/main/api/v1/packs/thermal-hvac-v1.md#observed-boiler-flow-receipt-lifetime)
+defines `ebusreg.freshness.heat_generator_flow` version `1.0.0` for
+`thermal.measurement.heat_generator_flow_temperature` on the acquired heat
+generator. The policy governs software display from the original receipt.
+Bus polling and native cache timing are separate. The display lifetime gives
+no evidence of a manufacturer lifetime and grants no safety or write authority.
+
+A missed read or invalid reply creates no observation. The retained sample
+keeps its original receipt and revision. A valid replacement that passes
+admission starts its own lifetime from its own receipt. Explicit source
+withdrawal takes effect immediately, even while the sample is fresh. A
+withdrawn source cannot contribute a current value. If the kernel cannot
+establish elapsed time under the pack's clock rules, freshness is `unknown`
+and the display supplies no current value.
+
+For example, with comparable receipt and evaluation times, an available sample
+received at `t = 0 s` is fresh. A poll misses at `t = 30 s` and the same sample
+becomes `stale` and `degraded`. It can be shown as the last known value, with
+its stale state and its original receipt. At `t = 60 s` it is `expired` and
+`unavailable` for current display. An admitted replacement at `t = 65 s` is
+fresh on its own receipt. If that source is withdrawn at `t = 70 s`, it stops
+contributing a current value immediately. The pack's
+[acceptance vectors](https://github.com/Project-Helianthus/helianthus-docs-semantic/blob/main/api/v1/packs/thermal-hvac-acceptance-vectors.json)
+exercise this timeline.
 
 ## The other elements
 
