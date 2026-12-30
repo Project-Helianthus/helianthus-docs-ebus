@@ -22,7 +22,10 @@ Do not confuse selector byte order with the documented
 [DATA2c value codec](../types/primitives.md#data2c-d2c).
 
 **Hypothesis — native flow meaning:** the public boiler-family correspondence
-supports a candidate flow temperature, not target-qualified wire proof.
+supports a candidate flow temperature, not target-qualified wire proof. The
+[evidence for one product](../protocols/vaillant/ebus-vaillant-b509-boiler-register-map.md#product-evidence-for-0x1800)
+does not change this grade: its manufacturer source covers the display code, not
+the selector or the codec.
 **Unknown — native boiler return source:** no accepted selector or codec is
 established for this field. Unproven meaning or polarity elsewhere remains
 Hypothesis or Unknown; an application label never resolves it.
@@ -87,6 +90,25 @@ The public native contract describes both `0D 18 00 data...` and `18 00 data...`
 response forms. The element publisher takes exactly two value bytes after the
 reply envelope of the bound form; the native view takes the first two bytes of a
 longer payload.
+
+### Reported three-byte reply data
+
+For one boiler product, the register map records the data bytes `E6 02 00` for
+`0D 18 00`. In the candidate layout, `E6 02` is `46.375 °C` and `00` is a sensor
+status. The present driver does not read that layout:
+
+- **Element publisher.** It requires an echo of the selector, or of the operation
+  and the selector, and then exactly two value bytes. Three bytes after either
+  echo, or three bytes without an echo, publish no element.
+- **Native view.** It takes the first two bytes of a longer payload and does not
+  evaluate the status. A value there does not show that the sensor status is good.
+
+The report does not say which echo, if any, preceded the three bytes. This page
+therefore does not say what the driver returns for that product. The third byte
+must not be dropped to make the reply fit the two-byte rule. Its meaning and the
+products that send it are open in the
+[register map](../protocols/vaillant/ebus-vaillant-b509-boiler-register-map.md#open-questions).
+The report qualifies no boiler, and the declared boiler target stays as it is.
 
 ## Published flow receipt lifetime
 
