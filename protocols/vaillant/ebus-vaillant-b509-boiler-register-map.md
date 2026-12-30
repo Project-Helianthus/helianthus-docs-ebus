@@ -180,8 +180,8 @@ For the separate controller-mediated OP06 namespace, see the [B524 register map]
 
 ## Product evidence for `0x1800`
 
-The published evidence for a product concerns one gas boiler: AWB ThermoMaster
-C-XV 30-A (L-NL), article number 0010015667. The three sources state different
+The published evidence for a product concerns one gas boiler of the AWB
+ThermoMaster family, article number 0010015667. The three sources state different
 things. Only the community profile ties d.40 to the selector and a codec; no
 manufacturer source found does.
 

@@ -80,6 +80,14 @@ def test_manufacturer_source_covers_the_product_and_the_display_only() -> None:
         assert gap in missing, gap
 
 
+def test_product_is_named_by_family_and_article_number_only() -> None:
+    section = re.sub(r"\]\([^)\s]+\)", "]", _section(BOILER_MAP, EVIDENCE))
+    text = " ".join(section.split())
+    assert "one gas boiler of the AWB ThermoMaster family, article number 0010015667." in text
+    # An output size with a variant letter, or a country variant, names a model.
+    assert not re.findall(r"\b\d{2}-[A-Z]\b|\([A-Z]-[A-Z]{2}\)", text)
+
+
 def test_field_report_and_community_profile_stay_separate_sources() -> None:
     _, report, report_gap = _source("Field report")
     for fact in ("`BAI00`", "SW 0707", "HW 1303", "`E6 02 00`", "`0D 18 00`"):
