@@ -8,6 +8,9 @@
   read still returned `0A 01` just after a B505 measurement of `09 01`.
   In a separate run, `25 01` was still readable more than 24 hours
   after the last recorded measurement. The expiry interval remains unknown.
+  After a restart of ebusd and the emulator in another trial, the emulator
+  logged registration before identification. The 470 reported 15.31 °C
+  both before the restart and after measurements resumed.
 
 - The [adapter multiplexer page](architecture/adapter-direct-multiplexer.md#ad04-info-cache),
   the [conformance catalog](architecture/enh-ens-conformance-tests.md#xr_info_resetted_cachepolicy_explicit)

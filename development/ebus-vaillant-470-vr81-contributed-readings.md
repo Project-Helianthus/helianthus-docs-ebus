@@ -231,3 +231,50 @@ establish how many transmissions occurred outside the directional log.
 a waiting period or establish a retry policy. Both words in each captured
 measurement were equal. Their individual roles, measurement expiry and
 the controller's use of the value with room influence enabled remain open.
+
+## Registration and identification after a restart
+
+**Proven in the contributor's records.** In a separate trial on the same
+470 (SW `0348`, HW `9502`), the contributor restarted ebusd and the
+emulator (0.2.3), then manually enabled measurements for a new session.
+The emulator logged three checks with its reply rule registered and
+identification still pending. None of the three entries has a measurement
+attempt ID, ACK or readback.
+
+A filtered directional ebusd log shows one `10 → 35` identification
+exchange matching all 20 bytes [recorded above](#identification-and-circuit-association).
+The next two measurement entries, at +11.030 s and +41.053 s relative
+to the identification entry, both show this exchange. Slashes separate
+the request, target ACK, empty reply and initiator ACK.
+
+```text
+30 26 B5 05 05 3C F5 00 F5 00 63 / 00 / 00 00 / 00
+```
+
+Both request words decode to 15.3125 °C under the candidate D2C
+interpretation. The emulator recorded three distinct attempts after
+identification, each with a matching decoded readback of 15.31 °C.
+The emulator derived the readback word from the decoded value of
+`DisplayedRoomTemp`. It logged the readbacks 141, 183 and 141 ms after
+the respective application ACK timestamps. The first two attempts match
+the two measurements above by order and word. Their application ACK
+timestamps fall within 1 ms of the respective log entries. The two logs
+share one adapter.
+Only the application record covers the third attempt.
+
+Direct, uncached checks before the restart and between attempts two and
+three gave the same decoded values. Both checks reported ebusd version
+`26.1.26.1`.
+
+| Field on the 470 | Before restart | Between attempts 2 and 3 |
+|---|---|---|
+| `Hc1RoomTempSwitchOn` | off | off |
+| `VR81Detected` | yes | yes |
+| `VR81ActiveForHc1` | yes | yes |
+| `VR81ActiveForHc2` | no | no |
+| `DisplayedRoomTemp` | 15.31 °C | 15.31 °C |
+
+**Unknown.** The temperature and HC1 association were already present
+before the restart. The matches cannot establish a change, continuous
+retention or a new association. This trial establishes no protocol delay,
+automatic recovery or use of the measurement for heating.
