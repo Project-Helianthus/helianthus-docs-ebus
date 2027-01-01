@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- [Readings from a calorMATIC 470 with an emulated VR 81/2](development/ebus-vaillant-470-vr81-contributed-readings.md)
+  document an identification reply at `35` and the subsequent HC1 flags.
+  During periodic measurements, identification recurred and a B509
+  read still returned `0A 01` just after a B505 measurement of `09 01`.
+  In a separate run, `25 01` was still readable more than 24 hours
+  after the last recorded measurement. The expiry interval remains unknown.
+  After a restart of ebusd and the emulator in another trial, the emulator
+  logged registration before identification. The 470 reported 15.31 °C
+  both before the restart and after measurements resumed. In that session
+  the first recorded readback still showed the previous value for 45 of
+  47 changes in the sample word. The scheduled second read matched the
+  new word in all 45 cases.
+
 - The [adapter multiplexer page](architecture/adapter-direct-multiplexer.md#ad04-info-cache),
   the [conformance catalog](architecture/enh-ens-conformance-tests.md#xr_info_resetted_cachepolicy_explicit)
   and the [AD01–AD12 evidence index](development/ad01-ad12-evidence-index.md)
