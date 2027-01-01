@@ -252,15 +252,14 @@ the request, target ACK, empty reply and initiator ACK.
 ```
 
 Both request words decode to 15.3125 °C under the candidate D2C
-interpretation. The emulator recorded three distinct attempts after
-identification, each with a matching decoded readback of 15.31 °C.
+interpretation. The first three measurement attempts after identification
+each had a matching decoded readback of 15.31 °C.
 The emulator derived the readback word from the decoded value of
 `DisplayedRoomTemp`. It logged the readbacks 141, 183 and 141 ms after
 the respective application ACK timestamps. The first two attempts match
 the two measurements above by order and word. Their application ACK
 timestamps fall within 1 ms of the respective log entries. The two logs
-share one adapter.
-Only the application record covers the third attempt.
+share one adapter. Only the application record covers the third attempt.
 
 Direct, uncached checks before the restart and between attempts two and
 three gave the same decoded values. Both checks reported ebusd version
@@ -275,6 +274,49 @@ three gave the same decoded values. Both checks reported ebusd version
 | `DisplayedRoomTemp` | 15.31 °C | 15.31 °C |
 
 **Unknown.** The temperature and HC1 association were already present
-before the restart. The matches cannot establish a change, continuous
-retention or a new association. This trial establishes no protocol delay,
-automatic recovery or use of the measurement for heating.
+before the restart. These initial matches cannot establish a temperature
+change, continuous retention or a new association. The manual restart
+trial does not establish automatic recovery or use of the measurement
+for heating.
+
+### Readbacks over the same session
+
+**Proven in the application record.** The contributor's Home Assistant
+Recorder extract covers 2,517 distinct measurement attempts with emulator
+0.2.3 and room influence off. This count includes the first three attempts
+above. Each attempt had its own ID, an application ACK and a matching
+final readback. The first and last confirmations were about 20 h 59 min
+apart. The extract also contains one standby entry and the three waiting
+entries described above. None of these four entries had an attempt ID.
+
+For each attempt the emulator obtained an uncached reading of
+`Hc1RoomTempSwitchOn` and recorded `off`. These checks cannot establish
+the setting between observations.
+
+The first sample has no predecessor in the session. Of the remaining
+samples, 2,469 repeated the preceding word and 47 differed. The table
+groups those 47 changes by the old and new sample words. The emulator
+derived each readback word from the decoded temperature. The three
+words `F5 00`, `F6 00` and `F7 00` occurred 609, 709 and 1,199 times
+respectively as samples.
+
+| Sample change | First read matched | Previous word first, new word second |
+|---|---:|---:|
+| `F5 00` to `F6 00` | 0 | 10 |
+| `F6 00` to `F5 00` | 1 | 8 |
+| `F6 00` to `F7 00` | 1 | 13 |
+| `F7 00` to `F6 00` | 0 | 14 |
+
+For 45 changes the first recorded read still showed the previous word
+at +131 to +253 ms. The second showed the new word at +2,097 to +2,426 ms
+within the same attempt. For the other two changes the first recorded
+read already matched at +142 ms for `F6 00` to `F5 00` and +194 ms for
+`F6 00` to `F7 00`. These offsets are differences between the emulator's
+wall-clock timestamps for each readback and the ACK of its own attempt.
+
+The emulator schedules a second read at a nominal offset of two seconds
+from the application ACK if the first value differs from the sample.
+
+**Unknown.** These observations cannot establish when the new value
+became readable or how long a reader must wait. The application record
+alone cannot establish the number of transmissions on the bus.

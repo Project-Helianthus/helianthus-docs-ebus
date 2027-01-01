@@ -10,7 +10,10 @@
   after the last recorded measurement. The expiry interval remains unknown.
   After a restart of ebusd and the emulator in another trial, the emulator
   logged registration before identification. The 470 reported 15.31 °C
-  both before the restart and after measurements resumed.
+  both before the restart and after measurements resumed. In that session
+  the first recorded readback still showed the previous value for 45 of
+  47 changes in the sample word. The scheduled second read matched the
+  new word in all 45 cases.
 
 - The [adapter multiplexer page](architecture/adapter-direct-multiplexer.md#ad04-info-cache),
   the [conformance catalog](architecture/enh-ens-conformance-tests.md#xr_info_resetted_cachepolicy_explicit)
